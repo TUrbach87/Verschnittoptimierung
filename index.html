@@ -135,6 +135,7 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .framed .file-only { display: none !important }
 .framed.can-dl .file-only.dl-ok { display: inline-block !important }
 .framed .framed-only { display: block !important }
+.sheet.rest-free { border-style: dashed }
 .rest-intro { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 16px; align-items: center }
 @media (max-width: 720px) { .rest-intro { grid-template-columns: 1fr } }
 .guide { max-width: 110ch; font-size: 14px }
@@ -280,7 +281,9 @@ const EN = {
   "Tragen Sie hier Reststücke ein, die schon einmal angeschnitten wurden. Eine Kante ist gerade, die gegenüberliegende darf schräg verlaufen: Breite 1 am Anfang, Breite 2 am Ende. Breite 2 leer = rechteckiger Rest. Die Länge liegt in Faserrichtung (wie bei der ganzen Platte).": "Enter offcuts here that have already been cut into. One edge is straight, the opposite edge may run at an angle: width 1 at the start, width 2 at the end. Empty width 2 = rectangular offcut. The length runs with the grain (as on the full sheet).",
   "Beim Berechnen der Platten werden passende Teile zuerst auf diese Reste gelegt – erst danach werden neue Platten angebrochen. Für Reste wird kein Besäumrand abgezogen und es entstehen keine Kosten.": "When the sheets are calculated, suitable parts are placed on these offcuts first – only then are new sheets started. No edge trim is deducted for offcuts and they cost nothing.",
   "Reste bleiben bei „Neuer Auftrag“ erhalten. Verbrauchte Reste bitte hier löschen oder anpassen.": "Offcuts are kept on “New job”. Please delete or adjust used offcuts here.",
-  "OK – {n} Teile darauf": "OK – {n} parts on it", "OK – nicht benötigt": "OK – not needed", "Verwendung der Reste": "Use of offcuts",
+  "OK – {n} Teile darauf": "OK – {n} parts on it", "frei – zurzeit nicht benötigt": "free – not needed at the moment", "Fläche (m²)": "Area (m²)", "Restplatten": "Offcut sheets",
+  "Noch keine vollständigen Reste – Material, Länge, Breite 1 und Anzahl eintragen.": "No complete offcuts yet – enter material, length, width 1 and quantity.",
+  "{b} von {n} Restplatten werden für Teile aus dem Reiter „Platten“ verwendet. Neue Platten und Kosten stehen im Reiter „Platten“.": "{b} of {n} offcut sheets are used for parts from the “Sheets” tab. New sheets and costs are shown in the “Sheets” tab.", "OK – nicht benötigt": "OK – not needed", "Verwendung der Reste": "Use of offcuts",
   "Zurzeit wird kein Rest benötigt: Es gibt keine Teile im Reiter „Platten“ mit dem Material eines Rests, oder sie passen nicht darauf.": "No offcut is needed at the moment: there are no parts in the “Sheets” tab with the material of an offcut, or they do not fit.",
   "Diese Teile aus dem Reiter „Platten“ werden aus Resten geschnitten. Neue Platten und Kosten stehen im Reiter „Platten“.": "These parts from the “Sheets” tab are cut from offcuts. New sheets and costs are shown in the “Sheets” tab.",
   // Dateien und Meldungen
@@ -834,7 +837,7 @@ function compute2D() {
       const parts = placed.flatMap(pp => expandPart(pp, 0, kerf)).sort((a, b) => a.y - b.y || a.x - b.x);
       const area = parts.reduce((s, q) => s + q.area, 0), rArea = rs.L * (rs.b1 + rs.b2) / 2;
       restUse[rs.ri] += parts.length;
-      restSheets.push({ rest: true, name: rs.r.name || "", L: rs.L, b1: rs.b1, b2: rs.b2, parts, area, restArea: rArea, util: area / rArea });
+      restSheets.push({ rest: true, ri: rs.ri, k: rs.k, name: rs.r.name || "", L: rs.L, b1: rs.b1, b2: rs.b2, parts, area, restArea: rArea, util: area / rArea });
     }
     // 2) was übrig bleibt, auf neue Platten
     const circ = pool.filter(i => i.circle), rects = pool.filter(i => !i.circle), cm = S.circleMode || "auto";
@@ -1140,11 +1143,11 @@ function plateSVG(x, s, idx) {
       svg += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${col}" stroke="#0F172A" stroke-width="${fs * 0.07}"/>`;
       if (x.grain) svg += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="url(#${pid})"/>`;
     }
-    const minSide = Math.min(p.w, p.h), t = Math.min(fs * 1.1, minSide / 3.2);
-    if (t > fs * 0.35) {
+    const minSide = Math.min(p.w, p.h), ts = Math.min(fs * 1.1, minSide / 3.2);
+    if (ts > fs * 0.35) {
       const lbl = p.circle ? `Ø ${fmt(p.dia)}` : `${fmt(p.L)} × ${fmt(p.B)}`;
-      svg += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2}" text-anchor="middle" font-size="${t}" fill="#fff" font-weight="700" class="svg-text">${p.pos}</text>`;
-      if (minSide > t * 3.2) svg += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + t * 1.05}" text-anchor="middle" font-size="${t * 0.62}" fill="#fff" class="svg-text">${lbl}${p.rot && x.grain ? " · " + t("quer") : ""}</text>`;
+      svg += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2}" text-anchor="middle" font-size="${ts}" fill="#fff" font-weight="700" class="svg-text">${p.pos}</text>`;
+      if (minSide > ts * 3.2) svg += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + ts * 1.05}" text-anchor="middle" font-size="${ts * 0.62}" fill="#fff" class="svg-text">${lbl}${p.rot && x.grain ? " · " + t("quer") : ""}</text>`;
     }
   }
   if (x.grain) svg += `<g fill="var(--muted)"><text x="${L / 2}" y="${-fs * 0.9 + 4}" text-anchor="middle" font-size="${fs * 0.75}" class="svg-text"></text></g>`;
@@ -1161,7 +1164,11 @@ function sheetBlock(x, s, label, idx) {
       <div class="sheet-body"><div>${plateSVG(x, s, idx)}${stripsInfo}</div>
       <div class="tblwrap cutlist"><table><thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Maß (mm)")}</th><th class="n">X</th><th class="n">Y</th><th class="c">${t("Faser")}</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
 }
-function restLabel(s, k) { return t("Rest {n}", { n: k }) + (s.name ? " – " + esc(s.name) : ""); }
+function restLabel(s) {
+  // Nummer = Zeile im Reiter „Reste“, bei mehreren Stück zusätzlich .1, .2 …
+  const r = P.rests[s.ri], q = r ? Math.floor(num(r.qty) || 0) : 1;
+  return t("Rest {n}", { n: (s.ri + 1) + (q > 1 ? "." + (s.k + 1) : "") }) + (s.name ? " – " + esc(s.name) : "");
+}
 function renderResPlatten(R) {
   const el = $("#res"); if (!el) return;
   R.status.forEach((st, i) => { const c = $("#st-p-" + i); if (c) { c.textContent = t(st); c.className = st === "OK" ? "st-ok" : st ? "st-bad" : ""; } });
@@ -1188,7 +1195,7 @@ function renderResPlatten(R) {
   ${tot.r ? `<p class="hint" style="margin:8px 0 0">${t("Reste: Teile, die auf Reststücke (Reiter „Reste“) gelegt wurden. Sie zählen nicht zu Plattenfläche, Verschnitt und Kosten.")}</p>` : ""}
   <div class="plans" style="margin-top:16px">`;
   let n = 0, k = 0;
-  for (const x of R.mats) for (const s of x.rests) { k++; h += sheetBlock(x, s, restLabel(s, k), "r" + k); }
+  for (const x of R.mats) for (const s of x.rests) { k++; h += sheetBlock(x, s, restLabel(s), "r" + k); }
   for (const x of R.mats) for (const s of x.sheets) { n++; h += sheetBlock(x, s, t("Platte {n}", { n }), n); }
   el.innerHTML = h + `</div><p class="hint" style="margin-top:10px">${t("X/Y = linke obere Ecke ab Plattenkante (mm), bei Kreisen der Mittelpunkt. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).")}${tot.r ? " " + t("Bei Resten liegt die gerade Kante oben (Y = 0).") : ""}</p>`;
   $("#btnPrint").onclick = () => window.print();
@@ -1201,11 +1208,33 @@ function renderResReste(R) {
     c.textContent = st === "OK" ? (R.restUse[i] ? t("OK – {n} Teile darauf", { n: R.restUse[i] }) : t("OK – nicht benötigt")) : t(st);
     c.className = st === "OK" ? "st-ok" : st ? "st-bad" : "";
   });
-  const used = R.mats.filter(x => x.rests.length);
-  if (!used.length) { el.innerHTML = `<h2>${t("Verwendung der Reste")}</h2><p class="hint">${t("Zurzeit wird kein Rest benötigt: Es gibt keine Teile im Reiter „Platten“ mit dem Material eines Rests, oder sie passen nicht darauf.")}</p>`; return; }
-  let h = `<h2>${t("Verwendung der Reste")}</h2><p class="hint">${t("Diese Teile aus dem Reiter „Platten“ werden aus Resten geschnitten. Neue Platten und Kosten stehen im Reiter „Platten“.")}</p><div class="plans">`, k = 0;
-  for (const x of R.mats) for (const s of x.rests) { k++; h += sheetBlock(x, s, restLabel(s, k), "r" + k); }
-  el.innerHTML = h + "</div>";
+  // Jeder gültige Rest (je Stück) als eigene Platte – belegt mit Teilen oder frei
+  const sheetsOf = new Map(); for (const x of R.mats) for (const s of x.rests) sheetsOf.set(s.ri + ":" + s.k, { x, s });
+  let h = "", total = 0, belegt = 0;
+  P.rests.forEach((r, i) => {
+    if ((R.restSt || [])[i] !== "OK") return;
+    const m = matById(r.mat), q = Math.floor(num(r.qty) || 0), dims = restInfo(r);
+    for (let k = 0; k < q; k++) {
+      total++;
+      const hit = sheetsOf.get(i + ":" + k), label = restLabel({ ri: i, k, name: r.name });
+      if (hit) { belegt++; h += sheetBlock(hit.x, hit.s, label, "r" + i + "_" + k); continue; }
+      const s = { rest: true, ri: i, k, name: r.name || "", L: dims.L, b1: dims.b1, b2: dims.b2, parts: [] };
+      const x = { m, grain: hasGrain(m) };
+      const area = dims.L * (dims.b1 + dims.b2) / 2;
+      h += `<div class="sheet rest-free">
+        <div class="sheet-head"><h3>${label}</h3><span class="meta">${esc(matName(m))} · ${fmt(dims.L)} mm · ${t("Breite")} ${fmt(dims.b1)} → ${fmt(dims.b2)} mm · <b class="st-ok">${t("frei – zurzeit nicht benötigt")}</b></span></div>
+        <div class="sheet-body"><div>${plateSVG(x, s, "r" + i + "_" + k)}</div>
+        <div class="tblwrap cutlist"><table><tbody>
+          <tr><td>${t("Länge (mm)")}</td><td class="n">${fmt(dims.L)}</td></tr>
+          <tr><td>${t("Breite 1 – Anfang (mm)")}</td><td class="n">${fmt(dims.b1)}</td></tr>
+          <tr><td>${t("Breite 2 – Ende (mm)")}</td><td class="n">${fmt(dims.b2)}</td></tr>
+          <tr><td>${t("Fläche (m²)")}</td><td class="n">${fmt(area / 1e6, 2)}</td></tr>
+          <tr><td>${t("Maserung")}</td><td class="n">${x.grain ? t("Ja") : t("Nein")}</td></tr>
+        </tbody></table></div></div></div>`;
+    }
+  });
+  if (!total) { el.innerHTML = `<h2>${t("Restplatten")}</h2><p class="hint">${t("Noch keine vollständigen Reste – Material, Länge, Breite 1 und Anzahl eintragen.")}</p>`; return; }
+  el.innerHTML = `<h2>${t("Restplatten")}</h2><p class="hint">${t("{b} von {n} Restplatten werden für Teile aus dem Reiter „Platten“ verwendet. Neue Platten und Kosten stehen im Reiter „Platten“.", { b: belegt, n: total })}</p><div class="plans">${h}</div>`;
 }
 
 /* ===================================================================== Berechnen */
@@ -1225,19 +1254,19 @@ function scheduleCompute(delay = 450) {
 /* ===================================================================== Eingaben */
 function listOf(name) { return name === "bars" ? P.bars : name === "panels" ? P.panels : name === "rests" ? P.rests : P.materials; }
 document.addEventListener("input", ev => {
-  const t = ev.target;
-  if (t.dataset.set) {
-    const k = t.dataset.set;
-    P.settings[k] = t.tagName === "SELECT" ? t.value : t.dataset.pct ? (num(t.value) === null ? 0 : num(t.value) / 100) : num(t.value);
+  const tg = ev.target;
+  if (tg.dataset.set) {
+    const k = tg.dataset.set;
+    P.settings[k] = tg.tagName === "SELECT" ? tg.value : tg.dataset.pct ? (num(tg.value) === null ? 0 : num(tg.value) / 100) : num(tg.value);
     saveProject(); scheduleCompute(); return;
   }
-  const tr = t.closest("tr[data-i]"), sec = t.closest("[data-list]");
-  if (!tr || !sec || !t.dataset.k) return;
-  const list = listOf(sec.dataset.list), row = list[+tr.dataset.i], k = t.dataset.k;
+  const tr = tg.closest("tr[data-i]"), sec = tg.closest("[data-list]");
+  if (!tr || !sec || !tg.dataset.k) return;
+  const list = listOf(sec.dataset.list), row = list[+tr.dataset.i], k = tg.dataset.k;
   const numeric = ["len","wid","qty","length","width","price","weight","b1","b2"];
-  if (k === "zuschlag") row.zuschlag = t.value.trim() === "" ? null : (num(t.value) || 0) / 100;
-  else if (k === "rot") row.rot = t.value === "1";
-  else row[k] = numeric.includes(k) ? num(t.value) : t.value;
+  if (k === "zuschlag") row.zuschlag = tg.value.trim() === "" ? null : (num(tg.value) || 0) / 100;
+  else if (k === "rot") row.rot = tg.value === "1";
+  else row[k] = numeric.includes(k) ? num(tg.value) : tg.value;
   saveProject();
   if (sec.dataset.list === "materials") {
     const i = +tr.dataset.i, m = row, hnt = matHint(m), ppm = pricePerM(m);
@@ -1252,30 +1281,30 @@ document.addEventListener("input", ev => {
   }
 });
 document.addEventListener("click", async ev => {
-  const t = ev.target.closest("button"); if (!t) return;
-  if (t.dataset.tab) { setTab(t.dataset.tab); return; }
-  const sec = t.closest("[data-list]");
-  if (t.dataset.del !== undefined && sec) {
-    const list = listOf(sec.dataset.list), i = +t.dataset.del;
+  const tg = ev.target.closest("button"); if (!tg) return;
+  if (tg.dataset.tab) { setTab(tg.dataset.tab); return; }
+  const sec = tg.closest("[data-list]");
+  if (tg.dataset.del !== undefined && sec) {
+    const list = listOf(sec.dataset.list), i = +tg.dataset.del;
     if (sec.dataset.list === "materials") {
       const m = list[i], used = P.bars.concat(P.panels, P.rests).filter(r => r.mat === m.id).length;
       if (used && !(await askConfirm(t("„{m}“ wird in {n} Position(en) verwendet. Trotzdem löschen?", { m: matName(m), n: used }), t("Löschen")))) return;
     }
     list.splice(i, 1); saveProject(); render(); return;
   }
-  if (t.dataset.add || t.dataset.add5 || t.dataset.addp) {
-    const name = t.dataset.add || t.dataset.add5 || t.dataset.addp, list = listOf(name), n = t.dataset.add5 ? 10 : 1;
+  if (tg.dataset.add || tg.dataset.add5 || tg.dataset.addp) {
+    const name = tg.dataset.add || tg.dataset.add5 || tg.dataset.addp, list = listOf(name), n = tg.dataset.add5 ? 10 : 1;
     for (let k = 0; k < n; k++) {
       if (name === "bars") list.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" });
       else if (name === "panels") list.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" });
       else if (name === "rests") list.push({ name: "", mat: "", len: null, b1: null, b2: null, qty: 1 });
-      else list.push({ id: uid(), art: t.dataset.addp ? "Platte" : "Stange", werkstoff: "Holz", name: "", profil: "", length: null, width: null, basis: "", price: null, weight: null, grain: t.dataset.addp ? "Ja" : "", zuschlag: null });
+      else list.push({ id: uid(), art: tg.dataset.addp ? "Platte" : "Stange", werkstoff: "Holz", name: "", profil: "", length: null, width: null, basis: "", price: null, weight: null, grain: tg.dataset.addp ? "Ja" : "", zuschlag: null });
     }
     saveProject(); render();
     const inputs = document.querySelectorAll(`[data-list="${name}"] tbody tr:last-child input`); if (inputs[0]) inputs[0].focus();
     return;
   }
-  if (t.id === "btnCsvMat") csvMaterial();
+  if (tg.id === "btnCsvMat") csvMaterial();
 });
 
 /* ===================================================================== Dateien */
@@ -1299,7 +1328,7 @@ function csvStangen(R) {
 function csvPlatten(R) {
   const rows = [["Platte", "Material", "Pos", "Bezeichnung", "Form", "Länge/Ø (mm)", "Breite (mm)", "X (mm; Kreis: Mitte)", "Y (mm; Kreis: Mitte)", "Faser"].map(h => t(h))]; let n = 0, k = 0;
   const add = (lbl, x, s) => { for (const p of s.parts) rows.push([lbl, matName(x.m), p.pos, p.name, p.circle ? t("Kreis") : t("Rechteck"), p.circle ? p.dia : p.L, p.circle ? "" : p.B, Math.round(p.circle ? p.x + p.w / 2 : p.x), Math.round(p.circle ? p.y + p.h / 2 : p.y), p.circle ? "" : !x.grain ? "" : p.rot ? t("quer") : t("längs")]); };
-  for (const x of R.mats) for (const s of x.rests) { k++; add(t("Rest {n}", { n: k }) + (s.name ? " – " + s.name : ""), x, s); }
+  for (const x of R.mats) for (const s of x.rests) { k++; add(restLabel(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"'), x, s); }
   for (const x of R.mats) for (const s of x.sheets) { n++; add(n, x, s); }
   download(t("Schnittliste_Platten.csv"), csv(rows), "text/csv;charset=utf-8");
 }
