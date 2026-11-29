@@ -695,7 +695,7 @@ function render() {
   if (activeTab === "stangen") main.innerHTML = viewStangen();
   else if (activeTab === "platten") main.innerHTML = viewPlatten();
   else if (activeTab === "materialien") main.innerHTML = viewMaterialien();
-  else main.innerHTML = viewHilfe();
+  else { main.innerHTML = viewHilfe(); if (STORAGE_STATE) showStorageState(); }
   if (activeTab === "stangen" || activeTab === "platten") scheduleCompute(0);
 }
 const settingField = (key, label, unit, pctMode) => {
@@ -840,6 +840,7 @@ function viewHilfe() {
   <ul>
     <li>Änderungen am PC kommen nicht automatisch aufs Handy und umgekehrt. Zum Übertragen eine Projektdatei oder die Excel-Datei öffnen.</li>
     <li>Wer die Browserdaten löscht, löscht auch den gespeicherten Stand. Wichtige Aufträge daher als Projektdatei sichern.</li>
+    <li><b>Speicher auf diesem Gerät:</b> <span id="storeState">wird geprüft …</span></li>
   </ul>
   </section>
   <section class="panel"><h2>Wie wird optimiert?</h2>
@@ -1157,6 +1158,18 @@ async function importExcel(buf) {
 }
 
 /* ===================================================================== Start */
+// Android/Browser bitten, den Speicher dieser App dauerhaft zu behalten (nicht automatisch löschen, wenn das Gerät voll ist)
+let STORAGE_STATE = "";
+function showStorageState() {
+  const el = $("#storeState"); if (!el) return;
+  el.textContent = STORAGE_STATE === "dauerhaft" ? "dauerhaft – wird nicht automatisch gelöscht"
+    : STORAGE_STATE === "normal" ? "normal – das Gerät darf ihn bei Platzmangel löschen. Bitte regelmäßig „Projekt speichern“."
+    : "nicht ermittelbar";
+}
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persisted().then(p => p || navigator.storage.persist())
+    .then(p => { STORAGE_STATE = p ? "dauerhaft" : "normal"; showStorageState(); }).catch(() => {});
+}
 try { const t = localStorage.getItem(STORE_KEY + "-tab"); if (t) activeTab = t; } catch (e) {}
 document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === activeTab ? "true" : "false"));
 render();
