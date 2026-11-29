@@ -58,6 +58,7 @@ h3 { font: 600 14px/1.2 var(--f-display); margin: 0 }
 .field input, .field select { width: 120px }
 .field select#s-mode2 { width: 175px }
 .field select#s-circleMode { width: 200px }
+.field select#s-restPref { width: 230px }
 .tblwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px }
 table { border-collapse: collapse; width: 100% }
 th { background: var(--head); color: var(--head-fg); font-weight: 600; font-size: 12px; text-align: left; padding: 6px 8px; white-space: nowrap; position: sticky; top: 0 }
@@ -135,7 +136,35 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .framed .file-only { display: none !important }
 .framed.can-dl .file-only.dl-ok { display: inline-block !important }
 .framed .framed-only { display: block !important }
+.dlg-wide { max-width: 560px; width: calc(100vw - 32px) }
+.imp-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; display: grid; gap: 6px }
+.chk { display: flex; align-items: center; gap: 8px; cursor: pointer } .chk.dis { opacity: .5; cursor: default }
+.chk input { width: 18px; height: 18px; accent-color: var(--accent) }
+.imp-note { margin: -2px 0 4px 26px; font-size: 12px }
+.share-link { width: 100%; font: 12px/1.4 var(--f-num); border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--fg); padding: 6px; resize: vertical }
+.calc-grid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 18px; align-items: start }
+@media (max-width: 900px) { .calc-grid { grid-template-columns: 1fr } }
+.calc-expr { width: 100%; font: 600 22px/1.3 var(--f-num); text-align: right; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--input); color: var(--input-ink) }
+.calc-res { min-height: 34px; text-align: right; font: 700 24px/1.4 var(--f-num); color: var(--ink); padding: 2px 4px; overflow-wrap: anywhere }
+.calc-res.bad { color: var(--muted); font-weight: 400; font-size: 16px }
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px }
+.ck { font: 600 20px/1 var(--f-ui); padding: 14px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); cursor: pointer; touch-action: manipulation }
+.ck:hover { filter: brightness(1.08) } .ck:active { transform: translateY(1px) }
+.ck-op { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)) }
+.ck-fn { color: var(--warn) }
+.ck-eq { background: var(--accent); color: #fff; border-color: var(--accent) }
+.calc-hist { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px }
+.calc-hist-h { display: flex; justify-content: space-between; align-items: center; font-size: 13px }
+.calc-hist ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto }
+.calc-hist li { font: 13px/1.6 var(--f-num) }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent-ink); cursor: pointer; text-align: left; font: inherit }
+.linkbtn:hover { text-decoration: underline }
+.shape-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px }
+.shape-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--muted); cursor: pointer; font-size: 12px; line-height: 1.25; text-align: center }
+.shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
+.area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+.free-rest { margin: 6px 0 0; color: var(--accent-ink) }
 .rest-intro { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 16px; align-items: center }
 @media (max-width: 720px) { .rest-intro { grid-template-columns: 1fr } }
 .guide { max-width: 110ch; font-size: 14px }
@@ -155,7 +184,7 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
   .actions button { padding: 4px 8px; font-size: 12.5px }
   .row { gap: 10px }
   .field { flex: 1 1 140px }
-  .field input, .field select, .field select#s-mode2, .field select#s-circleMode { width: 100%; font-size: 16px }
+  .field input, .field select, .field select#s-mode2, .field select#s-circleMode, .field select#s-restPref { width: 100%; font-size: 16px }
   .tblwrap:has(> table.inp) { border: 0; overflow: visible }
   table.inp thead { display: none }
   table.inp, table.inp tbody { display: block }
@@ -194,6 +223,7 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
     <div class="actions">
       <button id="btnSave" class="file-only dl-ok" type="button" title="Projekt als Datei speichern">Projekt speichern</button>
       <button id="btnOpen" type="button" title="Gespeichertes Projekt öffnen">Projekt öffnen</button>
+      <button id="btnShare" type="button" title="Projekt als Link oder Datei weitergeben">Teilen</button>
       <button id="btnExcel" type="button" title="Materialien und Teilelisten aus der Excel-Datei übernehmen">Aus Excel übernehmen</button>
       <button id="btnNew" type="button" title="Teilelisten leeren (Materialien bleiben)">Neuer Auftrag</button>
       <button id="btnExample" type="button">Beispiel laden</button>
@@ -205,14 +235,16 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
     <button role="tab" id="tab-platten" aria-selected="false" data-tab="platten">Platten</button>
     <button role="tab" id="tab-reste" aria-selected="false" data-tab="reste">Reste</button>
     <button role="tab" id="tab-materialien" aria-selected="false" data-tab="materialien">Materialien</button>
+    <button role="tab" id="tab-rechner" aria-selected="false" data-tab="rechner">Rechner</button>
     <button role="tab" id="tab-hilfe" aria-selected="false" data-tab="hilfe">Hilfe</button>
   </nav>
-  <input type="file" id="fileProject" accept=".json,.vopt" hidden>
+  <input type="file" id="fileProject" accept=".json,.vopt,.txt" hidden>
   <input type="file" id="fileExcel" accept=".xlsx" hidden>
 </header>
 
 <main id="main"></main>
 <div id="toast" class="toast" hidden></div>
+<dialog id="dlg2" class="dlg-wide"></dialog>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="toolbar"><span class="spacer"></span><button class="btn sec" id="dlgNo" type="button">Abbrechen</button><button class="btn" id="dlgYes" type="button">OK</button></div></dialog>
 
 <script>
@@ -225,7 +257,29 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Stangen · Platten · Materialien": "Bars · Sheets · Materials",
+  "Verschnittoptimierung": "Cutting Optimizer", "Reststück": "Leftover piece", "in voller Breite (Plattenende)": "full width (end of sheet)", "in voller Länge (Streifen)": "full length (strip)",
+  "Freies Reststück am Plattenende: ca. {a} × {b} mm": "Free leftover at the end of the sheet: approx. {a} × {b} mm", "Freier Streifen über die ganze Länge: ca. {a} × {b} mm": "Free strip along the full length: approx. {a} × {b} mm", "Teilen": "Share", "Projekt als Link oder Datei weitergeben": "Pass the project on as a link or file", "Projekt übernehmen": "Import project", "Was übernehmen?": "What to import?",
+  "Teilelisten (Stangen und Platten)": "Part lists (bars and sheets)", "Materialien und Preise": "Materials and prices", "Einstellungen (Schnittbreite, Ränder, Zuschläge …)": "Settings (kerf, trims, allowances …)",
+  "Wie?": "How?", "Zu meinem Stand hinzufügen": "Add to my data", "Ihre Teile, Reste und Materialien bleiben. Neue Materialien kommen dazu; gleichnamige behalten Ihre Preise.": "Your parts, offcuts and materials stay. New materials are added; materials with the same name keep your prices.",
+  "Meinen Stand ersetzen": "Replace my data", "Die angehakten Bereiche werden durch das empfangene Projekt ersetzt.": "The ticked areas are replaced by the received project.",
+  "Bitte mindestens einen Bereich auswählen.": "Please select at least one area.", "Übernommen – jetzt {b} Stangen-, {p} Platten-Positionen und {r} Reste.": "Imported – now {b} bar items, {p} sheet items and {r} offcuts.",
+  "Projekt teilen": "Share project", "{b} Stangen-, {p} Platten-Positionen, {r} Reste und {m} Materialien. Der Empfänger öffnet es in seiner App und wählt, was er übernimmt.": "{b} bar items, {p} sheet items, {r} offcuts and {m} materials. The recipient opens it in their app and chooses what to import.",
+  "Als Link": "As a link", "Das Projekt steckt im Link selbst – es wird auf keinem Server gespeichert. Antippen öffnet die App mit dem Projekt.": "The project is contained in the link itself – it is not stored on any server. Tapping it opens the app with the project.",
+  "Der Link ist sehr lang; bei großen Projekten ist die Datei sicherer.": "The link is very long; for large projects the file is safer.", "Link teilen …": "Share link …", "Link kopieren": "Copy link",
+  "Als Datei": "As a file", "Die Projektdatei per WhatsApp, E-Mail o. Ä. verschicken. Der Empfänger öffnet sie mit „Projekt öffnen“.": "Send the project file via WhatsApp, e-mail or similar. The recipient opens it with “Open project”.",
+  "Datei teilen …": "Share file …", "Datei speichern": "Save file", "Schließen": "Close", "Projekt": "Project", "Link kopiert.": "Link copied.", "Bitte den markierten Link selbst kopieren.": "Please copy the selected link yourself.",
+  "Zuschnitt-Projekt zum Öffnen in der Verschnittoptimierung:": "Cutting project to open in the Cutting Optimizer:", "Teilen nicht möglich:": "Sharing not possible:",
+  "Datei „{f}“": "File “{f}”", "Excel-Datei „{f}“": "Excel file “{f}”", "Geteilter Link": "Shared link", "Der Link konnte nicht gelesen werden:": "The link could not be read:", "Rechner": "Calculator", "Taschenrechner": "Calculator", "Rechenausdruck": "Expression", "Verlauf": "History", "leeren": "clear", "Noch keine Rechnungen.": "No calculations yet.",
+  "Tastatur: Ziffern, + − * / ^ %, Klammern, Enter = Ergebnis, Esc = löschen. π und √ (Wurzel) über die Tasten.": "Keyboard: digits, + − * / ^ %, brackets, Enter = result, Esc = clear. π and √ (square root) via the buttons.",
+  "Flächenrechner": "Area calculator", "Einheit der Maße": "Unit of dimensions", "Preis €/m² (optional)": "Price €/m² (optional)",
+  "Durchmesser Ø": "Diameter Ø", "Außen-Ø": "Outer Ø", "Innen-Ø": "Inner Ø", "Länge (großer Ø)": "Length (major Ø)", "Breite (kleiner Ø)": "Width (minor Ø)",
+  "Grundseite": "Base", "Höhe": "Height", "Seite a": "Side a", "Seite b": "Side b", "Seite c": "Side c", "Breite 1 (Anfang)": "Width 1 (start)", "Breite 2 (Ende)": "Width 2 (end)",
+  "Winkel (°)": "Angle (°)", "Anzahl Ecken": "Number of corners", "Seitenlänge": "Side length",
+  "Kreisring": "Ring", "Ellipse": "Ellipse", "Dreieck (Grundseite × Höhe)": "Triangle (base × height)", "Dreieck (3 Seiten)": "Triangle (3 sides)",
+  "Trapez / schräger Rest": "Trapezoid / angled offcut", "Kreisausschnitt": "Circle sector", "Regelmäßiges Vieleck": "Regular polygon",
+  "Maße eintragen – das Ergebnis erscheint sofort.": "Enter the dimensions – the result appears immediately.", "Diese Maße ergeben keine gültige Form.": "These dimensions do not form a valid shape.",
+  "Fläche": "Area", "Fläche gesamt ({n} Stück)": "Total area ({n} pieces)", "Umfang": "Perimeter", "bei dieser Eingabe nicht bestimmbar": "cannot be determined from this input",
+  "Fläche (m²) in den Taschenrechner": "Area (m²) to the calculator", "Eingabe prüfen": "Check the input", "Stangen · Platten · Materialien": "Bars · Sheets · Materials",
   "Projekt speichern": "Save project", "Projekt öffnen": "Open project", "Aus Excel übernehmen": "Import from Excel", "Neuer Auftrag": "New job",
   "Beispiel laden": "Load example", "Stangen": "Bars", "Platten": "Sheets", "Reste": "Offcuts", "Materialien": "Materials", "Hilfe": "Help",
   "Abbrechen": "Cancel", "Projekt als Datei speichern": "Save project as a file", "Gespeichertes Projekt öffnen": "Open a saved project",
@@ -308,7 +362,7 @@ function exampleProject() {
     ({ id, art, werkstoff, name, profil, length, width, basis, price, weight, grain, zuschlag: null });
   return {
     version: 1,
-    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", effort: "normal" },
+    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", restPref: "auto", effort: "normal" },
     materials: [
       M("m1","Stange","Holz","Latte Fichte","24×48",4000,null,"€/m",0.95,null,""),
       M("m2","Stange","Holz","Kantholz KVH","60×80",5000,null,"€/m",3.20,null,""),
@@ -629,7 +683,16 @@ function strips(items, W, H, swap, orient, fb) {
   }
   return out;
 }
-function score2D(plates) { let mn = Infinity; for (const p of plates) mn = Math.min(mn, p.used); return plates.length * 1e15 + mn; }
+// Bewertung: 1) wenigste Platten · 2) je nach Einstellung „Reststück“ die kleinste Ausdehnung der Teile auf der am wenigsten belegten Platte
+//   (laenge = Teile möglichst am Plattenanfang → Rest in voller Breite; breite = Teile möglichst an einer Längskante → Rest als Streifen in voller Länge)
+//   3) möglichst wenig auf der am wenigsten belegten Platte (= größtes Reststück)
+function score2D(plates) {
+  let mn = Infinity, li = 0; plates.forEach((p, i) => { if (p.used < mn) { mn = p.used; li = i; } });
+  const pref = P.settings.restPref || "auto";
+  if (pref === "auto" || !plates.length) return plates.length * 1e15 + mn;
+  let ext = 0; for (const q of plates[li].parts) ext = Math.max(ext, pref === "laenge" ? q.x + q.w : q.y + q.h);
+  return plates.length * 1e15 + Math.round(ext) * 1e7 + mn * 1e-3;
+}
 const SORTS = [
   (a, b) => b.w * b.h - a.w * a.h,
   (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || Math.min(b.w, b.h) - Math.min(a.w, a.h),
@@ -870,9 +933,11 @@ function setTab(t) {
 }
 function render() {
   const main = $("#main");
+  main.onclick = null; main.oninput = null;
   if (activeTab === "stangen") main.innerHTML = viewStangen();
   else if (activeTab === "platten") main.innerHTML = viewPlatten();
   else if (activeTab === "reste") main.innerHTML = viewReste();
+  else if (activeTab === "rechner") { main.innerHTML = viewRechner(); initRechner(); return; }
   else if (activeTab === "materialien") main.innerHTML = viewMaterialien();
   else { main.innerHTML = viewHilfe(); if (STORAGE_STATE) showStorageState(); }
   if (activeTab === "stangen" || activeTab === "platten" || activeTab === "reste") scheduleCompute(0);
@@ -928,7 +993,7 @@ function viewPlatten() {
   return `<section class="panel inputs" data-list="panels">
     <h2>${t("Platten – Eingabe")}</h2>
     <div class="row">${settingField("kerf2", "Schnittbreite (mm)", "mm")}${settingField("rand2", "Besäumrand je Seite (mm)", "mm")}${settingField("zus2", "Verschnittzuschlag Standard (%)", "%", true)}${settingField("circleAdd", "Zugabe Kreise rundum (mm)", "mm")}
-      <div class="field"><label for="s-mode2">${t("Schnittart")}</label><select id="s-mode2" data-set="mode2"><option value="beste" ${P.settings.mode2 !== "streifen" ? "selected" : ""}>${t("beste Ausnutzung")}</option><option value="streifen" ${P.settings.mode2 === "streifen" ? "selected" : ""}>${t("nur Streifenschnitt")}</option></select></div><div class="field"><label for="s-circleMode">${t("Kreise anordnen")}</label><select id="s-circleMode" data-set="circleMode">${[["auto","automatisch"],["quadrat","als Quadrat (sägen)"],["versetzt","versetzt (CNC/Stichsäge)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.circleMode || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div>${effortField()}</div>
+      <div class="field"><label for="s-mode2">${t("Schnittart")}</label><select id="s-mode2" data-set="mode2"><option value="beste" ${P.settings.mode2 !== "streifen" ? "selected" : ""}>${t("beste Ausnutzung")}</option><option value="streifen" ${P.settings.mode2 === "streifen" ? "selected" : ""}>${t("nur Streifenschnitt")}</option></select></div><div class="field"><label for="s-circleMode">${t("Kreise anordnen")}</label><select id="s-circleMode" data-set="circleMode">${[["auto","automatisch"],["quadrat","als Quadrat (sägen)"],["versetzt","versetzt (CNC/Stichsäge)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.circleMode || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div><div class="field"><label for="s-restPref">${t("Reststück")}</label><select id="s-restPref" data-set="restPref">${[["auto","automatisch"],["laenge","in voller Breite (Plattenende)"],["breite","in voller Länge (Streifen)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.restPref || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div>${effortField()}</div>
     <div class="tblwrap" style="margin-top:12px"><table class="inp">
       <thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th>${t("Form")}</th><th class="n">${t("Länge / Ø (mm)")}</th><th class="n">${t("Breite (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Drehen?")}</th><th>${t("Material")}</th><th>${t("Status")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
@@ -971,6 +1036,185 @@ function viewReste() {
   </section>
   <section class="panel" id="res"><p class="busy">${t("Berechne …")}</p></section>`;
 }
+/* ===================================================================== Rechner: Taschenrechner + Flächenrechner */
+const CALC_KEY = STORE_KEY + "-rechner";
+const CALC = (() => { try { return Object.assign({ expr: "", hist: [], shape: "rechteck", unit: "mm", vals: {}, qty: 1, price: "" }, JSON.parse(localStorage.getItem(CALC_KEY) || "{}")); } catch (e) { return { expr: "", hist: [], shape: "rechteck", unit: "mm", vals: {}, qty: 1, price: "" }; } })();
+const saveCalc = () => { try { localStorage.setItem(CALC_KEY, JSON.stringify(CALC)); } catch (e) {} };
+
+// --- sicherer Rechenausdruck (ohne eval): + − × ÷ ^ % ( ) √ π, Komma oder Punkt als Dezimalzeichen
+function calcEval(src) {
+  let s = String(src).replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\s+/g, "").replace(/pi/gi, "π").replace(/sqrt/gi, "√");
+  const tk = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/[0-9.,]/.test(c)) {
+      let j = i; while (j < s.length && /[0-9.,]/.test(s[j])) j++;
+      let v = s.slice(i, j);
+      // Zahl wie im Eingabefeld lesen: Englisch 1,234.5 · Deutsch 1.234,5 (ein einzelner Punkt gilt auch als Komma)
+      if (LANG === "en") v = v.replace(/,/g, "");
+      else if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
+      else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, "");
+      if (!/^\d*\.?\d*$/.test(v) || v === "." || v === "") throw new Error("Zahl");
+      tk.push({ t: "n", v: parseFloat(v) }); i = j; continue;
+    }
+    if ("+-*/^%()√π".includes(c)) { tk.push({ t: c }); i++; continue; }
+    throw new Error("Zeichen „" + c + "“");
+  }
+  // implizites Mal: 2π, 2(…), )(, π√ …
+  const out = [];
+  for (let k = 0; k < tk.length; k++) {
+    const a = out[out.length - 1], b = tk[k];
+    if (a && (a.t === "n" || a.t === ")" || a.t === "π" || a.t === "%") && (b.t === "n" || b.t === "(" || b.t === "π" || b.t === "√")) out.push({ t: "*" });
+    out.push(b);
+  }
+  let p = 0;
+  const peek = () => out[p], eat = t => { if (!out[p] || out[p].t !== t) throw new Error(t); p++; };
+  function expr() { let v = term(); while (peek() && (peek().t === "+" || peek().t === "-")) { const o = out[p++].t; const r = term(); v = o === "+" ? v + r : v - r; } return v; }
+  function term() { let v = unary(); while (peek() && (peek().t === "*" || peek().t === "/")) { const o = out[p++].t; const r = unary(); v = o === "*" ? v * r : v / r; } return v; }
+  // Vorzeichen bindet schwächer als die Hochzahl: −3^2 = −9, 2^−1 = 0,5
+  function unary() { if (peek() && peek().t === "-") { p++; return -unary(); } if (peek() && peek().t === "+") { p++; return unary(); } return power(); }
+  function power() { let v = postfix(); if (peek() && peek().t === "^") { p++; v = Math.pow(v, unary()); } return v; }
+  function postfix() { let v = atom(); while (peek() && peek().t === "%") { p++; v = v / 100; } return v; }
+  function atom() {
+    const x = peek(); if (!x) throw new Error("Ende");
+    if (x.t === "n") { p++; return x.v; }
+    if (x.t === "π") { p++; return Math.PI; }
+    if (x.t === "√") { p++; const v = (peek() && peek().t === "(") ? (p++, (() => { const r = expr(); eat(")"); return r; })()) : postfix(); return Math.sqrt(v); }
+    if (x.t === "(") { p++; const v = expr(); if (peek() && peek().t === ")") p++; return v; }   // fehlende ) am Ende wird toleriert
+    throw new Error(x.t);
+  }
+  if (!out.length) return null;
+  const v = expr(); if (p < out.length) throw new Error("Rest");
+  if (!isFinite(v)) throw new Error("∞");
+  return v;
+}
+const calcFmt = v => v === null || v === undefined ? "" : Math.abs(v) >= 1e15 || (Math.abs(v) < 1e-9 && v !== 0) ? v.toExponential(6).replace(".", LANG === "en" ? "." : ",")
+  : v.toLocaleString(LOC(), { maximumFractionDigits: 10 });
+const calcPlain = v => LANG === "en" ? String(+v.toPrecision(12)) : String(+v.toPrecision(12)).replace(".", ",");
+
+// --- Formen: Felder in Längeneinheit, Fläche und Umfang in mm² bzw. mm
+const SHAPES = {
+  rechteck: { name: "Rechteck", f: [["a", "Länge"], ["b", "Breite"]], A: v => v.a * v.b, U: v => 2 * (v.a + v.b) },
+  kreis: { name: "Kreis", f: [["d", "Durchmesser Ø"]], A: v => Math.PI * v.d * v.d / 4, U: v => Math.PI * v.d },
+  ring: { name: "Kreisring", f: [["D", "Außen-Ø"], ["d", "Innen-Ø"]], A: v => v.d < v.D ? Math.PI * (v.D * v.D - v.d * v.d) / 4 : NaN, U: v => Math.PI * (v.D + v.d) },
+  ellipse: { name: "Ellipse", f: [["a", "Länge (großer Ø)"], ["b", "Breite (kleiner Ø)"]], A: v => Math.PI * v.a * v.b / 4,
+    U: v => { const a = v.a / 2, b = v.b / 2, h = ((a - b) / (a + b)) ** 2; return Math.PI * (a + b) * (1 + 3 * h / (10 + Math.sqrt(4 - 3 * h))); } },
+  dreieck: { name: "Dreieck (Grundseite × Höhe)", f: [["g", "Grundseite"], ["h", "Höhe"]], A: v => v.g * v.h / 2, U: () => null },
+  dreieck3: { name: "Dreieck (3 Seiten)", f: [["a", "Seite a"], ["b", "Seite b"], ["c", "Seite c"]],
+    A: v => { const s = (v.a + v.b + v.c) / 2, q = s * (s - v.a) * (s - v.b) * (s - v.c); return q > 0 ? Math.sqrt(q) : NaN; }, U: v => v.a + v.b + v.c },
+  trapez: { name: "Trapez / schräger Rest", f: [["L", "Länge"], ["b1", "Breite 1 (Anfang)"], ["b2", "Breite 2 (Ende)"]],
+    A: v => v.L * (v.b1 + v.b2) / 2, U: v => v.L + v.b1 + v.b2 + Math.hypot(v.L, v.b1 - v.b2) },
+  sektor: { name: "Kreisausschnitt", f: [["d", "Durchmesser Ø"], ["w", "Winkel (°)", true]], A: v => Math.PI * v.d * v.d / 4 * v.w / 360, U: v => v.d + Math.PI * v.d * v.w / 360 },
+  vieleck: { name: "Regelmäßiges Vieleck", f: [["n", "Anzahl Ecken", true], ["s", "Seitenlänge"]], A: v => v.n >= 3 ? v.n * v.s * v.s / (4 * Math.tan(Math.PI / v.n)) : NaN, U: v => v.n * v.s },
+};
+const UNITS = { mm: 1, cm: 10, m: 1000 };
+function shapeIcon(k) {
+  const st = 'fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2"';
+  return { rechteck: `<rect x="5" y="9" width="30" height="18" ${st}/>`, kreis: `<circle cx="20" cy="18" r="12" ${st}/>`,
+    ring: `<path d="M20 6a12 12 0 1 0 .01 0zM20 12a6 6 0 1 1-.01 0z" fill-rule="evenodd" ${st}/>`, ellipse: `<ellipse cx="20" cy="18" rx="15" ry="9" ${st}/>`,
+    dreieck: `<path d="M5 29 L35 29 L20 7Z" ${st}/><line x1="20" y1="7" x2="20" y2="29" stroke="currentColor" stroke-dasharray="2 2"/>`, dreieck3: `<path d="M5 29 L35 29 L13 7Z" ${st}/>`,
+    trapez: `<path d="M5 8 L35 8 L35 20 L5 29Z" ${st}/>`, sektor: `<path d="M8 28 L8 8 A20 20 0 0 1 28 28Z" ${st}/>`,
+    vieleck: `<path d="M20 5 L32 13 L28 28 L12 28 L8 13Z" ${st}/>` }[k];
+}
+function viewRechner() {
+  const keys = [["C", "clr"], ["⌫", "del"], ["(", "("], [")", ")"], ["7"], ["8"], ["9"], ["÷"], ["4"], ["5"], ["6"], ["×"], ["1"], ["2"], ["3"], ["−"],
+    ["0"], [LANG === "en" ? "." : ",", "dec"], ["%"], ["+"], ["π"], ["√"], ["x²", "sq"], ["=", "eq"]];
+  const sh = SHAPES[CALC.shape] || SHAPES.rechteck;
+  return `<div class="calc-grid">
+  <section class="panel calc">
+    <h2>${t("Taschenrechner")}</h2>
+    <input id="calcExpr" class="calc-expr" value="${esc(CALC.expr)}" inputmode="none" autocomplete="off" spellcheck="false" aria-label="${t("Rechenausdruck")}" placeholder="0">
+    <div class="calc-res" id="calcRes" aria-live="polite"></div>
+    <div class="calc-keys">${keys.map(([l, k]) => `<button type="button" class="ck${k === "eq" ? " ck-eq" : /[÷×−+%]/.test(l) ? " ck-op" : k === "clr" || k === "del" ? " ck-fn" : ""}" data-ck="${esc(k || l)}">${l}</button>`).join("")}</div>
+    <div class="calc-hist"><div class="calc-hist-h"><b>${t("Verlauf")}</b><button type="button" class="linkbtn" data-ck="histclr">${t("leeren")}</button></div>
+      <ul id="calcHist">${CALC.hist.map((h, i) => `<li><button type="button" class="linkbtn" data-hist="${i}">${esc(h.e)} = <b>${esc(calcFmt(h.v))}</b></button></li>`).join("") || `<li class="hint">${t("Noch keine Rechnungen.")}</li>`}</ul></div>
+    <p class="hint" style="margin:8px 0 0">${t("Tastatur: Ziffern, + − * / ^ %, Klammern, Enter = Ergebnis, Esc = löschen. π und √ (Wurzel) über die Tasten.")}</p>
+  </section>
+  <section class="panel area">
+    <h2>${t("Flächenrechner")}</h2>
+    <div class="shape-pick" role="radiogroup" aria-label="${t("Form")}">${Object.entries(SHAPES).map(([k, s]) => `<button type="button" role="radio" aria-checked="${k === CALC.shape}" class="shape-btn${k === CALC.shape ? " on" : ""}" data-shape="${k}" title="${esc(t(s.name))}"><svg viewBox="0 0 40 36" width="40" height="36" aria-hidden="true">${shapeIcon(k)}</svg><span>${t(s.name)}</span></button>`).join("")}</div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label for="ar-unit">${t("Einheit der Maße")}</label><select id="ar-unit">${Object.keys(UNITS).map(u => `<option ${CALC.unit === u ? "selected" : ""}>${u}</option>`).join("")}</select></div>
+      ${sh.f.map(([k, l, plain]) => `<div class="field"><label for="ar-${k}">${t(l)}${plain ? "" : ` (${CALC.unit})`}</label><input id="ar-${k}" data-ar="${k}" value="${esc(CALC.vals[CALC.shape + "." + k] ?? "")}" inputmode="decimal"></div>`).join("")}
+      <div class="field"><label for="ar-qty">${t("Anzahl")}</label><input id="ar-qty" data-arx="qty" value="${esc(CALC.qty ?? 1)}" inputmode="numeric"></div>
+      <div class="field"><label for="ar-price">${t("Preis €/m² (optional)")}</label><input id="ar-price" data-arx="price" value="${esc(CALC.price ?? "")}" inputmode="decimal"></div>
+    </div>
+    <div id="arOut" class="area-out"></div>
+  </section></div>`;
+}
+function areaCompute() {
+  const sh = SHAPES[CALC.shape] || SHAPES.rechteck, f = UNITS[CALC.unit] || 1, v = {};
+  for (const [k, , plain] of sh.f) { const n = num(CALC.vals[CALC.shape + "." + k]); if (n === null || n < 0) return null; v[k] = plain ? n : n * f; }
+  const A = sh.A(v), U = sh.U(v);
+  if (!isFinite(A)) return { err: true };
+  const qty = Math.max(1, Math.floor(num(CALC.qty) || 1)), price = num(CALC.price);
+  return { A, U, qty, price };
+}
+function areaRender() {
+  const el = $("#arOut"); if (!el) return;
+  const r = areaCompute();
+  if (!r) { el.innerHTML = `<p class="hint">${t("Maße eintragen – das Ergebnis erscheint sofort.")}</p>`; return; }
+  if (r.err) { el.innerHTML = `<p class="warn">${t("Diese Maße ergeben keine gültige Form.")}</p>`; return; }
+  const m2 = r.A / 1e6, tot = m2 * r.qty;
+  el.innerHTML = `<div class="kpis" style="margin:14px 0 8px">
+      <div class="kpi"><span>${t("Fläche")}</span><b>${fmt(m2, 4)} m²</b></div>
+      ${r.qty > 1 ? `<div class="kpi"><span>${t("Fläche gesamt ({n} Stück)", { n: r.qty })}</span><b>${fmt(tot, 4)} m²</b></div>` : ""}
+      <div class="kpi"><span>${t("Umfang")}</span><b>${r.U === null ? "–" : fmt(r.U / 1000, 3) + " m"}</b></div>
+      ${r.price ? `<div class="kpi"><span>${t("Kosten")}</span><b>${eur(tot * r.price)}</b></div>` : ""}
+    </div>
+    <table class="area-tbl"><tbody>
+      <tr><td>${t("Fläche")}</td><td class="n">${fmt(r.A, 0)} mm²</td><td class="n">${fmt(r.A / 100, 2)} cm²</td><td class="n">${fmt(m2, 4)} m²</td></tr>
+      ${r.U === null ? `<tr><td>${t("Umfang")}</td><td colspan="3" class="hint">${t("bei dieser Eingabe nicht bestimmbar")}</td></tr>`
+        : `<tr><td>${t("Umfang")}</td><td class="n">${fmt(r.U, 1)} mm</td><td class="n">${fmt(r.U / 10, 2)} cm</td><td class="n">${fmt(r.U / 1000, 3)} m</td></tr>`}
+    </tbody></table>
+    <div class="toolbar"><button type="button" class="btn sec" id="arToCalc">${t("Fläche (m²) in den Taschenrechner")}</button></div>`;
+}
+function calcShow() {
+  const inp = $("#calcExpr"), res = $("#calcRes"); if (!inp || !res) return;
+  CALC.expr = inp.value; saveCalc();
+  try { const v = calcEval(inp.value); res.textContent = v === null ? "" : "= " + calcFmt(v); res.classList.remove("bad"); }
+  catch (e) { res.textContent = inp.value.trim() ? "…" : ""; res.classList.add("bad"); }
+}
+function calcInsert(txt) { const inp = $("#calcExpr"); const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? inp.value.length; inp.value = inp.value.slice(0, a) + txt + inp.value.slice(b); const c = a + txt.length; inp.setSelectionRange(c, c); calcShow(); }
+function calcEquals() {
+  const inp = $("#calcExpr"); let v;
+  try { v = calcEval(inp.value); } catch (e) { $("#calcRes").textContent = t("Eingabe prüfen"); $("#calcRes").classList.add("bad"); return; }
+  if (v === null) return;
+  CALC.hist.unshift({ e: inp.value, v }); CALC.hist = CALC.hist.slice(0, 10);
+  inp.value = calcPlain(v); calcShow(); render();
+  const ni = $("#calcExpr"); if (ni && matchMedia("(pointer: fine)").matches) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+}
+function initRechner() {
+  calcShow(); areaRender();
+  const main = $("#main");
+  main.onclick = ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.ck) {
+      const k = b.dataset.ck, inp = $("#calcExpr");
+      if (k === "clr") { inp.value = ""; calcShow(); }
+      else if (k === "del") { const a = inp.selectionStart ?? inp.value.length; if (a > 0 && a === inp.selectionEnd) { inp.value = inp.value.slice(0, a - 1) + inp.value.slice(a); inp.setSelectionRange(a - 1, a - 1); } else calcInsert(""); calcShow(); }
+      else if (k === "eq") calcEquals();
+      else if (k === "dec") calcInsert(LANG === "en" ? "." : ",");
+      else if (k === "sq") calcInsert("^2");
+      else if (k === "histclr") { CALC.hist = []; saveCalc(); render(); }
+      else calcInsert(k);
+      return;
+    }
+    if (b.dataset.hist !== undefined) { const h = CALC.hist[+b.dataset.hist]; if (h) calcInsert(calcPlain(h.v)); return; }
+    if (b.dataset.shape) { CALC.shape = b.dataset.shape; saveCalc(); render(); return; }
+    if (b.id === "arToCalc") { const r = areaCompute(); if (r && !r.err) { calcInsert(calcPlain(+(r.A / 1e6 * r.qty).toFixed(6))); } }
+  };
+  const inp = $("#calcExpr");
+  inp.oninput = calcShow;
+  inp.onkeydown = ev => { if (ev.key === "Enter" || ev.key === "=") { ev.preventDefault(); calcEquals(); } else if (ev.key === "Escape") { inp.value = ""; calcShow(); } };
+  main.oninput = ev => {
+    const x = ev.target;
+    if (x.dataset.ar) { CALC.vals[CALC.shape + "." + x.dataset.ar] = x.value; saveCalc(); areaRender(); }
+    else if (x.dataset.arx) { CALC[x.dataset.arx] = x.value; saveCalc(); areaRender(); }
+    else if (x.id === "ar-unit") { CALC.unit = x.value; saveCalc(); render(); }
+  };
+}
+
 function viewMaterialien() {
   const rows = P.materials.map((m, i) => {
     const h = matHint(m), ppm = pricePerM(m);
@@ -1034,6 +1278,7 @@ function viewHilfe() {
   <ol>
     <li>Oben die Einstellungen prüfen: Schnittbreite, Besäumrand je Seite, Standard-Verschnittzuschlag, Zugabe rundum für Kreise und die <b>Schnittart</b>.</li>
     <li><b>Kreise anordnen:</b> „automatisch“ wählt das Beste, „als Quadrat“ für Zuschnitt mit der Säge, „versetzt“ (Bienenwaben) für CNC oder Stichsäge.</li>
+    <li><b>Reststück:</b> legt fest, wo auf der letzten Platte der Rest bleibt – „in voller Breite (Plattenende)“ legt die Teile an den Plattenanfang, übrig bleibt z. B. die halbe Plattenlänge in voller Breite; „in voller Länge (Streifen)“ lässt einen langen Streifen übrig; „automatisch“ nimmt das größte Reststück. Unter jedem Plan steht die Größe des freien Reststücks.</li>
     <li>Je Position Bezeichnung, Form (Rechteck oder Kreis), Länge bzw. Durchmesser, Breite und Anzahl eintragen.</li>
     <li><b>Drehen?</b> Nein = das Teil muss mit der Faser laufen. Die Teile-Länge liegt dann entlang der Plattenlänge.</li>
     <li><b>Material</b> wählen und den <b>Status</b> prüfen, z. B. „passt nicht auf Platte“.</li>
@@ -1052,9 +1297,16 @@ function viewHilfe() {
   </ul>
   <h3>6. Daten übernehmen und sichern</h3>
   <ul>
-    <li><b>„Aus Excel übernehmen“:</b> Ihre Datei <i>Verschnittoptimierung.xlsx</i> wählen. Materialien, Teilelisten und Einstellungen ersetzen den Stand in der App, die Reste bleiben erhalten.</li>
+    <li><b>„Aus Excel übernehmen“:</b> Ihre Datei <i>Verschnittoptimierung.xlsx</i> wählen. Sie wählen, was übernommen wird.</li>
     <li><b>„Projekt speichern“</b> legt eine Projektdatei im Download-Ordner ab, <b>„Projekt öffnen“</b> lädt sie wieder – auch auf einem anderen Gerät.</li>
     <li><b>„Neuer Auftrag“</b> leert die Teilelisten, der Materialkatalog und die Reste bleiben erhalten.</li>
+    <li><b>„Teilen“</b> gibt das Projekt weiter – als <b>Link</b> (das Projekt steckt im Link, kein Server) oder als <b>Datei</b> per WhatsApp, E-Mail usw.</li>
+    <li>Beim Öffnen eines Projekts, Links oder einer Excel-Datei fragt die App, <b>was</b> übernommen wird (Teile, Reste, Materialien, Einstellungen) und ob es zu Ihrem Stand <b>hinzugefügt</b> wird oder ihn <b>ersetzt</b>.</li>
+  </ul>
+  <h3>7. Rechner (Reiter „Rechner“)</h3>
+  <ul>
+    <li><b>Taschenrechner:</b> Tasten antippen oder per Tastatur tippen, <b>=</b> bzw. Enter rechnet. Die letzten 10 Rechnungen stehen im Verlauf – antippen übernimmt das Ergebnis.</li>
+    <li><b>Flächenrechner:</b> Form wählen (Rechteck, Kreis, Kreisring, Ellipse, Dreieck, Trapez / schräger Rest, Kreisausschnitt, Vieleck), Maße in mm, cm oder m eintragen. Er zeigt Fläche in mm², cm² und m², den Umfang und – mit Anzahl und Preis je m² – die Gesamtfläche und Kosten.</li>
   </ul>
   <h3>Gut zu wissen</h3>
   <ul>
@@ -1159,9 +1411,19 @@ function sheetBlock(x, s, label, idx) {
       <td class="n">${p.circle ? "Ø " + fmt(p.dia) : fmt(p.L) + " × " + fmt(p.B)}</td><td class="n">${fmt(p.circle ? p.x + p.w / 2 : p.x)}</td><td class="n">${fmt(p.circle ? p.y + p.h / 2 : p.y)}</td><td class="c">${p.circle ? t("Kreis") : !x.grain ? "–" : p.rot ? t("quer") : t("längs")}</td></tr>`).join("");
   const stripsInfo = s.strips && s.strips.length ? `<p class="hint" style="margin:8px 0 0">${s.strips[0].dir === "quer" ? t("Streifen quer (über die Plattenbreite)") : t("Streifen längs (über die Plattenlänge)")}: ${s.strips.map((st, i) => `${i + 1}) ${fmt(st.size - kerf)} mm`).join(" · ")}</p>` : "";
   const dims = s.rest ? `${fmt(s.L)} mm · ${t("Breite")} ${fmt(s.b1)} → ${fmt(s.b2)} mm` : `${fmt(x.L)} × ${fmt(x.B)} mm`;
+  let freeInfo = "";
+  if (!s.rest && s.parts.length) {
+    // freies Rechteck hinter den Teilen: am Plattenende (volle Breite) bzw. als Streifen (volle Länge)
+    let mx = 0, my = 0; for (const q of s.parts) { mx = Math.max(mx, q.x + q.w); my = Math.max(my, q.y + q.h); }
+    const endL = x.L - mx - kerf, stripB = x.B - my - kerf, pref = P.settings.restPref || "auto";
+    const showEnd = endL > 50 && (pref === "laenge" || (pref === "auto" && endL * x.B >= stripB * x.L) || stripB <= 50);
+    const showStrip = !showEnd && stripB > 50;
+    if (showEnd) freeInfo = `<p class="hint free-rest">${t("Freies Reststück am Plattenende: ca. {a} × {b} mm", { a: fmt(endL), b: fmt(x.B) })}</p>`;
+    else if (showStrip) freeInfo = `<p class="hint free-rest">${t("Freier Streifen über die ganze Länge: ca. {a} × {b} mm", { a: fmt(x.L), b: fmt(stripB) })}</p>`;
+  }
   return `<div class="sheet">
       <div class="sheet-head"><h3>${label}</h3><span class="meta">${esc(matName(x.m))} · ${dims} · ${t("{n} Teile", { n: s.parts.length })} · ${t("Ausnutzung")} ${pct(s.util)}${x.grain ? " · " + t("Maserung ⟷ entlang der Plattenlänge") : " · " + t("ohne Maserung")}</span></div>
-      <div class="sheet-body"><div>${plateSVG(x, s, idx)}${stripsInfo}</div>
+      <div class="sheet-body"><div>${plateSVG(x, s, idx)}${stripsInfo}${freeInfo}</div>
       <div class="tblwrap cutlist"><table><thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Maß (mm)")}</th><th class="n">X</th><th class="n">Y</th><th class="c">${t("Faser")}</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
 }
 function restLabel(s) {
@@ -1338,13 +1600,152 @@ function csvMaterial() {
   download(t("Materialkatalog.csv"), csv(rows), "text/csv;charset=utf-8");
 }
 $("#btnSave").onclick = () => { const d = new Date(), stamp = d.toISOString().slice(0, 10); if (FRAMED) { download(`Verschnitt-Projekt_${stamp}.json`, JSON.stringify(P, null, 1), "application/json"); return; } download(`Verschnitt-Projekt_${stamp}.vopt.json`, JSON.stringify(P, null, 1), "application/json"); toast(t("Projektdatei gespeichert (Ordner „Downloads“).")); };
+/* ===================================================================== Übernehmen (fragen statt ersetzen) */
+const isEmptyRow = r => !r.name && num(r.len) === null && num(r.qty) === null && !r.mat && num(r.b1) === null;
+function projStats(p) {
+  const nn = l => (l || []).filter(r => !isEmptyRow(r)).length;
+  return { m: (p.materials || []).length, b: nn(p.bars), p: nn(p.panels), r: nn(p.rests) };
+}
+// Dialog: was übernehmen und wie. Liefert { mode: "add"|"replace", mat, parts, rests, settings } oder null
+function askImport(p, source) {
+  return new Promise(res => {
+    const st = projStats(p), d = $("#dlg2");
+    const opt = (k, label, n, on, dis) => `<label class="chk${dis ? " dis" : ""}"><input type="checkbox" data-imp="${k}" ${on && !dis ? "checked" : ""} ${dis ? "disabled" : ""}> ${label}${n !== null ? ` <span class="badge">${n}</span>` : ""}</label>`;
+    d.innerHTML = `<h3 style="margin:0 0 6px">${t("Projekt übernehmen")}</h3>
+      <p class="hint" style="margin:0 0 12px">${esc(source)}</p>
+      <div class="imp-box"><b>${t("Was übernehmen?")}</b>
+        ${opt("parts", t("Teilelisten (Stangen und Platten)"), st.b + st.p, true, !(st.b + st.p))}
+        ${opt("rests", t("Reste"), st.r, true, !st.r)}
+        ${opt("mat", t("Materialien und Preise"), st.m, true, !st.m)}
+        ${opt("settings", t("Einstellungen (Schnittbreite, Ränder, Zuschläge …)"), null, false, false)}
+      </div>
+      <div class="imp-box"><b>${t("Wie?")}</b>
+        <label class="chk"><input type="radio" name="impmode" value="add" checked> ${t("Zu meinem Stand hinzufügen")}</label>
+        <p class="hint imp-note">${t("Ihre Teile, Reste und Materialien bleiben. Neue Materialien kommen dazu; gleichnamige behalten Ihre Preise.")}</p>
+        <label class="chk"><input type="radio" name="impmode" value="replace"> ${t("Meinen Stand ersetzen")}</label>
+        <p class="hint imp-note">${t("Die angehakten Bereiche werden durch das empfangene Projekt ersetzt.")}</p>
+      </div>
+      <div class="toolbar"><span class="spacer"></span><button class="btn sec" type="button" data-imp-btn="no">${t("Abbrechen")}</button><button class="btn" type="button" data-imp-btn="yes">${t("Übernehmen")}</button></div>`;
+    const done = v => { d.close(); res(v); };
+    d.querySelector('[data-imp-btn="no"]').onclick = () => done(null);
+    d.querySelector('[data-imp-btn="yes"]').onclick = () => {
+      const g = k => { const x = d.querySelector(`[data-imp="${k}"]`); return !!(x && x.checked); };
+      const o = { mode: d.querySelector('input[name="impmode"]:checked').value, parts: g("parts"), rests: g("rests"), mat: g("mat"), settings: g("settings") };
+      if (!o.parts && !o.rests && !o.mat && !o.settings) { toast(t("Bitte mindestens einen Bereich auswählen.")); return; }
+      done(o);
+    };
+    d.oncancel = e => { e.preventDefault(); done(null); };
+    d.showModal();
+  });
+}
+function mergeProject(imp, o) {
+  imp = normalize(JSON.parse(JSON.stringify(imp)));
+  const cur = P, impMat = id => imp.materials.find(m => m.id === id);
+  let mats = cur.materials.slice();
+  if (o.mat) {
+    if (o.mode === "replace") mats = imp.materials.map(m => ({ ...m }));
+    else for (const m of imp.materials) if (!mats.some(x => matName(x) === matName(m))) mats.push({ ...m, id: uid() });
+  }
+  const byName = {}; for (const m of mats) if (!byName[matName(m)]) byName[matName(m)] = m.id;
+  const remap = r => { const m = impMat(r.mat); return { ...r, mat: m ? (byName[matName(m)] || "") : "" }; };
+  const keep = l => (l || []).filter(r => !isEmptyRow(r));
+  const out = { ...cur, materials: mats };
+  if (o.parts) {
+    const nb = keep(imp.bars).map(remap), np = keep(imp.panels).map(remap);
+    out.bars = o.mode === "replace" ? nb : keep(cur.bars).concat(nb);
+    out.panels = o.mode === "replace" ? np : keep(cur.panels).concat(np);
+  }
+  if (o.rests) { const nr = keep(imp.rests).map(remap); out.rests = o.mode === "replace" ? nr : keep(cur.rests).concat(nr); }
+  if (o.settings) out.settings = { ...cur.settings, ...imp.settings };
+  // eigene Materialien, die nach „ersetzen“ fehlen: Positionen behalten, aber Material neu wählen lassen
+  const ids = new Set(out.materials.map(m => m.id));
+  for (const l of [out.bars, out.panels, out.rests]) for (const r of l) if (r.mat && !ids.has(r.mat)) { const old = matById(r.mat); r.mat = old ? (byName[matName(old)] || "") : ""; }
+  return normalize(out);
+}
+async function importProject(p, source) {
+  const o = await askImport(p, source); if (!o) return false;
+  P = mergeProject(p, o); saveProject(); render();
+  const st = projStats(P);
+  toast(t("Übernommen – jetzt {b} Stangen-, {p} Platten-Positionen und {r} Reste.", st));
+  return true;
+}
+
+/* ===================================================================== Teilen: Datei oder Link */
+const APP_URL = "https://turbach87.github.io/Verschnittoptimierung/";
+const appBase = () => (!FRAMED && /^https?:$/.test(location.protocol)) ? location.origin + location.pathname : APP_URL;
+const b64u = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64u = s => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/")); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+function shareData() { const c = JSON.parse(JSON.stringify(P)); c.bars = (c.bars || []).filter(r => !isEmptyRow(r)); c.panels = (c.panels || []).filter(r => !isEmptyRow(r)); c.rests = (c.rests || []).filter(r => !isEmptyRow(r)); return c; }
+async function projectLink() {
+  const bytes = new TextEncoder().encode(JSON.stringify(shareData()));
+  if (typeof CompressionStream === "function") {
+    const z = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    return appBase() + "#p=z" + b64u(z);
+  }
+  return appBase() + "#p=j" + b64u(bytes);
+}
+async function readLink(hash) {
+  const m = /^#p=([zj])(.+)$/.exec(hash); if (!m) return null;
+  let bytes = unb64u(m[2]);
+  if (m[1] === "z") bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  const p = JSON.parse(new TextDecoder().decode(bytes)); if (!p || !p.materials) throw new Error(t("keine Projektdatei"));
+  return p;
+}
+function shareFile() {
+  const stamp = new Date().toISOString().slice(0, 10), txt = JSON.stringify(shareData(), null, 1);
+  // Android teilt nur bestimmte Dateitypen – .json notfalls als Textdatei
+  const f1 = new File([txt], `Verschnitt-Projekt_${stamp}.vopt.json`, { type: "application/json" });
+  const f2 = new File([txt], `Verschnitt-Projekt_${stamp}.vopt.txt`, { type: "text/plain" });
+  if (navigator.canShare && navigator.canShare({ files: [f1] })) return f1;
+  if (navigator.canShare && navigator.canShare({ files: [f2] })) return f2;
+  return null;
+}
+async function openShare() {
+  const d = $("#dlg2"), st = projStats(P);
+  let link = ""; try { link = await projectLink(); } catch (e) {}
+  const long = link.length > 8000, canFile = !!shareFile(), canShare = !!navigator.share;
+  d.innerHTML = `<h3 style="margin:0 0 6px">${t("Projekt teilen")}</h3>
+    <p class="hint" style="margin:0 0 12px">${t("{b} Stangen-, {p} Platten-Positionen, {r} Reste und {m} Materialien. Der Empfänger öffnet es in seiner App und wählt, was er übernimmt.", st)}</p>
+    <div class="imp-box"><b>${t("Als Link")}</b>
+      <p class="hint imp-note">${t("Das Projekt steckt im Link selbst – es wird auf keinem Server gespeichert. Antippen öffnet die App mit dem Projekt.")}${long ? " <b>" + t("Der Link ist sehr lang; bei großen Projekten ist die Datei sicherer.") + "</b>" : ""}</p>
+      <textarea id="shareLink" readonly rows="3" class="share-link">${esc(link)}</textarea>
+      <div class="toolbar">${canShare ? `<button class="btn" type="button" id="shLinkShare">${t("Link teilen …")}</button>` : ""}<button class="btn sec" type="button" id="shLinkCopy">${t("Link kopieren")}</button></div>
+    </div>
+    <div class="imp-box"><b>${t("Als Datei")}</b>
+      <p class="hint imp-note">${t("Die Projektdatei per WhatsApp, E-Mail o. Ä. verschicken. Der Empfänger öffnet sie mit „Projekt öffnen“.")}</p>
+      <div class="toolbar">${canFile ? `<button class="btn" type="button" id="shFile">${t("Datei teilen …")}</button>` : ""}<button class="btn sec file-only dl-ok" type="button" id="shSave">${t("Datei speichern")}</button></div>
+    </div>
+    <div class="toolbar"><span class="spacer"></span><button class="btn sec" type="button" id="shClose">${t("Schließen")}</button></div>`;
+  const title = t("Verschnittoptimierung") + " – " + t("Projekt");
+  d.querySelector("#shClose").onclick = () => d.close();
+  d.querySelector("#shLinkCopy").onclick = async () => {
+    const ta = d.querySelector("#shareLink");
+    try { await navigator.clipboard.writeText(link); toast(t("Link kopiert.")); }
+    catch (e) { ta.focus(); ta.select(); try { document.execCommand("copy"); toast(t("Link kopiert.")); } catch (e2) { toast(t("Bitte den markierten Link selbst kopieren.")); } }
+  };
+  const sl = d.querySelector("#shLinkShare");
+  if (sl) sl.onclick = async () => { try { await navigator.share({ title, text: t("Zuschnitt-Projekt zum Öffnen in der Verschnittoptimierung:"), url: link }); } catch (e) { if (e && e.name !== "AbortError") toast(t("Teilen nicht möglich:") + " " + e.message); } };
+  const sf = d.querySelector("#shFile");
+  if (sf) sf.onclick = async () => { try { await navigator.share({ title, files: [shareFile()] }); } catch (e) { if (e && e.name !== "AbortError") toast(t("Teilen nicht möglich:") + " " + e.message); } };
+  d.querySelector("#shSave").onclick = () => { d.close(); $("#btnSave").click(); };
+  d.oncancel = e => { e.preventDefault(); d.close(); };
+  d.showModal();
+}
+$("#btnShare").onclick = () => openShare();
 $("#btnOpen").onclick = () => $("#fileProject").click();
 $("#fileProject").onchange = async ev => {
   const f = ev.target.files[0]; if (!f) return;
-  try { const p = JSON.parse(await f.text()); if (!p.materials) throw new Error(t("keine Projektdatei")); P = normalize(p); saveProject(); render(); toast(t("Projekt „{f}“ geöffnet.", { f: f.name })); }
+  try { const p = JSON.parse(await f.text()); if (!p.materials) throw new Error(t("keine Projektdatei")); await importProject(p, t("Datei „{f}“", { f: f.name })); }
   catch (e) { toast(t("Die Datei konnte nicht geöffnet werden:") + " " + e.message); }
   ev.target.value = "";
 };
+async function checkLinkOnStart() {
+  if (!/^#p=/.test(location.hash)) return;
+  const h = location.hash;
+  history.replaceState(null, "", location.pathname + location.search);   // Link-Daten aus der Adresszeile entfernen
+  try { const p = await readLink(h); if (p) await importProject(p, t("Geteilter Link")); }
+  catch (e) { toast(t("Der Link konnte nicht gelesen werden:") + " " + e.message); }
+}
 $("#btnNew").onclick = async () => { if (!(await askConfirm(t("Teilelisten für Stangen und Platten leeren? Der Materialkatalog und die Reste bleiben erhalten."), t("Leeren")))) return; P.bars = []; P.panels = []; for (let i = 0; i < 10; i++) { P.bars.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" }); P.panels.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" }); } saveProject(); render(); toast(t("Neuer Auftrag angelegt.")); };
 $("#btnExample").onclick = async () => { if (!(await askConfirm(t("Beispieldaten laden? Ihr aktueller Stand (Materialien, Teile und Reste) wird ersetzt."), t("Beispiel laden")))) return; P = exampleProject(); saveProject(); render(); toast(t("Beispiel geladen.")); };
 $("#btnExcel").onclick = () => $("#fileExcel").click();
@@ -1352,11 +1753,8 @@ $("#fileExcel").onchange = async ev => {
   const f = ev.target.files[0]; if (!f) return;
   try {
     const p = await importExcel(await f.arrayBuffer());
-    if (!(await askConfirm(t("In der Excel-Datei gefunden: {m} Materialien, {b} Stangen-Positionen, {p} Platten-Positionen.\n\nDen aktuellen Stand damit ersetzen? Die Reste bleiben erhalten.", { m: p.materials.length, b: p.bars.length, p: p.panels.length }), t("Übernehmen")))) return;
-    // Reste stehen nicht in der Excel-Datei: vorhandene behalten und ihr Material über den Namen neu zuordnen
-    const byNm = {}; for (const m of p.materials) byNm[matName(m)] = m.id;
-    p.rests = (P.rests || []).map(r => ({ ...r, mat: byNm[matName(matById(r.mat))] || "" }));
-    P = normalize(p); saveProject(); render(); toast(t("Aus Excel übernommen."));
+    p.rests = [];
+    await importProject(p, t("Excel-Datei „{f}“", { f: f.name }));
   } catch (e) { toast(t("Excel-Datei konnte nicht gelesen werden:") + " " + e.message); }
   ev.target.value = "";
 };
@@ -1443,10 +1841,11 @@ function applyLang() {
   const set = (id, txt, title) => { const el = $(id); if (!el) return; el.textContent = t(txt); if (title) el.title = t(title); };
   set("#btnSave", "Projekt speichern", "Projekt als Datei speichern");
   set("#btnOpen", "Projekt öffnen", "Gespeichertes Projekt öffnen");
+  set("#btnShare", "Teilen", "Projekt als Link oder Datei weitergeben");
   set("#btnExcel", "Aus Excel übernehmen", "Materialien und Teilelisten aus der Excel-Datei übernehmen");
   set("#btnNew", "Neuer Auftrag", "Teilelisten leeren (Materialien bleiben)");
   set("#btnExample", "Beispiel laden");
-  set("#tab-stangen", "Stangen"); set("#tab-platten", "Platten"); set("#tab-reste", "Reste"); set("#tab-materialien", "Materialien"); set("#tab-hilfe", "Hilfe");
+  set("#tab-stangen", "Stangen"); set("#tab-platten", "Platten"); set("#tab-reste", "Reste"); set("#tab-materialien", "Materialien"); set("#tab-rechner", "Rechner"); set("#tab-hilfe", "Hilfe");
   set("#dlgNo", "Abbrechen");
   const bl = $("#btnLang"); bl.textContent = LANG === "en" ? "Deutsch" : "English"; bl.title = t("Sprache / Language");
 }
@@ -1486,6 +1885,7 @@ function viewHilfeEN() {
   <ol>
     <li>Check the settings at the top: kerf, edge trim per side, default waste allowance, circle allowance and the <b>cutting mode</b>.</li>
     <li><b>Circle layout:</b> “automatic” chooses the best, “as squares” for cutting with a saw, “staggered” (honeycomb) for CNC or jigsaw.</li>
+    <li><b>Leftover piece:</b> decides where the leftover remains on the last sheet – “full width (end of sheet)” places the parts at the start of the sheet, leaving e.g. half the sheet length at full width; “full length (strip)” leaves a long strip; “automatic” takes the largest leftover. The size of the free leftover is shown below each plan.</li>
     <li>For each item enter name, shape (rectangle or circle), length or diameter, width and quantity.</li>
     <li><b>Rotate?</b> No = the part must follow the grain. Its length then runs along the sheet length.</li>
     <li>Select the <b>material</b> and check the <b>status</b>, e.g. “does not fit on sheet”.</li>
@@ -1504,9 +1904,16 @@ function viewHilfeEN() {
   </ul>
   <h3>6. Import and back up data</h3>
   <ul>
-    <li><b>“Import from Excel”:</b> choose your <i>Verschnittoptimierung.xlsx</i> file. Materials, part lists and settings replace the data in the app; the offcuts are kept.</li>
+    <li><b>“Import from Excel”:</b> choose your <i>Verschnittoptimierung.xlsx</i> file. You choose what is imported.</li>
     <li><b>“Save project”</b> saves a project file to the Downloads folder, <b>“Open project”</b> loads it again – also on another device.</li>
     <li><b>“New job”</b> clears the part lists; the material catalogue and the offcuts are kept.</li>
+    <li><b>“Share”</b> passes the project on – as a <b>link</b> (the project is inside the link, no server) or as a <b>file</b> via WhatsApp, e-mail etc.</li>
+    <li>When you open a project, link or Excel file, the app asks <b>what</b> to import (parts, offcuts, materials, settings) and whether to <b>add</b> it to your data or <b>replace</b> it.</li>
+  </ul>
+  <h3>7. Calculator (“Calculator” tab)</h3>
+  <ul>
+    <li><b>Calculator:</b> tap the keys or type on the keyboard, <b>=</b> or Enter calculates. The last 10 calculations are kept in the history – tap one to reuse its result.</li>
+    <li><b>Area calculator:</b> choose a shape (rectangle, circle, ring, ellipse, triangle, trapezoid / angled offcut, circle sector, polygon) and enter the dimensions in mm, cm or m. It shows the area in mm², cm² and m², the perimeter and – with quantity and price per m² – the total area and cost.</li>
   </ul>
   <h3>Good to know</h3>
   <ul>
@@ -1543,6 +1950,7 @@ try { const tb = localStorage.getItem(STORE_KEY + "-tab"); if (tb) activeTab = t
 applyLang();
 document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === activeTab ? "true" : "false"));
 render();
+checkLinkOnStart();
 
 // Selbsttest für die Entwicklung: Datei mit #selftest öffnen
 if (location.hash === "#selftest") {
