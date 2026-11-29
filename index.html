@@ -122,7 +122,6 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 
 @media (prefers-reduced-motion: no-preference) { nav.tabs button { transition: color .15s, border-color .15s } }
 
-@page { size: A4 landscape; margin: 10mm }
 @media print {
   :root { --bg:#fff; --surface:#fff; --surface-2:#F1F5F9; --fg:#111; --ink:#000; --line:#CBD5E1; --muted:#475569; --waste:#E5E7EB; color-scheme: light }
   header.app, .no-print, section.inputs { display: none !important }
@@ -131,8 +130,31 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
   .sheet { page-break-after: always; border: 0; padding: 0 }
   .sheet-body { grid-template-columns: 3fr 2fr }
   .print-title { display: block !important; font: 700 16px var(--f-display); margin-bottom: 6px }
+  /* Kompakter Druck: mehrere Platten je Seite (A4 hoch), kleinere Schrift, keine erzwungenen Seitenumbrüche */
+  .print-compact body { font-size: 9pt }
+  .print-compact .print-title { font-size: 12pt; margin-bottom: 2mm }
+  .print-compact .kpis { gap: 2mm; margin-bottom: 3mm; grid-template-columns: repeat(5, 1fr) }
+  .print-compact .kpi { padding: 1.5mm 2.5mm; border-bottom-width: 2px } .print-compact .kpi span { font-size: 7pt } .print-compact .kpi b { font-size: 12pt }
+  .print-compact table th, .print-compact table td { font-size: 7.5pt; padding: .6mm 1.5mm }
+  .print-compact .tblwrap { border-radius: 0; overflow: visible !important }
+  .print-compact table th { white-space: normal }
+  .print-compact .bar-util { display: none }
+  .print-compact .warn, .print-compact .hint { font-size: 7.5pt; margin: 1mm 0 }
+  .print-compact .plans { gap: 3mm; margin-top: 3mm !important }
+  .print-compact .sheet { page-break-after: auto; break-after: auto; break-inside: avoid; page-break-inside: avoid; border: .3mm solid #CBD5E1; border-radius: 2mm; padding: 2mm 3mm }
+  .print-compact .sheet.matgroup { break-inside: auto; page-break-inside: auto }
+  .print-compact .sheet-head { margin-bottom: 1mm; gap: 3mm } .print-compact .sheet-head h3 { font-size: 10pt } .print-compact .sheet-head .meta { font-size: 7.5pt }
+  .print-compact .sheet-body { grid-template-columns: 96mm minmax(0, 1fr); gap: 3mm }
+  .print-compact .sheet svg { max-height: 70mm }
+  .print-compact .sheet-body .hint, .print-compact .free-rest { margin: .5mm 0 0 }
+  .print-compact .cutlist td, .print-compact .cutlist th { font-size: 7pt; padding: .3mm 1.2mm }
+  .print-compact .barrow { margin: .15mm 0; line-height: 1.1; grid-template-columns: 16mm minmax(0, 1fr) 20mm } .print-compact .barrow svg { height: 5mm }
+  .print-compact .legend { break-before: avoid; page-break-before: avoid } .print-compact .barrow .lbl, .print-compact .barrow .rest { font-size: 7.5pt }
+  .print-compact .legend { font-size: 7pt; gap: 1mm 3mm; margin-top: 1mm }
+  .print-compact .matgroup h3 { font-size: 10pt; margin: 0 0 1mm }
 }
 .print-title { display: none }
+.print-mode { font-size: 13px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg) }
 .framed .file-only { display: none !important }
 .framed.can-dl .file-only.dl-ok { display: inline-block !important }
 .framed .framed-only { display: block !important }
@@ -257,7 +279,7 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Reststück": "Leftover piece", "in voller Breite (Plattenende)": "full width (end of sheet)", "in voller Länge (Streifen)": "full length (strip)",
+  "Verschnittoptimierung": "Cutting Optimizer", "Druckart": "Print layout", "Druck kompakt (mehrere je Seite)": "Compact print (several per page)", "Druck: eine Platte je Seite": "Print: one sheet per page", "Reststück": "Leftover piece", "in voller Breite (Plattenende)": "full width (end of sheet)", "in voller Länge (Streifen)": "full length (strip)",
   "Freies Reststück am Plattenende: ca. {a} × {b} mm": "Free leftover at the end of the sheet: approx. {a} × {b} mm", "Freier Streifen über die ganze Länge: ca. {a} × {b} mm": "Free strip along the full length: approx. {a} × {b} mm", "Teilen": "Share", "Projekt als Link oder Datei weitergeben": "Pass the project on as a link or file", "Projekt übernehmen": "Import project", "Was übernehmen?": "What to import?",
   "Teilelisten (Stangen und Platten)": "Part lists (bars and sheets)", "Materialien und Preise": "Materials and prices", "Einstellungen (Schnittbreite, Ränder, Zuschläge …)": "Settings (kerf, trims, allowances …)",
   "Wie?": "How?", "Zu meinem Stand hinzufügen": "Add to my data", "Ihre Teile, Reste und Materialien bleiben. Neue Materialien kommen dazu; gleichnamige behalten Ihre Preise.": "Your parts, offcuts and materials stay. New materials are added; materials with the same name keep your prices.",
@@ -362,7 +384,7 @@ function exampleProject() {
     ({ id, art, werkstoff, name, profil, length, width, basis, price, weight, grain, zuschlag: null });
   return {
     version: 1,
-    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", restPref: "auto", effort: "normal" },
+    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", restPref: "auto", printMode: "kompakt", effort: "normal" },
     materials: [
       M("m1","Stange","Holz","Latte Fichte","24×48",4000,null,"€/m",0.95,null,""),
       M("m2","Stange","Holz","Kantholz KVH","60×80",5000,null,"€/m",3.20,null,""),
@@ -1292,7 +1314,7 @@ function viewHilfe() {
   <h3>5. Ergebnis und Schnittpläne</h3>
   <ul>
     <li>Unter der Eingabe stehen je Material Anzahl Stangen bzw. Platten, Ausnutzung und Kosten mit Zuschlag, darunter die Schnittpläne. Jedes Teil hat seine Farbe und Pos.-Nr.</li>
-    <li class="file-only"><b>„Drucken / PDF“</b> (am PC): Im Druckfenster „Microsoft Print to PDF“ bzw. „Als PDF speichern“ wählen. Jede Platte kommt auf eine eigene Seite.</li>
+    <li class="file-only"><b>„Drucken / PDF“</b>: Im Druckfenster „Microsoft Print to PDF“ bzw. „Als PDF speichern“ wählen. Daneben wählen Sie die Druckart: <b>„kompakt“</b> (Standard, A4 hoch, mehrere Platten je Seite – spart Papier) oder <b>„eine Platte je Seite“</b> (A4 quer, große Pläne).</li>
     <li><b>„Schnittliste als CSV“</b> speichert die Liste zum Weiterbearbeiten, z. B. in Excel.</li>
   </ul>
   <h3>6. Daten übernehmen und sichern</h3>
@@ -1336,7 +1358,7 @@ function renderResStangen(R) {
   const bad = R.status.filter(s => s && s !== "OK").length;
   let h = `<div class="print-title">${t("Verschnittoptimierung")} – ${t("Stangen")} · ${new Date().toLocaleDateString(LOC())}</div>
   <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Stangen")}</h2><span class="spacer"></span>
-    <button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
+    <select id="printMode" class="print-mode file-only" data-set="printMode" aria-label="${t("Druckart")}" title="${t("Druckart")}">${[["kompakt","Druck kompakt (mehrere je Seite)"],["einzeln","Druck: eine Platte je Seite"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.printMode || "kompakt") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select><button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
   <div class="kpis">
     <div class="kpi"><span>${t("Stangen gesamt")}</span><b>${tot.bars}</b></div>
     <div class="kpi"><span>${t("Ausnutzung")}</span><b>${pct(tot.parts / tot.mat)}</b></div>
@@ -1440,7 +1462,7 @@ function renderResPlatten(R) {
   const u0 = tot.pl ? pct(tot.pa / tot.pl) : "–";
   let h = `<div class="print-title">${t("Verschnittoptimierung")} – ${t("Platten")} · ${new Date().toLocaleDateString(LOC())}</div>
   <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Platten")}</h2><span class="spacer"></span>
-    <button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
+    <select id="printMode" class="print-mode file-only" data-set="printMode" aria-label="${t("Druckart")}" title="${t("Druckart")}">${[["kompakt","Druck kompakt (mehrere je Seite)"],["einzeln","Druck: eine Platte je Seite"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.printMode || "kompakt") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select><button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
   <div class="kpis">
     <div class="kpi"><span>${t("Neue Platten")}</span><b>${tot.n}</b></div>
     ${tot.r ? `<div class="kpi"><span>${t("Reste genutzt")}</span><b>${tot.r}</b></div>` : ""}
@@ -1519,6 +1541,7 @@ document.addEventListener("input", ev => {
   const tg = ev.target;
   if (tg.dataset.set) {
     const k = tg.dataset.set;
+    if (k === "printMode") { P.settings.printMode = tg.value; saveProject(); applyPrintMode(); return; }
     P.settings[k] = tg.tagName === "SELECT" ? tg.value : tg.dataset.pct ? (num(tg.value) === null ? 0 : num(tg.value) / 100) : num(tg.value);
     saveProject(); scheduleCompute(); return;
   }
@@ -1899,7 +1922,7 @@ function viewHilfeEN() {
   <h3>5. Results and cutting plans</h3>
   <ul>
     <li>Below the input you see, per material, the number of bars or sheets, the yield and the cost incl. allowance, followed by the cutting plans. Each part has its own colour and item number.</li>
-    <li class="file-only"><b>“Print / PDF”</b> (on a PC): in the print dialog choose “Microsoft Print to PDF” or “Save as PDF”. Each sheet is printed on its own page.</li>
+    <li class="file-only"><b>“Print / PDF”</b>: in the print dialog choose “Microsoft Print to PDF” or “Save as PDF”. Next to it you choose the layout: <b>“compact”</b> (default, A4 portrait, several sheets per page – saves paper) or <b>“one sheet per page”</b> (A4 landscape, large plans).</li>
     <li><b>“Cutting list as CSV”</b> saves the list for further editing, e.g. in Excel.</li>
   </ul>
   <h3>6. Import and back up data</h3>
@@ -1933,6 +1956,15 @@ function viewHilfeEN() {
   </div></section>`;
 }
 
+/* ---- Druck: kompakt (A4 hoch, mehrere Platten je Seite) oder eine Platte je Seite (A4 quer) ---- */
+function applyPrintMode() {
+  const compact = (P.settings.printMode || "kompakt") !== "einzeln";
+  document.documentElement.classList.toggle("print-compact", compact);
+  let st = document.getElementById("printPageStyle");
+  if (!st) { st = document.createElement("style"); st.id = "printPageStyle"; document.head.appendChild(st); }
+  st.textContent = compact ? "@page { size: A4 portrait; margin: 8mm }" : "@page { size: A4 landscape; margin: 10mm }";
+}
+window.addEventListener("beforeprint", applyPrintMode);
 /* ===================================================================== Start */
 // Android/Browser bitten, den Speicher dieser App dauerhaft zu behalten (nicht automatisch löschen, wenn das Gerät voll ist)
 let STORAGE_STATE = "";
@@ -1948,6 +1980,7 @@ if (navigator.storage && navigator.storage.persist) {
 }
 try { const tb = localStorage.getItem(STORE_KEY + "-tab"); if (tb) activeTab = tb; } catch (e) {}
 applyLang();
+applyPrintMode();
 document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === activeTab ? "true" : "false"));
 render();
 checkLinkOnStart();
