@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verschnittoptimierung</title>
+<style>
+/* Layout: dunkle Kopfleiste mit Reitern, darunter Arbeitsfläche – Eingabe oben, Ergebnis und Pläne darunter */
+:root {
+  --bg: #F4F6F8; --surface: #FFFFFF; --surface-2: #F1F5F9; --ink: #0F172A; --fg: #1F2937; --muted: #64748B;
+  --line: #E2E8F0; --accent: #0D9488; --accent-ink: #0F766E; --accent-soft: #CCFBF1; --input: #FEF9C3;
+  --input-ink: #1D4ED8; --warn: #DC2626; --ok: #059669; --waste: #E5E7EB; --waste-line: #CBD5E1;
+  --head: #0F172A; --head-fg: #F8FAFC; --head-muted: #94A3B8; --grain: rgba(255,255,255,.28);
+  --f-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --f-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --f-num: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B1120; --surface: #111827; --surface-2: #1E293B; --ink: #F1F5F9; --fg: #E2E8F0; --muted: #94A3B8;
+  --line: #273449; --accent: #14B8A6; --accent-ink: #5EEAD4; --accent-soft: #134E4A; --input: #2A2814;
+  --input-ink: #93C5FD; --warn: #F87171; --ok: #34D399; --waste: #334155; --waste-line: #475569;
+  --head: #020617; --head-fg: #F8FAFC; --head-muted: #94A3B8; --grain: rgba(255,255,255,.22); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0B1120; --surface: #111827; --surface-2: #1E293B; --ink: #F1F5F9; --fg: #E2E8F0; --muted: #94A3B8;
+  --line: #273449; --accent: #14B8A6; --accent-ink: #5EEAD4; --accent-soft: #134E4A; --input: #2A2814;
+  --input-ink: #93C5FD; --warn: #F87171; --ok: #34D399; --waste: #334155; --waste-line: #475569;
+  --head: #020617; --head-fg: #F8FAFC; --head-muted: #94A3B8; --grain: rgba(255,255,255,.22); color-scheme: dark }
+
+* { box-sizing: border-box }
+html, body { margin: 0 }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--f-ui) }
+button, input, select { font: inherit; color: inherit }
+.num, td.n, .kpi b { font-variant-numeric: tabular-nums }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--head) }
+header.app { background: var(--head); color: var(--head-fg); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px)) }
+.app-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: space-between }
+.brand { display: flex; align-items: baseline; gap: 10px }
+.brand h1 { font: 700 20px/1.1 var(--f-display); margin: 0; letter-spacing: .2px }
+.brand span { color: var(--head-muted); font-size: 12px }
+.actions { display: flex; gap: 6px; flex-wrap: wrap }
+.actions button { background: transparent; border: 1px solid #334155; color: var(--head-fg); border-radius: 6px; padding: 5px 10px; cursor: pointer }
+.actions button:hover { border-color: var(--accent); color: #fff }
+nav.tabs { display: flex; gap: 2px; margin-top: 10px; overflow-x: auto }
+nav.tabs button { background: transparent; border: 0; color: var(--head-muted); padding: 9px 16px 10px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; white-space: nowrap }
+nav.tabs button[aria-selected="true"] { color: #fff; border-bottom-color: var(--accent) }
+nav.tabs button:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+
+main { padding-block: 18px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
+section.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0 }
+h2 { font: 700 16px/1.2 var(--f-display); margin: 0 0 10px; color: var(--accent-ink); text-wrap: balance }
+h3 { font: 600 14px/1.2 var(--f-display); margin: 0 }
+.hint { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; max-width: 110ch }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end }
+.field { display: grid; gap: 3px }
+.field label { font-size: 12px; color: var(--muted) }
+.field input, .field select { width: 120px }
+.field select#s-mode2 { width: 175px }
+.field select#s-circleMode { width: 200px }
+.tblwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px }
+table { border-collapse: collapse; width: 100% }
+th { background: var(--head); color: var(--head-fg); font-weight: 600; font-size: 12px; text-align: left; padding: 6px 8px; white-space: nowrap; position: sticky; top: 0 }
+td { border-top: 1px solid var(--line); padding: 3px 6px; vertical-align: middle }
+td.n, th.n { text-align: right }
+td.c, th.c { text-align: center }
+tr:hover td { background: color-mix(in srgb, var(--surface-2) 60%, transparent) }
+td input, td select { width: 100%; min-width: 60px; border: 1px solid transparent; background: var(--input); color: var(--input-ink); border-radius: 4px; padding: 3px 6px }
+td input:hover, td select:hover { border-color: var(--line) }
+.field input, .field select { border: 1px solid var(--line); background: var(--input); color: var(--input-ink); border-radius: 5px; padding: 5px 7px }
+td input.n { text-align: right }
+td:has(> input.n) { width: 104px }
+td:has(> select[data-k="werkstoff"]), td:has(> select[data-k="form"]), td:has(> select[data-k="rot"]) { width: 112px }
+td select[data-k="art"] { min-width: 96px }
+td select[data-k="basis"] { min-width: 104px }
+td select[data-k="grain"] { min-width: 80px }
+td select[data-k="mat"] { min-width: 220px }
+td[id^="st-"] { width: 170px; white-space: nowrap }
+td.calc { color: var(--fg); white-space: nowrap }
+td.pos { color: var(--muted); text-align: center; width: 40px }
+.st-ok { color: var(--ok); font-weight: 600 }
+.st-bad { color: var(--warn); font-weight: 600 }
+.del { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 6px; border-radius: 4px }
+.del:hover { color: var(--warn); background: var(--surface-2) }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; font-weight: 600 }
+.btn.sec { background: var(--surface-2); color: var(--fg); border: 1px solid var(--line) }
+.btn:hover { filter: brightness(1.07) }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px }
+.spacer { flex: 1 }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--surface-2); color: var(--muted) }
+.busy { color: var(--accent-ink); font-weight: 600 }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px }
+.kpi { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; border-bottom: 3px solid var(--accent) }
+.kpi span { display: block; font-size: 12px; color: var(--muted) }
+.kpi b { font: 700 22px/1.2 var(--f-display) }
+.bar-util { height: 8px; background: var(--waste); border-radius: 4px; overflow: hidden; min-width: 80px }
+.bar-util i { display: block; height: 100%; background: var(--accent) }
+.warn { color: var(--warn); font-weight: 600; margin: 8px 0 0 }
+
+.plans { display: grid; gap: 16px }
+.matgroup h3 { margin: 6px 0 8px }
+.sheet { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--surface); break-inside: avoid; page-break-inside: avoid }
+.sheet-head { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; margin-bottom: 8px }
+.sheet-head .meta { color: var(--muted); font-size: 12.5px }
+.sheet-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 14px; align-items: start }
+@media (max-width: 900px) { .sheet-body { grid-template-columns: 1fr } }
+.sheet svg { width: 100%; height: auto; display: block }
+.cutlist td, .cutlist th { font-size: 12px; padding: 3px 6px }
+.barrow { display: grid; grid-template-columns: 70px minmax(0,1fr) 90px; gap: 8px; align-items: center; margin: 4px 0 }
+.barrow .lbl { font-weight: 600; font-size: 12.5px }
+.barrow .rest { font-size: 12px; color: var(--muted); text-align: right }
+.barrow svg { width: 100%; height: 30px; display: block }
+.svg-text { font-family: var(--f-ui); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 6px }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 4px }
+
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); max-width: 560px }
+dialog::backdrop { background: rgba(15,23,42,.45) }
+.toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--head); color: var(--head-fg); padding: 10px 14px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 50 }
+
+@media (prefers-reduced-motion: no-preference) { nav.tabs button { transition: color .15s, border-color .15s } }
+
+@page { size: A4 landscape; margin: 10mm }
+@media print {
+  :root { --bg:#fff; --surface:#fff; --surface-2:#F1F5F9; --fg:#111; --ink:#000; --line:#CBD5E1; --muted:#475569; --waste:#E5E7EB; color-scheme: light }
+  header.app, .no-print, section.inputs { display: none !important }
+  main { padding: 0 }
+  section.panel { border: 0; padding: 0 }
+  .sheet { page-break-after: always; border: 0; padding: 0 }
+  .sheet-body { grid-template-columns: 3fr 2fr }
+  .print-title { display: block !important; font: 700 16px var(--f-display); margin-bottom: 6px }
+}
+.print-title { display: none }
+.framed .file-only { display: none !important }
+.framed.can-dl .file-only.dl-ok { display: inline-block !important }
+.framed .framed-only { display: block !important }
+.guide { max-width: 110ch; font-size: 14px }
+.guide > p { margin: 0 0 10px }
+.guide h3 { color: var(--accent-ink); font-size: 15px; margin: 18px 0 6px }
+.guide ul, .guide ol { margin: 0 0 6px; padding-left: 22px }
+.guide li { margin: 3px 0 }
+.guide b { color: var(--ink) }
+#dlg p { margin: 0 0 14px; white-space: pre-line; max-width: 46ch }
+/* ---- Handy: Tabellenzeilen werden zu Karten ---- */
+@media (max-width: 720px) {
+  .brand span { display: none }
+  html, body { overflow-x: hidden }
+  table.inp { width: 100%; min-width: 0 }
+  table.inp td input, table.inp td select { box-sizing: border-box; max-width: 100% }
+  .actions { width: 100% }
+  .actions button { padding: 4px 8px; font-size: 12.5px }
+  .row { gap: 10px }
+  .field { flex: 1 1 140px }
+  .field input, .field select, .field select#s-mode2, .field select#s-circleMode { width: 100%; font-size: 16px }
+  .tblwrap:has(> table.inp) { border: 0; overflow: visible }
+  table.inp thead { display: none }
+  table.inp, table.inp tbody { display: block }
+  table.inp tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; background: var(--surface); position: relative }
+  table.inp td { display: flex; flex-direction: column; gap: 3px; border: 0; padding: 0; width: auto !important; min-width: 0; text-align: left !important; background: transparent !important }
+  table.inp td::before { content: attr(data-label); font-size: 11.5px; color: var(--muted) }
+  table.inp td.pos { grid-column: 1 / -1; flex-direction: row; gap: 5px; font-weight: 700; color: var(--accent-ink); width: auto }
+  table.inp td.pos::before { color: var(--accent-ink); font-size: inherit }
+  table.inp td.c-wide, table.inp td[id^="st-"] { grid-column: 1 / -1; white-space: normal }
+  table.inp td[id^="st-"]:empty { display: none }
+  table.inp td.c-del { position: absolute; top: 6px; right: 6px }
+  table.inp td.c-del::before { content: none }
+  table.inp td.c-del .del { font-size: 22px; padding: 4px 10px }
+  table.inp td input, table.inp td select { min-width: 0 !important; width: 100%; font-size: 16px; padding: 7px 8px; border: 1px solid var(--line) }
+  .kpis { grid-template-columns: 1fr 1fr } .kpi b { font-size: 18px }
+  .barrow { grid-template-columns: 56px minmax(0, 1fr) 62px; gap: 6px }
+  .barrow svg text { display: none }
+  .toolbar .hint { flex-basis: 100% }
+  .sheet { padding: 10px }
+}
+
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Verschnitt">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head>
+<body>
+<header class="app">
+  <div class="app-top">
+    <div class="brand"><h1>Verschnittoptimierung</h1><span id="savedInfo">Stangen · Platten · Materialien</span></div>
+    <div class="actions">
+      <button id="btnSave" class="file-only dl-ok" type="button" title="Projekt als Datei speichern">Projekt speichern</button>
+      <button id="btnOpen" type="button" title="Gespeichertes Projekt öffnen">Projekt öffnen</button>
+      <button id="btnExcel" type="button" title="Materialien und Teilelisten aus der Excel-Datei übernehmen">Aus Excel übernehmen</button>
+      <button id="btnNew" type="button" title="Teilelisten leeren (Materialien bleiben)">Neuer Auftrag</button>
+      <button id="btnExample" type="button">Beispiel laden</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-stangen" aria-selected="true" data-tab="stangen">Stangen</button>
+    <button role="tab" id="tab-platten" aria-selected="false" data-tab="platten">Platten</button>
+    <button role="tab" id="tab-materialien" aria-selected="false" data-tab="materialien">Materialien</button>
+    <button role="tab" id="tab-hilfe" aria-selected="false" data-tab="hilfe">Hilfe</button>
+  </nav>
+  <input type="file" id="fileProject" accept=".json,.vopt" hidden>
+  <input type="file" id="fileExcel" accept=".xlsx" hidden>
+</header>
+
+<main id="main"></main>
+<div id="toast" class="toast" hidden></div>
+<dialog id="dlg"><p id="dlgMsg"></p><div class="toolbar"><span class="spacer"></span><button class="btn sec" id="dlgNo" type="button">Abbrechen</button><button class="btn" id="dlgYes" type="button">OK</button></div></dialog>
+
+<script>
+"use strict";
+/* ===================================================================== Daten */
+const PALETTE = ["#2563EB","#F59E0B","#059669","#DC2626","#7C3AED","#0891B2","#EA580C","#DB2777","#65A30D","#4F46E5","#0D9488","#B45309"];
+const WERKSTOFFE = ["Holz","Stahl","Alu","Sonstiges"];
+const BASEN = ["", "€/m", "€/kg", "€/m²", "€/Stück"];
+const STORE_KEY = "verschnittoptimierung-projekt-v1";
+
+function exampleProject() {
+  const M = (id, art, werkstoff, name, profil, length, width, basis, price, weight, grain) =>
+    ({ id, art, werkstoff, name, profil, length, width, basis, price, weight, grain, zuschlag: null });
+  return {
+    version: 1,
+    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", effort: "normal" },
+    materials: [
+      M("m1","Stange","Holz","Latte Fichte","24×48",4000,null,"€/m",0.95,null,""),
+      M("m2","Stange","Holz","Kantholz KVH","60×80",5000,null,"€/m",3.20,null,""),
+      M("m3","Stange","Holz","Rahmenholz Kiefer","44×68",4500,null,"€/m",2.40,null,""),
+      M("m4","Stange","Stahl","Flachstahl","40×5",6000,null,"€/m",3.10,1.57,""),
+      M("m5","Stange","Stahl","Quadratrohr Stahl","30×30×2",6000,null,"€/m",4.20,1.68,""),
+      M("m6","Stange","Alu","Alu-Vierkantrohr","30×30×2",6000,null,"€/kg",7.50,0.605,""),
+      M("m7","Stange","Alu","Alu-Flachprofil","40×4",6000,null,"€/kg",7.20,0.432,""),
+      M("m8","Platte","Holz","Spanplatte Eiche-Dekor","19 mm",2800,2070,"€/m²",7.80,null,"Ja"),
+      M("m9","Platte","Holz","Multiplex Birke","18 mm",2500,1250,"€/m²",27.20,null,"Ja"),
+      M("m10","Platte","Holz","HDF weiß","3 mm",2800,2070,"€/Stück",18.00,null,"Nein"),
+    ],
+    bars: [
+      { name:"Regalseite", len:1800, qty:4, werkstoff:"Holz", mat:"m2" },
+      { name:"Fachboden-Leiste", len:760, qty:10, werkstoff:"Holz", mat:"m1" },
+      { name:"Querriegel", len:450, qty:8, werkstoff:"Holz", mat:"m1" },
+      { name:"Strebe", len:1200, qty:3, werkstoff:"Holz", mat:"m2" },
+      { name:"Distanzstück", len:300, qty:6, werkstoff:"Holz", mat:"m1" },
+      { name:"Rahmen lang", len:1500, qty:4, werkstoff:"Alu", mat:"m6" },
+      { name:"Rahmen kurz", len:700, qty:4, werkstoff:"Alu", mat:"m6" },
+      { name:"Verbinder", len:900, qty:4, werkstoff:"Stahl", mat:"m4" },
+    ],
+    panels: [
+      { name:"Seitenwand", form:"Rechteck", len:2000, wid:600, qty:2, rot:false, mat:"m8" },
+      { name:"Boden / Deckel", form:"Rechteck", len:800, wid:600, qty:2, rot:false, mat:"m8" },
+      { name:"Fachboden", form:"Rechteck", len:764, wid:580, qty:5, rot:true, mat:"m8" },
+      { name:"Tür", form:"Rechteck", len:1990, wid:397, qty:2, rot:false, mat:"m8" },
+      { name:"Sockelblende", form:"Rechteck", len:800, wid:100, qty:2, rot:true, mat:"m8" },
+      { name:"Schubkastenfront", form:"Rechteck", len:796, wid:180, qty:3, rot:true, mat:"m9" },
+      { name:"Schubkastenseite", form:"Rechteck", len:500, wid:150, qty:6, rot:true, mat:"m9" },
+      { name:"Schubkastenboden", form:"Rechteck", len:760, wid:480, qty:3, rot:true, mat:"m10" },
+      { name:"Rückwand", form:"Rechteck", len:1990, wid:790, qty:1, rot:false, mat:"m10" },
+      { name:"Tischplatte rund", form:"Kreis", len:800, wid:null, qty:1, rot:true, mat:"m9" },
+      { name:"Untersetzer", form:"Kreis", len:120, wid:null, qty:8, rot:true, mat:"m10" },
+    ],
+  };
+}
+
+let P = loadProject() || exampleProject();
+let activeTab = "stangen";
+let results = { stangen: null, platten: null };
+let dirty = { stangen: true, platten: true };
+
+/* ===================================================================== Hilfen */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+function num(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  let s = String(v).trim().replace(/\s|€|%/g, "");
+  if (!s) return null;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  const n = parseFloat(s);
+  return isFinite(n) ? n : null;
+}
+const fmt = (n, d = 0) => n === null || n === undefined || !isFinite(n) ? "" : n.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = n => n === null || !isFinite(n) ? "" : n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+const pct = (n, d = 1) => n === null || !isFinite(n) ? "" : (n * 100).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+const uid = () => "m" + Math.random().toString(36).slice(2, 9);
+const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+if (FRAMED) document.documentElement.classList.add("framed");
+let DL = null;   // Datei-Speichern im privaten Link (Freigabe "downloads")
+if (FRAMED && window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then(d => { DL = d; if (d) document.documentElement.classList.add("can-dl"); }).catch(() => {});
+function askConfirm(msg, yes = "OK") {
+  return new Promise(res => {
+    const d = $("#dlg"); $("#dlgMsg").textContent = msg; $("#dlgYes").textContent = yes;
+    const done = v => { d.close(); res(v); };
+    $("#dlgYes").onclick = () => done(true); $("#dlgNo").onclick = () => done(false); d.oncancel = e => { e.preventDefault(); done(false); };
+    d.showModal();
+  });
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const colorOf = pos => PALETTE[(pos - 1) % PALETTE.length];
+
+function saveProject() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(P)); $("#savedInfo").textContent = "Automatisch gespeichert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); } catch (e) { /* Speicher nicht verfügbar */ }
+}
+function loadProject() {
+  try { const s = localStorage.getItem(STORE_KEY); if (!s) return null; const p = JSON.parse(s); return p && p.materials ? normalize(p) : null; } catch (e) { return null; }
+}
+function normalize(p) {
+  const d = exampleProject();
+  p.settings = Object.assign({}, d.settings, p.settings || {});
+  p.materials = p.materials || []; p.bars = p.bars || []; p.panels = p.panels || [];
+  return p;
+}
+
+/* ===================================================================== Materialien */
+const matById = id => P.materials.find(m => m.id === id);
+const matName = m => m ? (String(m.name || "") + " " + String(m.profil || "")).trim() : "";
+function basisEff(m) { return m.basis || (m.art === "Platte" ? "€/Stück" : m.werkstoff === "Alu" ? "€/kg" : "€/m"); }
+function pricePiece(m) {
+  const b = basisEff(m), p = num(m.price) || 0, L = num(m.length) || 0, B = num(m.width) || 0, w = num(m.weight) || 0;
+  if (b === "€/Stück") return p;
+  if (b === "€/m") return p * L / 1000;
+  if (b === "€/kg") return m.art === "Platte" ? p * w * L * B / 1e6 : p * w * L / 1000;
+  if (b === "€/m²") return m.art === "Platte" ? p * L * B / 1e6 : 0;
+  return 0;
+}
+function pricePerM(m) {
+  if (m.art === "Platte") return null;
+  const b = basisEff(m), p = num(m.price), L = num(m.length), w = num(m.weight);
+  if (!p) return null;
+  if (b === "€/m") return p;
+  if (b === "€/kg") return w ? p * w : null;
+  if (b === "€/Stück") return L ? p / (L / 1000) : null;
+  return null;
+}
+function matHint(m) {
+  if (!matName(m)) return "Bezeichnung fehlt";
+  if (P.materials.filter(x => matName(x) === matName(m)).length > 1) return "Name doppelt";
+  if (!num(m.length)) return "Länge fehlt";
+  if (m.art === "Platte" && !num(m.width)) return "Breite fehlt";
+  if (!num(m.price)) return "Preis fehlt";
+  if (basisEff(m) === "€/kg" && !num(m.weight)) return "Gewicht fehlt";
+  if (m.art === "Stange" && basisEff(m) === "€/m²") return "€/m² nur für Platten";
+  return "";
+}
+const hasGrain = m => String(m.grain || "Ja").toUpperCase().charAt(0) !== "N";
+const zuschlagOf = (m, def) => (m && m.zuschlag !== null && m.zuschlag !== undefined && m.zuschlag !== "") ? num(m.zuschlag) : def;
+
+/* ===================================================================== Optimierung Stangen (1D) */
+function pack1D(order, cap, bestFit) {
+  const bins = [];
+  for (const it of order) {
+    let bi = -1, bestRest = Infinity;
+    for (let i = 0; i < bins.length; i++) {
+      const r = cap - bins[i].used - it.need;
+      if (r >= -1e-9) { if (!bestFit) { bi = i; break; } if (r < bestRest) { bestRest = r; bi = i; } }
+    }
+    if (bi < 0) { bins.push({ used: 0, items: [] }); bi = bins.length - 1; }
+    bins[bi].used += it.need; bins[bi].items.push(it);
+  }
+  return bins;
+}
+function score1D(bins, cap) { let sq = 0; for (const b of bins) { const r = cap - b.used; sq += r * r; } return bins.length * 1e18 - sq; }
+function optimize1D(items, cap, iters) {
+  const sorted = items.slice().sort((a, b) => b.len - a.len || a.pos - b.pos);
+  let best = pack1D(sorted, cap, true), bestS = score1D(best, cap);
+  const ff = pack1D(sorted, cap, false), fs = score1D(ff, cap);
+  if (fs < bestS) { best = ff; bestS = fs; }
+  const lb = Math.ceil(items.reduce((s, i) => s + i.need, 0) / cap);
+  const rnd = mulberry32(12345);
+  for (let k = 0; k < iters; k++) {
+    const noise = 0.05 + 0.25 * rnd();
+    const ord = items.map(i => ({ i, key: i.len * (1 + noise * (rnd() - 0.5)) })).sort((a, b) => b.key - a.key).map(o => o.i);
+    const bins = pack1D(ord, cap, rnd() < 0.7), s = score1D(bins, cap);
+    if (s < bestS) { best = bins; bestS = s; }
+    if (best.length === lb && k > iters / 3) break;
+  }
+  return best;
+}
+function compute1D() {
+  const S = P.settings, kerf = num(S.kerf1) || 0, trim = num(S.trim1) || 0, reuse = num(S.reuse1) || 0, zdef = num(S.zus1) || 0;
+  const status = [], groups = new Map();
+  P.bars.forEach((r, idx) => {
+    const len = num(r.len), qty = Math.floor(num(r.qty) || 0), m = matById(r.mat);
+    let st = "";
+    if (!len && !qty && !r.name) st = "";
+    else if (!len) st = "Länge fehlt";
+    else if (qty < 1) st = "Anzahl fehlt";
+    else if (!m) st = "Material wählen";
+    else if (m.art !== "Stange") st = "kein Stangenmaterial";
+    else if (!num(m.length)) st = "Rohlänge fehlt (Materialien)";
+    else if (len > num(m.length) - trim) st = "zu lang";
+    else {
+      st = "OK";
+      if (!groups.has(m.id)) groups.set(m.id, []);
+      for (let q = 0; q < qty; q++) groups.get(m.id).push({ pos: idx + 1, name: r.name || ("Pos " + (idx + 1)), len, need: len + kerf });
+    }
+    status.push(st);
+  });
+  const effortIt = { schnell: 60, normal: 300, "gründlich": 1500 }[S.effort] || 300;
+  const mats = [];
+  for (const [id, items] of groups) {
+    const m = matById(id), L = num(m.length), usable = L - trim, cap = usable + kerf;
+    const iters = Math.max(10, Math.min(effortIt, Math.floor(4e6 / (items.length * items.length + 1))));
+    const bins = optimize1D(items, cap, iters);
+    const bars = bins.map(b => {
+      const its = b.items.slice().sort((a, c) => c.len - a.len || a.pos - c.pos);
+      let x = trim; const cuts = its.map(it => { const c = { ...it, start: x }; x += it.need; return c; });
+      const sum = its.reduce((s, i) => s + i.len, 0);
+      const rest = Math.max(0, usable - sum - its.length * kerf);
+      return { cuts, sum, rest, reusable: rest >= reuse };
+    }).sort((a, b) => b.sum - a.sum);
+    const partsLen = bars.reduce((s, b) => s + b.sum, 0), matLen = bars.length * L;
+    const reuseLen = bars.reduce((s, b) => s + (b.reusable ? b.rest : 0), 0);
+    const piece = pricePiece(m), z = zuschlagOf(m, zdef) || 0, cost = bars.length * piece;
+    mats.push({ m, L, bars, partsLen, matLen, reuseLen, waste: matLen - partsLen - reuseLen, piece, cost, z, costZ: cost * (1 + z), count: items.length });
+  }
+  mats.sort((a, b) => P.materials.indexOf(a.m) - P.materials.indexOf(b.m));
+  return { status, mats };
+}
+
+/* ===================================================================== Optimierung Platten (2D) */
+// Guillotine-Verfahren (jeder Schnitt geht durch das ganze Reststück → mit der Säge schneidbar)
+const CHOICE = [
+  (fr, w, h) => [fr.w * fr.h - w * h, Math.min(fr.w - w, fr.h - h)],           // beste Fläche
+  (fr, w, h) => [Math.min(fr.w - w, fr.h - h), Math.max(fr.w - w, fr.h - h)],  // kürzeste Restseite
+  (fr, w, h) => [Math.max(fr.w - w, fr.h - h), Math.min(fr.w - w, fr.h - h)],  // längste Restseite
+];
+const SPLIT = [
+  (fr, w, h) => (fr.w - w) <= (fr.h - h),
+  (fr, w, h) => (fr.w - w) > (fr.h - h),
+  (fr, w, h) => w * (fr.h - h) > (fr.w - w) * h,
+  (fr, w, h) => w * (fr.h - h) <= (fr.w - w) * h,
+  (fr, w, h) => fr.w <= fr.h,
+  (fr, w, h) => fr.w > fr.h,
+];
+function orientations(it, W, H) {
+  const o = [];
+  if (it.w <= W && it.h <= H) o.push([it.w, it.h, false]);
+  if (it.canRot && it.w !== it.h && it.h <= W && it.w <= H) o.push([it.h, it.w, true]);
+  return o;
+}
+function mergeFree(free) {
+  for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) {
+    const a = free[i], b = free[j];
+    if (a.w === b.w && a.x === b.x) {
+      if (a.y + a.h === b.y) { a.h += b.h; free.splice(j, 1); j--; continue; }
+      if (b.y + b.h === a.y) { a.y = b.y; a.h += b.h; free.splice(j, 1); j--; continue; }
+    } else if (a.h === b.h && a.y === b.y) {
+      if (a.x + a.w === b.x) { a.w += b.w; free.splice(j, 1); j--; continue; }
+      if (b.x + b.w === a.x) { a.x = b.x; a.w += b.w; free.splice(j, 1); j--; continue; }
+    }
+  }
+}
+function guillotine(order, W, H, ci, si) {
+  const plates = [], choose = CHOICE[ci], splitH = SPLIT[si];
+  for (const it of order) {
+    let best = null;
+    for (let p = 0; p < plates.length; p++) {
+      const fl = plates[p].free;
+      for (let f = 0; f < fl.length; f++) {
+        const fr = fl[f];
+        for (const [w, h, rot] of it.orient) {
+          if (w > fr.w || h > fr.h) continue;
+          const [s1, s2] = choose(fr, w, h);
+          if (!best || s1 < best.s1 || (s1 === best.s1 && s2 < best.s2)) best = { p, f, w, h, rot, s1, s2 };
+        }
+      }
+    }
+    if (!best) {
+      plates.push({ free: [{ x: 0, y: 0, w: W, h: H }], parts: [], used: 0 });
+      const fr = plates[plates.length - 1].free[0];
+      let b2 = null;
+      for (const [w, h, rot] of it.orient) { const [s1, s2] = choose(fr, w, h); if (!b2 || s1 < b2.s1 || (s1 === b2.s1 && s2 < b2.s2)) b2 = { p: plates.length - 1, f: 0, w, h, rot, s1, s2 }; }
+      best = b2;
+    }
+    const pl = plates[best.p], fr = pl.free[best.f];
+    pl.free.splice(best.f, 1);
+    pl.parts.push({ it, x: fr.x, y: fr.y, w: best.w, h: best.h, rot: best.rot });
+    pl.used += best.w * best.h;
+    const rw = fr.w - best.w, rh = fr.h - best.h;
+    let bottom, right;
+    if (splitH(fr, best.w, best.h)) { bottom = { x: fr.x, y: fr.y + best.h, w: fr.w, h: rh }; right = { x: fr.x + best.w, y: fr.y, w: rw, h: best.h }; }
+    else { bottom = { x: fr.x, y: fr.y + best.h, w: best.w, h: rh }; right = { x: fr.x + best.w, y: fr.y, w: rw, h: fr.h }; }
+    if (bottom.w > 0 && bottom.h > 0) pl.free.push(bottom);
+    if (right.w > 0 && right.h > 0) pl.free.push(right);
+    mergeFree(pl.free);
+  }
+  return plates;
+}
+// Streifenschnitt wie an der Formatkreissäge: Streifen → ablängen → ggf. längs teilen (3-stufig)
+// fb = true: bevor eine neue Platte nötig wird, Teil gedreht als neuen Streifen in den Rest einer vorhandenen Platte legen
+function strips(items, W, H, swap, orient, fb) {
+  const LX = swap ? H : W, LY = swap ? W : H;
+  const list = [];
+  for (const it of items) {
+    const A = swap ? [it.h, it.w, false] : [it.w, it.h, false], Bo = [A[1], A[0], true];
+    const okA = A[0] <= LX && A[1] <= LY, okB = it.canRot && it.w !== it.h && Bo[0] <= LX && Bo[1] <= LY;
+    let o = null;
+    if (okA && okB) o = (orient === "min" ? A[1] <= A[0] : A[1] >= A[0]) ? A : Bo; else if (okA) o = A; else if (okB) o = Bo;
+    if (!o) return null;
+    const other = okA && okB ? (o === A ? Bo : A) : null;
+    list.push({ it, x: o[0], y: o[1], flip: o[2], alt: other ? { it, x: other[0], y: other[1], flip: other[2] } : null });
+  }
+  list.sort((a, b) => b.y - a.y || b.x - a.x || a.it.pos - b.it.pos);
+  const plates = [], shelves = [], stacks = [];
+  for (const e of list) {
+    let best = null;
+    for (const st of stacks) {
+      const sh = shelves[st.shelf], free = sh.h - st.used;
+      if (st.w >= e.x && free >= e.y) { const sc = [st.w - e.x, free - e.y]; if (!best || sc[0] < best.sc[0] || (sc[0] === best.sc[0] && sc[1] < best.sc[1])) best = { st, sc }; }
+    }
+    if (best) { const st = best.st; st.items.push({ e, dy: st.used }); st.used += e.y; continue; }
+    let bs = null;
+    shelves.forEach((sh, i) => { const free = LX - sh.usedL; if (sh.h >= e.y && free >= e.x && (!bs || free - e.x < bs.r)) bs = { i, r: free - e.x }; });
+    if (bs) { const sh = shelves[bs.i]; stacks.push({ shelf: bs.i, x: sh.usedL, w: e.x, used: e.y, items: [{ e, dy: 0 }] }); sh.usedL += e.x; continue; }
+    let bp = null, ee = e;
+    plates.forEach((p, i) => { const free = LY - p.usedH; if (free >= e.y && (!bp || free - e.y < bp.r)) bp = { i, r: free - e.y }; });
+    if (!bp && fb && e.alt) {
+      plates.forEach((p, i) => { const free = LY - p.usedH; if (free >= e.alt.y && (!bp || free - e.alt.y < bp.r)) bp = { i, r: free - e.alt.y }; });
+      if (bp) ee = e.alt;
+    }
+    if (!bp) { plates.push({ usedH: 0 }); bp = { i: plates.length - 1 }; }
+    const pl = plates[bp.i];
+    shelves.push({ plate: bp.i, y: pl.usedH, h: ee.y, usedL: ee.x });
+    pl.usedH += ee.y;
+    stacks.push({ shelf: shelves.length - 1, x: 0, w: ee.x, used: ee.y, items: [{ e: ee, dy: 0 }] });
+  }
+  const out = plates.map(() => ({ parts: [], used: 0, strips: [] }));
+  shelves.forEach(sh => out[sh.plate].strips.push({ pos: sh.y, size: sh.h, dir: swap ? "quer" : "längs" }));
+  for (const st of stacks) {
+    const sh = shelves[st.shelf];
+    for (const { e, dy } of st.items) {
+      const lx = st.x, ly = sh.y + dy;
+      const part = swap ? { it: e.it, x: ly, y: lx, w: e.y, h: e.x } : { it: e.it, x: lx, y: ly, w: e.x, h: e.y };
+      part.rot = part.w !== e.it.w || part.h !== e.it.h ? (e.it.w !== e.it.h) : false;
+      out[sh.plate].parts.push(part); out[sh.plate].used += part.w * part.h;
+    }
+  }
+  return out;
+}
+function score2D(plates) { let mn = Infinity; for (const p of plates) mn = Math.min(mn, p.used); return plates.length * 1e15 + mn; }
+const SORTS = [
+  (a, b) => b.w * b.h - a.w * a.h,
+  (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || Math.min(b.w, b.h) - Math.min(a.w, a.h),
+  (a, b) => Math.min(b.w, b.h) - Math.min(a.w, a.h) || Math.max(b.w, b.h) - Math.max(a.w, a.h),
+  (a, b) => (b.w + b.h) - (a.w + a.h),
+  (a, b) => b.h - a.h || b.w - a.w,
+  (a, b) => b.w - a.w || b.h - a.h,
+];
+function optimize2D(items, W, H, mode, effort) {
+  let best = null, bestS = Infinity, tried = 0;
+  const consider = plates => { tried++; if (!plates) return; const s = score2D(plates); if (s < bestS) { best = plates; bestS = s; } };
+  for (const fb of [false, true]) for (const sw of [false, true]) for (const o of ["min", "max"]) consider(strips(items, W, H, sw, o, fb));
+  if (mode === "streifen") return best;
+  const base = items.map(it => ({ ...it, orient: orientations(it, W, H) }));
+  for (const so of SORTS) {
+    const ord = base.slice().sort((a, b) => so(a, b) || a.pos - b.pos);
+    for (let ci = 0; ci < CHOICE.length; ci++) for (let si = 0; si < SPLIT.length; si++) consider(guillotine(ord, W, H, ci, si));
+  }
+  const n = items.length, lb = Math.ceil(items.reduce((s, i) => s + i.w * i.h, 0) / (W * H));
+  const budget = { schnell: 40, normal: 250, "gründlich": 1500 }[effort] || 250;
+  const work = { schnell: 1e7, normal: 3e7, "gründlich": 2.5e8 }[effort] || 3e7;
+  const iters = Math.max(0, Math.min(budget, Math.floor(work / (n * n * 4 + 1))));
+  const rnd = mulberry32(987654);
+  for (let k = 0; k < iters; k++) {
+    if (best && best.length === lb && k > 20) break;
+    const so = SORTS[Math.floor(rnd() * SORTS.length)], noise = 0.05 + 0.3 * rnd();
+    const keyed = base.map(it => ({ it, r: (rnd() - 0.5) * noise }));
+    keyed.sort((a, b) => { const d = so(a.it, b.it); const scale = Math.max(1, Math.abs(d)); return d + (a.r - b.r) * scale * 4 || a.it.pos - b.it.pos; });
+    consider(guillotine(keyed.map(k2 => k2.it), W, H, Math.floor(rnd() * CHOICE.length), Math.floor(rnd() * SPLIT.length)));
+  }
+  return best;
+}
+
+/* ---- Kreise versetzt (Bienenwaben-Anordnung) ----
+   Eine Kreisgruppe ist ein Rechteck mit r Reihen zu c Kreisen; jede zweite Reihe ist um einen halben Abstand versetzt.
+   Typ A: alle Reihen c Kreise (Breite c·D + D/2), Typ B: versetzte Reihen c−1 Kreise (Breite c·D). */
+function hexCands(D, W, H) {
+  const hs = D * Math.sqrt(3) / 2, out = [];
+  for (let r = 1; r <= 80; r++) {
+    const h = D + (r - 1) * hs; if (h > Math.max(W, H) + 1e-9) break;
+    for (let c = 1; c <= 80; c++) {
+      for (const type of ["A", "B"]) {
+        if (type === "B" && (r === 1 || c === 1)) continue;
+        const w = type === "A" ? c * D + (r > 1 ? D / 2 : 0) : c * D;
+        const n = type === "A" ? r * c : r * c - Math.floor(r / 2);
+        const fits = (w <= W + 1e-9 && h <= H + 1e-9) || (w <= H + 1e-9 && h <= W + 1e-9);
+        if (fits) out.push({ r, c, type, w, h, n, area: w * h });
+      }
+      if (c * D > Math.max(W, H)) break;
+    }
+  }
+  return out;
+}
+function hexBlocks(circ, W, H, how) {
+  const byPos = new Map(), out = [];
+  for (const it of circ) { if (!byPos.has(it.pos)) byPos.set(it.pos, []); byPos.get(it.pos).push(it); }
+  for (const [, list] of byPos) {
+    const it = list[0], D = it.w, n = list.length, cands = hexCands(D, W, H);
+    if (!cands.length) { out.push(...list); continue; }
+    const kmax = Math.max(...cands.map(c => c.n));
+    const pick = need => cands.filter(c => c.n >= need).sort((a, b) => a.area - b.area || b.n - a.n)[0];
+    const mk = (cd, cnt) => ({ ...it, block: true, r: cd.r, c: cd.c, type: cd.type, D, s: D - (it.w - it.L), n: cnt,
+      w: cd.w, h: cd.h, L: cd.w - (it.w - it.L), B: cd.h - (it.w - it.L), canRot: true, area: cnt * Math.PI * it.dia * it.dia / 4 });
+    if (how === "full") {
+      let rest = n; const full = pick(kmax);
+      while (rest >= kmax && kmax > 1) { out.push(mk(full, kmax)); rest -= kmax; }
+      out.push(...list.slice(0, rest));
+    } else {
+      const m = Math.ceil(n / kmax), per = Math.ceil(n / m), cd = pick(per);
+      if (per <= 1) { out.push(...list); continue; }
+      for (let k = 0; k < m; k++) out.push(mk(cd, Math.min(per, n - k * per)));
+    }
+  }
+  return out;
+}
+function expandPart(pp, rand, kerf) {
+  const it = pp.it, x0 = rand + pp.x, y0 = rand + pp.y;
+  if (!it.block) return [{ ...it, x: x0, y: y0, w: pp.w - kerf, h: pp.h - kerf, rot: pp.rot }];
+  const D = it.D, s = D - kerf, hs = D * Math.sqrt(3) / 2, res = [];
+  for (let i = 0; i < it.r && res.length < it.n; i++) {
+    const cnt = it.type === "B" && i % 2 ? it.c - 1 : it.c, off = i % 2 ? D / 2 : 0;
+    for (let j = 0; j < cnt && res.length < it.n; j++) {
+      const u = s / 2 + off + j * D, v = s / 2 + i * hs;
+      const cx = pp.rot ? x0 + v : x0 + u, cy = pp.rot ? y0 + u : y0 + v;
+      res.push({ pos: it.pos, name: it.name, circle: true, nested: true, dia: it.dia, L: s, B: s, x: cx - s / 2, y: cy - s / 2, w: s, h: s, rot: false,
+        area: Math.PI * it.dia * it.dia / 4 });
+    }
+  }
+  return res;
+}
+function compute2D() {
+  const S = P.settings, kerf = num(S.kerf2) || 0, rand = num(S.rand2) || 0, zdef = num(S.zus2) || 0, add = num(S.circleAdd) || 0;
+  const status = [], groups = new Map();
+  P.panels.forEach((r, idx) => {
+    const circle = String(r.form || "").toUpperCase().startsWith("K");
+    const len = num(r.len), wid = circle ? len : num(r.wid), qty = Math.floor(num(r.qty) || 0), m = matById(r.mat);
+    let st = "";
+    if (!len && !wid && !qty && !r.name) st = "";
+    else if (!len) st = circle ? "Durchmesser fehlt" : "Länge fehlt";
+    else if (!wid) st = "Breite fehlt";
+    else if (qty < 1) st = "Anzahl fehlt";
+    else if (!m) st = "Material wählen";
+    else if (m.art !== "Platte") st = "kein Plattenmaterial";
+    else if (!num(m.length) || !num(m.width)) st = "Format fehlt (Materialien)";
+    else {
+      const UL = num(m.length) - 2 * rand, UB = num(m.width) - 2 * rand;
+      const x = circle ? len + 2 * add : len, y = circle ? len + 2 * add : wid;
+      const canRot = circle || !!r.rot || !hasGrain(m);
+      const fits = (x <= UL && y <= UB) || (canRot && y <= UL && x <= UB);
+      if (!fits) st = "passt nicht auf Platte";
+      else {
+        st = "OK";
+        if (!groups.has(m.id)) groups.set(m.id, []);
+        for (let q = 0; q < qty; q++) groups.get(m.id).push({ pos: idx + 1, name: r.name || ("Pos " + (idx + 1)), circle, dia: circle ? len : null,
+          L: x, B: y, w: x + kerf, h: y + kerf, canRot, area: circle ? Math.PI * len * len / 4 : len * wid });
+      }
+    }
+    status.push(st);
+  });
+  const mats = [];
+  for (const [id, items] of groups) {
+    const m = matById(id), L = num(m.length), B = num(m.width), W = L - 2 * rand + kerf, H = B - 2 * rand + kerf;
+    const circ = items.filter(i => i.circle), rects = items.filter(i => !i.circle), cm = S.circleMode || "auto";
+    const scen = [];
+    if (!circ.length || cm !== "versetzt") scen.push(items);
+    if (circ.length && cm !== "quadrat") { scen.push(rects.concat(hexBlocks(circ, W, H, "balanced"))); scen.push(rects.concat(hexBlocks(circ, W, H, "full"))); }
+    let plates = [], bestS = Infinity;
+    for (const sc of scen) { const pl = optimize2D(sc, W, H, S.mode2, S.effort) || []; const sco = pl.length ? score2D(pl) : Infinity; if (sco < bestS) { bestS = sco; plates = pl; } }
+    const sheets = plates.map(p => {
+      const parts = p.parts.flatMap(pp => expandPart(pp, rand, kerf))
+        .sort((a, b) => a.y - b.y || a.x - b.x);
+      const area = parts.reduce((s, q) => s + q.area, 0);
+      return { parts, area, util: area / (L * B), strips: p.strips || null };
+    }).sort((a, b) => b.area - a.area);
+    const partsArea = sheets.reduce((s, x) => s + x.area, 0), plateArea = sheets.length * L * B;
+    const piece = pricePiece(m), z = zuschlagOf(m, zdef) || 0, cost = sheets.length * piece;
+    mats.push({ m, L, B, grain: hasGrain(m), sheets, partsArea, plateArea, piece, cost, z, costZ: cost * (1 + z), count: items.length });
+  }
+  mats.sort((a, b) => P.materials.indexOf(a.m) - P.materials.indexOf(b.m));
+  return { status, mats };
+}
+
+/* ===================================================================== Darstellung: Reiter */
+function setTab(t) {
+  activeTab = t;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false"));
+  try { localStorage.setItem(STORE_KEY + "-tab", t); } catch (e) {}
+  render();
+}
+function render() {
+  const main = $("#main");
+  if (activeTab === "stangen") main.innerHTML = viewStangen();
+  else if (activeTab === "platten") main.innerHTML = viewPlatten();
+  else if (activeTab === "materialien") main.innerHTML = viewMaterialien();
+  else main.innerHTML = viewHilfe();
+  if (activeTab === "stangen" || activeTab === "platten") scheduleCompute(0);
+}
+const settingField = (key, label, unit, pctMode) => {
+  const v = P.settings[key];
+  const shown = pctMode ? (v === null || v === undefined ? "" : fmt(v * 100, 0)) : fmt(num(v), num(v) % 1 ? 1 : 0);
+  return `<div class="field"><label for="s-${key}">${label}</label><input id="s-${key}" data-set="${key}" ${pctMode ? 'data-pct="1"' : ""} value="${esc(shown)}" inputmode="decimal" aria-label="${esc(label)} ${unit}"></div>`;
+};
+const effortField = () => `<div class="field"><label for="s-effort">Gründlichkeit</label><select id="s-effort" data-set="effort">${["schnell","normal","gründlich"].map(o => `<option ${P.settings.effort === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>`;
+const matOptions = (art, werkstoff, sel) => {
+  const list = P.materials.filter(m => m.art === art && matName(m) && (!werkstoff || m.werkstoff === werkstoff));
+  return `<option value="">– wählen –</option>` + list.map(m => `<option value="${m.id}" ${m.id === sel ? "selected" : ""}>${esc(matName(m))}</option>`).join("")
+    + (sel && !list.some(m => m.id === sel) && matById(sel) ? `<option value="${sel}" selected>${esc(matName(matById(sel)))} (anderer Werkstoff)</option>` : "");
+};
+const stCell = (st, i, kind) => `<td id="st-${kind}-${i}" class="${st === "OK" ? "st-ok" : st ? "st-bad" : ""}">${esc(st)}</td>`;
+
+function viewStangen() {
+  const rows = P.bars.map((r, i) => `<tr data-i="${i}">
+    <td class="pos" data-label="Pos">${i + 1}</td>
+    <td class="c-wide" data-label="Bezeichnung"><input data-k="name" value="${esc(r.name)}" aria-label="Bezeichnung Pos ${i + 1}"></td>
+    <td data-label="Länge (mm)"><input class="n" data-k="len" value="${esc(fmt(num(r.len)))}" inputmode="decimal" aria-label="Länge Pos ${i + 1}"></td>
+    <td data-label="Anzahl"><input class="n" data-k="qty" value="${esc(fmt(num(r.qty)))}" inputmode="numeric" aria-label="Anzahl Pos ${i + 1}"></td>
+    <td data-label="Werkstoff"><select data-k="werkstoff" aria-label="Werkstoff Pos ${i + 1}"><option value="">alle</option>${WERKSTOFFE.map(w => `<option ${r.werkstoff === w ? "selected" : ""}>${w}</option>`).join("")}</select></td>
+    <td class="c-wide" data-label="Material"><select data-k="mat" aria-label="Material Pos ${i + 1}">${matOptions("Stange", r.werkstoff, r.mat)}</select></td>
+    <td id="st-b-${i}" data-label="Status"></td>
+    <td class="c c-del"><button class="del" data-del="${i}" title="Zeile löschen" aria-label="Zeile ${i + 1} löschen">×</button></td></tr>`).join("");
+  return `<section class="panel inputs" data-list="bars">
+    <h2>Stangen – Eingabe</h2>
+    <div class="row">${settingField("kerf1", "Schnittbreite (mm)", "mm")}${settingField("trim1", "Besäumen Stirnseite (mm)", "mm")}${settingField("reuse1", "Rest wiederverwendbar ab (mm)", "mm")}${settingField("zus1", "Verschnittzuschlag Standard (%)", "%", true)}${effortField()}</div>
+    <div class="tblwrap" style="margin-top:12px"><table class="inp">
+      <thead><tr><th class="c">Pos</th><th>Bezeichnung</th><th class="n">Länge (mm)</th><th class="n">Anzahl</th><th>Werkstoff</th><th>Material</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="toolbar"><button class="btn sec" data-add="bars" type="button">+ Zeile</button><button class="btn sec" data-add5="bars" type="button">+ 10 Zeilen</button>
+      <span class="hint" style="margin:0">Werkstoff wählen, dann zeigt die Material-Auswahl nur passende Materialien. Preise und Rohlängen kommen aus „Materialien“.</span></div>
+  </section>
+  <section class="panel" id="res"><p class="busy">Berechne …</p></section>`;
+}
+function viewPlatten() {
+  const rows = P.panels.map((r, i) => {
+    const circle = String(r.form || "").toUpperCase().startsWith("K");
+    return `<tr data-i="${i}">
+    <td class="pos" data-label="Pos">${i + 1}</td>
+    <td class="c-wide" data-label="Bezeichnung"><input data-k="name" value="${esc(r.name)}" aria-label="Bezeichnung Pos ${i + 1}"></td>
+    <td data-label="Form"><select data-k="form" aria-label="Form Pos ${i + 1}">${["Rechteck","Kreis"].map(f => `<option ${(circle ? "Kreis" : "Rechteck") === f ? "selected" : ""}>${f}</option>`).join("")}</select></td>
+    <td data-label="Länge / Ø (mm)"><input class="n" data-k="len" value="${esc(fmt(num(r.len)))}" inputmode="decimal" aria-label="Länge oder Durchmesser Pos ${i + 1}"></td>
+    <td data-label="Breite (mm)"><input class="n" data-k="wid" value="${esc(circle ? "" : fmt(num(r.wid)))}" ${circle ? 'disabled placeholder="–"' : ""} inputmode="decimal" aria-label="Breite Pos ${i + 1}"></td>
+    <td data-label="Anzahl"><input class="n" data-k="qty" value="${esc(fmt(num(r.qty)))}" inputmode="numeric" aria-label="Anzahl Pos ${i + 1}"></td>
+    <td data-label="Drehen erlaubt?"><select data-k="rot" aria-label="Drehen erlaubt Pos ${i + 1}"><option value="1" ${r.rot ? "selected" : ""}>Ja</option><option value="0" ${!r.rot ? "selected" : ""}>Nein</option></select></td>
+    <td class="c-wide" data-label="Material"><select data-k="mat" aria-label="Material Pos ${i + 1}">${matOptions("Platte", "", r.mat)}</select></td>
+    <td id="st-p-${i}" data-label="Status"></td>
+    <td class="c c-del"><button class="del" data-del="${i}" title="Zeile löschen" aria-label="Zeile ${i + 1} löschen">×</button></td></tr>`; }).join("");
+  return `<section class="panel inputs" data-list="panels">
+    <h2>Platten – Eingabe</h2>
+    <div class="row">${settingField("kerf2", "Schnittbreite (mm)", "mm")}${settingField("rand2", "Besäumrand je Seite (mm)", "mm")}${settingField("zus2", "Verschnittzuschlag Standard (%)", "%", true)}${settingField("circleAdd", "Zugabe Kreise rundum (mm)", "mm")}
+      <div class="field"><label for="s-mode2">Schnittart</label><select id="s-mode2" data-set="mode2"><option value="beste" ${P.settings.mode2 !== "streifen" ? "selected" : ""}>beste Ausnutzung</option><option value="streifen" ${P.settings.mode2 === "streifen" ? "selected" : ""}>nur Streifenschnitt</option></select></div><div class="field"><label for="s-circleMode">Kreise anordnen</label><select id="s-circleMode" data-set="circleMode">${[["auto","automatisch"],["quadrat","als Quadrat (sägen)"],["versetzt","versetzt (CNC/Stichsäge)"]].map(([v,t]) => `<option value="${v}" ${(P.settings.circleMode || "auto") === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>${effortField()}</div>
+    <div class="tblwrap" style="margin-top:12px"><table class="inp">
+      <thead><tr><th class="c">Pos</th><th>Bezeichnung</th><th>Form</th><th class="n">Länge / Ø (mm)</th><th class="n">Breite (mm)</th><th class="n">Anzahl</th><th>Drehen?</th><th>Material</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="toolbar"><button class="btn sec" data-add="panels" type="button">+ Zeile</button><button class="btn sec" data-add5="panels" type="button">+ 10 Zeilen</button>
+      <span class="hint" style="margin:0">Länge = Faserrichtung (entlang der Plattenlänge). „Drehen? Nein“ hält die Maserung ein. Kreis: Durchmesser bei „Länge / Ø“ eintragen.</span></div>
+  </section>
+  <section class="panel" id="res"><p class="busy">Berechne …</p></section>`;
+}
+function viewMaterialien() {
+  const rows = P.materials.map((m, i) => {
+    const h = matHint(m), ppm = pricePerM(m);
+    const sel = (k, opts, v) => `<select data-k="${k}" aria-label="${k} Zeile ${i + 1}">${opts.map(o => `<option value="${o}" ${String(v || "") === o ? "selected" : ""}>${o || "Standard"}</option>`).join("")}</select>`;
+    return `<tr data-i="${i}">
+      <td class="pos" data-label="Nr.">${i + 1}</td>
+      <td data-label="Art">${sel("art", ["Stange","Platte"], m.art)}</td>
+      <td data-label="Werkstoff">${sel("werkstoff", WERKSTOFFE, m.werkstoff)}</td>
+      <td class="c-wide" data-label="Bezeichnung"><input data-k="name" value="${esc(m.name)}" aria-label="Bezeichnung Zeile ${i + 1}" style="min-width:160px"></td>
+      <td data-label="Querschnitt / Stärke"><input data-k="profil" value="${esc(m.profil)}" aria-label="Querschnitt Zeile ${i + 1}" style="min-width:90px"></td>
+      <td data-label="Länge (mm)"><input class="n" data-k="length" value="${esc(fmt(num(m.length)))}" inputmode="decimal" aria-label="Länge Zeile ${i + 1}"></td>
+      <td data-label="Breite (mm)"><input class="n" data-k="width" value="${esc(fmt(num(m.width)))}" inputmode="decimal" aria-label="Breite Zeile ${i + 1}" ${m.art === "Platte" ? "" : 'placeholder="–"'}></td>
+      <td data-label="Preisbasis">${sel("basis", BASEN, m.basis)}</td>
+      <td data-label="Preis (€)"><input class="n" data-k="price" value="${esc(fmt(num(m.price), 2))}" inputmode="decimal" aria-label="Preis Zeile ${i + 1}"></td>
+      <td data-label="Gewicht (kg/m)"><input class="n" data-k="weight" value="${esc(num(m.weight) ? fmt(num(m.weight), 3) : "")}" inputmode="decimal" aria-label="Gewicht Zeile ${i + 1}"></td>
+      <td data-label="Maserung">${m.art === "Platte" ? sel("grain", ["Ja","Nein"], m.grain || "Ja") : '<span class="badge">–</span>'}</td>
+      <td data-label="Zuschlag (%)"><input class="n" data-k="zuschlag" value="${m.zuschlag === null || m.zuschlag === undefined || m.zuschlag === "" ? "" : esc(fmt(m.zuschlag * 100, 0))}" placeholder="Std." inputmode="decimal" aria-label="Zuschlag Zeile ${i + 1}"></td>
+      <td class="calc n" data-label="Basis" id="mb-${i}">${esc(basisEff(m))}</td>
+      <td class="calc n" data-label="€ je m" id="mm-${i}">${ppm ? eur(ppm) : ""}</td>
+      <td class="calc n" data-label="€ je Stück" id="mp-${i}"><b>${eur(pricePiece(m))}</b></td>
+      <td id="mh-${i}" data-label="Hinweis" class="${h ? "st-bad" : "st-ok"}">${h || "✓"}</td>
+      <td class="c c-del"><button class="del" data-del="${i}" title="Material löschen" aria-label="Material ${i + 1} löschen">×</button></td></tr>`; }).join("");
+  return `<section class="panel inputs" data-list="materials">
+    <h2>Materialien – Katalog</h2>
+    <p class="hint">Alle Stangen- und Plattenmaterialien mit Händlerpreisen. Preisbasis „Standard“: Holz und Stahl in €/m, Alu in €/kg (dann Gewicht in kg/m eintragen), Platten pro Stück. Zuschlag leer = Standardwert aus „Stangen“ bzw. „Platten“. Die Beispielpreise bitte durch Ihre eigenen ersetzen.</p>
+    <div class="tblwrap"><table class="inp">
+      <thead><tr><th class="c">Nr</th><th>Art</th><th>Werkstoff</th><th>Bezeichnung</th><th>Querschnitt / Stärke</th><th class="n">Länge (mm)</th><th class="n">Breite (mm)</th><th>Preisbasis</th><th class="n">Preis (€)</th><th class="n">Gewicht (kg/m)</th><th>Maserung</th><th class="n">Zuschlag (%)</th><th class="n">Basis</th><th class="n">€ je m</th><th class="n">€ je Stück</th><th>Hinweis</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="toolbar"><button class="btn sec" data-add="materials" type="button">+ Stange</button><button class="btn sec" data-addp="materials" type="button">+ Platte</button>
+      <span class="spacer"></span><button class="btn sec file-only dl-ok" id="btnCsvMat" type="button">Katalog als CSV</button></div>
+  </section>`;
+}
+function viewHilfe() {
+  return `<section class="panel guide"><h2>Kurzanleitung</h2>
+  <p>Die App berechnet, wie viele Stangen und Platten Sie brauchen, wie die Teile am besten daraus geschnitten werden und was das Material kostet. Sie läuft im Browser am PC und auf dem Handy, ohne Installation.</p>
+  <h3>Grundregel</h3>
+  <ul>
+    <li><b>Gelbe Felder mit blauer Schrift</b> sind Ihre Eingaben. Alles andere rechnet die App selbst.</li>
+    <li>Nach jeder Änderung rechnet die App automatisch neu. Bei vielen Teilen dauert das einen Moment.</li>
+    <li>Alles wird automatisch in diesem Browser gespeichert – getrennt auf jedem Gerät.</li>
+  </ul>
+  <h3>1. Materialien pflegen (Reiter „Materialien“)</h3>
+  <ul>
+    <li><b>Art:</b> Stange oder Platte. <b>Werkstoff:</b> Holz, Stahl, Alu oder Sonstiges.</li>
+    <li><b>Bezeichnung</b> und <b>Querschnitt / Stärke</b>, z. B. „FU Pappel“ und „10mm“. Beides zusammen ergibt den Auswahlnamen.</li>
+    <li><b>Länge</b> (und bei Platten <b>Breite</b>) in mm.</li>
+    <li><b>Preisbasis:</b> €/m, €/kg, €/m² oder €/Stück, dazu der <b>Preis</b>. Bei €/kg auch das <b>Gewicht</b> in kg/m eintragen.</li>
+    <li><b>Maserung?</b> (nur Platten): Ja = Teile laufen mit der Faser, Nein = beliebig drehbar.</li>
+    <li><b>Zuschlag:</b> eigener Verschnittzuschlag für dieses Material. Leer = Standardwert aus Stangen bzw. Platten.</li>
+  </ul>
+  <p>Wichtig: Jeder Auswahlname muss <b>eindeutig</b> sein. Gibt es dasselbe Material in zwei Formaten, das Format mit in die Stärke schreiben, z. B. „5mm 3100×1530“ und „5mm 3100×2100“. Die Spalte <b>„Hinweis“</b> meldet doppelte Namen und fehlende Angaben.</p>
+  <h3>2. Stangen berechnen (Reiter „Stangen“)</h3>
+  <ol>
+    <li>Oben die Einstellungen prüfen: Schnittbreite, Besäumen der Stirnseite, ab welcher Länge ein Rest wiederverwendbar ist, Standard-Verschnittzuschlag.</li>
+    <li>Je Position Bezeichnung, Länge und Anzahl eintragen. Mit <b>„+ Zeile“</b> weitere Positionen anlegen, mit <b>×</b> eine löschen.</li>
+    <li>Optional den <b>Werkstoff</b> wählen: Dann zeigt die Material-Auswahl nur passende Materialien.</li>
+    <li>Das <b>Material</b> wählen. Der <b>Status</b> zeigt „OK“ oder was fehlt, z. B. „zu lang“.</li>
+  </ol>
+  <h3>3. Platten berechnen (Reiter „Platten“)</h3>
+  <ol>
+    <li>Oben die Einstellungen prüfen: Schnittbreite, Besäumrand je Seite, Standard-Verschnittzuschlag, Zugabe rundum für Kreise und die <b>Schnittart</b>.</li>
+    <li><b>Kreise anordnen:</b> „automatisch“ wählt das Beste, „als Quadrat“ für Zuschnitt mit der Säge, „versetzt“ (Bienenwaben) für CNC oder Stichsäge.</li>
+    <li>Je Position Bezeichnung, Form (Rechteck oder Kreis), Länge bzw. Durchmesser, Breite und Anzahl eintragen.</li>
+    <li><b>Drehen?</b> Nein = das Teil muss mit der Faser laufen. Die Teile-Länge liegt dann entlang der Plattenlänge.</li>
+    <li><b>Material</b> wählen und den <b>Status</b> prüfen, z. B. „passt nicht auf Platte“.</li>
+  </ol>
+  <h3>4. Ergebnis und Schnittpläne</h3>
+  <ul>
+    <li>Unter der Eingabe stehen je Material Anzahl Stangen bzw. Platten, Ausnutzung und Kosten mit Zuschlag, darunter die Schnittpläne. Jedes Teil hat seine Farbe und Pos.-Nr.</li>
+    <li class="file-only"><b>„Drucken / PDF“</b> (am PC): Im Druckfenster „Microsoft Print to PDF“ bzw. „Als PDF speichern“ wählen. Jede Platte kommt auf eine eigene Seite.</li>
+    <li><b>„Schnittliste als CSV“</b> speichert die Liste zum Weiterbearbeiten, z. B. in Excel.</li>
+  </ul>
+  <h3>5. Daten übernehmen und sichern</h3>
+  <ul>
+    <li><b>„Aus Excel übernehmen“:</b> Ihre Datei <i>Verschnittoptimierung.xlsx</i> wählen. Materialien, Teilelisten und Einstellungen ersetzen den Stand in der App.</li>
+    <li><b>„Projekt speichern“</b> legt eine Projektdatei im Download-Ordner ab, <b>„Projekt öffnen“</b> lädt sie wieder – auch auf einem anderen Gerät.</li>
+    <li><b>„Neuer Auftrag“</b> leert die Teilelisten, der Materialkatalog bleibt erhalten.</li>
+  </ul>
+  <h3>Gut zu wissen</h3>
+  <ul>
+    <li>Änderungen am PC kommen nicht automatisch aufs Handy und umgekehrt. Zum Übertragen eine Projektdatei oder die Excel-Datei öffnen.</li>
+    <li>Wer die Browserdaten löscht, löscht auch den gespeicherten Stand. Wichtige Aufträge daher als Projektdatei sichern.</li>
+  </ul>
+  </section>
+  <section class="panel"><h2>Wie wird optimiert?</h2>
+  <div class="hint" style="font-size:14px;color:var(--fg)">
+  <p><b>Optimierung Stangen:</b> je Material getrennt; die App probiert viele Reihenfolgen und nimmt die Lösung mit den wenigsten Stangen und – bei Gleichstand – den größten Reststücken.</p>
+  <p><b>Optimierung Platten:</b> „Beste Ausnutzung“ probiert über hundert Varianten im Guillotine-Verfahren (jeder Schnitt geht durch das ganze Reststück, also mit der Säge schneidbar) und zusätzlich die Streifenschnitte. „Nur Streifenschnitt“ plant wie an der Formatkreissäge: Streifen über die ganze Länge oder Breite, dann ablängen, ggf. noch einmal längs teilen; insgesamt 8 Streifen-Varianten, davon 4, die den Rest einer Platte mit gedrehten Teilen auffüllen (wenn Drehen erlaubt ist). Kreise: „als Quadrat“ plant jeden Kreis als Quadrat Ø × Ø (plus Zugabe) zum Vorsägen. „versetzt“ ordnet Kreise eng wie Bienenwaben an – so passen deutlich mehr auf eine Platte, sie werden dann direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC). „automatisch“ nimmt je Material die bessere Lösung. Ausnutzung rechnet immer mit der echten Kreisfläche; in den Listen steht bei Kreisen der Mittelpunkt.</p>
+  <p><b>Gründlichkeit:</b> „gründlich“ probiert mehr Varianten – sinnvoll bei großen, gemischten Aufträgen, dauert aber länger.</p>
+  <p class="framed-only" style="display:none"><b>Online-Version (Handy):</b> Drucken gibt es nur in der Datei auf dem PC; „Projekt speichern“ und CSV fragen hier vor dem Speichern kurz nach. Aufträge vom PC holen Sie hier mit „Projekt öffnen“ (Projektdatei) oder „Aus Excel übernehmen“.</p>
+  <p><b>Hinweis:</b> Die Daten liegen nur auf diesem Gerät im Browser. Wenn Sie Browserdaten löschen, ist der automatische Stand weg – wichtige Aufträge daher als Projektdatei speichern.</p>
+  </div></section>`;
+}
+
+/* ===================================================================== Ergebnis-Darstellung */
+function renderResStangen(R) {
+  const el = $("#res"); if (!el) return;
+  R.status.forEach((st, i) => { const c = $("#st-b-" + i); if (c) { c.textContent = st; c.className = st === "OK" ? "st-ok" : st ? "st-bad" : ""; } });
+  if (!R.mats.length) { el.innerHTML = `<h2>Ergebnis</h2><p class="hint">Noch keine gültigen Teile – Länge, Anzahl und Material eintragen.</p>`; return; }
+  const tot = R.mats.reduce((a, x) => ({ bars: a.bars + x.bars.length, parts: a.parts + x.partsLen, mat: a.mat + x.matLen, reuse: a.reuse + x.reuseLen, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { bars: 0, parts: 0, mat: 0, reuse: 0, cost: 0, costZ: 0 });
+  const bad = R.status.filter(s => s && s !== "OK").length;
+  let h = `<div class="print-title">Verschnittoptimierung – Stangen · ${new Date().toLocaleDateString("de-DE")}</div>
+  <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">Ergebnis Stangen</h2><span class="spacer"></span>
+    <button class="btn file-only" id="btnPrint" type="button">Drucken / PDF</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">Schnittliste als CSV</button></div>
+  <div class="kpis">
+    <div class="kpi"><span>Stangen gesamt</span><b>${tot.bars}</b></div>
+    <div class="kpi"><span>Ausnutzung</span><b>${pct(tot.parts / tot.mat)}</b></div>
+    <div class="kpi"><span>Wiederverwendbare Reste</span><b>${fmt(tot.reuse / 1000, 2)} m</b></div>
+    <div class="kpi"><span>Kosten inkl. Zuschlag</span><b>${eur(tot.costZ)}</b></div>
+  </div>
+  ${bad ? `<p class="warn no-print">${bad} Position(en) mit Hinweis – siehe Spalte Status.</p>` : ""}
+  <div class="tblwrap"><table><thead><tr><th>Material</th><th class="n">Stangen</th><th>Ausnutzung</th><th class="n">Teile (m)</th><th class="n">Reste (m)</th><th class="n">Abfall (m)</th><th class="n">Preis/Stange</th><th class="n">Kosten</th><th class="n">Zuschlag</th><th class="n">Kosten inkl. Zuschlag</th></tr></thead><tbody>
+  ${R.mats.map(x => { const u = x.partsLen / x.matLen; return `<tr><td>${esc(matName(x.m))}</td><td class="n">${x.bars.length}</td><td><div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><div class="bar-util" style="flex:1"><i style="width:${(u * 100).toFixed(1)}%"></i></div><span class="num">${pct(u)}</span></div></td>
+    <td class="n">${fmt(x.partsLen / 1000, 2)}</td><td class="n">${fmt(x.reuseLen / 1000, 2)}</td><td class="n">${fmt(x.waste / 1000, 2)}</td><td class="n">${eur(x.piece)}</td><td class="n">${eur(x.cost)}</td><td class="n">${pct(x.z, 0)}</td><td class="n"><b>${eur(x.costZ)}</b></td></tr>`; }).join("")}
+  <tr><td><b>Gesamt</b></td><td class="n"><b>${tot.bars}</b></td><td><b>${pct(tot.parts / tot.mat)}</b></td><td class="n"><b>${fmt(tot.parts / 1000, 2)}</b></td><td class="n"><b>${fmt(tot.reuse / 1000, 2)}</b></td><td class="n"><b>${fmt((tot.mat - tot.parts - tot.reuse) / 1000, 2)}</b></td><td></td><td class="n"><b>${eur(tot.cost)}</b></td><td></td><td class="n"><b>${eur(tot.costZ)}</b></td></tr>
+  </tbody></table></div>
+  <div class="plans" style="margin-top:16px">`;
+  let n = 0;
+  const maxL = Math.max(...R.mats.map(x => x.L));
+  for (const x of R.mats) {
+    h += `<div class="sheet matgroup"><h3>${esc(matName(x.m))} · Rohlänge ${fmt(x.L)} mm · ${x.bars.length} Stangen</h3>`;
+    for (const b of x.bars) {
+      n++;
+      const W = 1000, sc = W / maxL, trim = num(P.settings.trim1) || 0;
+      let svg = `<svg viewBox="0 0 ${W} 30" preserveAspectRatio="none" role="img" aria-label="Stange ${n}">
+        <rect x="0" y="2" width="${x.L * sc}" height="26" fill="var(--waste)" stroke="var(--waste-line)"/>`;
+      if (trim) svg += `<rect x="0" y="2" width="${trim * sc}" height="26" fill="var(--waste-line)"/>`;
+      for (const c of b.cuts) {
+        const cx = c.start * sc, cw = c.len * sc;
+        svg += `<rect x="${cx}" y="2" width="${cw}" height="26" fill="${colorOf(c.pos)}" stroke="#0F172A" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+        if (cw > 28) svg += `<text x="${cx + cw / 2}" y="19.5" text-anchor="middle" font-size="11" fill="#fff" font-weight="700" class="svg-text">${c.pos} · ${fmt(c.len)}</text>`;
+      }
+      svg += `</svg>`;
+      h += `<div class="barrow"><span class="lbl">Stange ${n}</span>${svg}<span class="rest">${b.rest ? (b.reusable ? `<b style="color:var(--accent-ink)">Rest ${fmt(b.rest)}</b>` : `Abfall ${fmt(b.rest)}`) : "–"}</span></div>`;
+    }
+    const pos = [...new Set(x.bars.flatMap(b => b.cuts.map(c => c.pos)))].sort((a, b) => a - b);
+    h += `<div class="legend">${pos.map(p => { const r = P.bars[p - 1]; return `<span><i style="background:${colorOf(p)}"></i>Pos ${p}: ${esc(r.name || "")} ${fmt(num(r.len))} mm</span>`; }).join("")}</div></div>`;
+  }
+  el.innerHTML = h + "</div>";
+  $("#btnPrint").onclick = () => window.print();
+  $("#btnCsv").onclick = () => csvStangen(R);
+}
+
+function plateSVG(x, s, idx) {
+  const L = x.L, B = x.B, rand = num(P.settings.rand2) || 0, pid = "g" + idx;
+  const fs = Math.max(L, B) / 55;
+  let svg = `<svg viewBox="-4 -4 ${L + 8} ${B + 8}" role="img" aria-label="Platte ${idx}">
+    <defs><pattern id="${pid}" width="${L}" height="${fs * 0.55}" patternUnits="userSpaceOnUse"><line x1="0" y1="${fs * 0.27}" x2="${L}" y2="${fs * 0.27}" stroke="var(--grain)" stroke-width="${fs * 0.08}"/></pattern>
+    <pattern id="${pid}h" width="${fs * 0.7}" height="${fs * 0.7}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${fs * 0.7}" stroke="var(--waste-line)" stroke-width="${fs * 0.12}"/></pattern></defs>
+    <rect x="0" y="0" width="${L}" height="${B}" fill="var(--waste)" stroke="var(--muted)" stroke-width="${fs * 0.08}"/>`;
+  if (rand) svg += `<rect x="${rand}" y="${rand}" width="${L - 2 * rand}" height="${B - 2 * rand}" fill="none" stroke="var(--waste-line)" stroke-dasharray="${fs * 0.4} ${fs * 0.3}" stroke-width="${fs * 0.05}"/>`;
+  for (const p of s.parts) {
+    const col = colorOf(p.pos);
+    if (p.circle) {
+      if (!p.nested) svg += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="url(#${pid}h)" stroke="var(--muted)" stroke-dasharray="${fs * 0.3} ${fs * 0.2}" stroke-width="${fs * 0.05}"/>`;
+      svg += `<circle cx="${p.x + p.w / 2}" cy="${p.y + p.h / 2}" r="${p.dia / 2}" fill="${col}" stroke="#0F172A" stroke-width="${fs * 0.07}"/>`;
+      if (x.grain) svg += `<circle cx="${p.x + p.w / 2}" cy="${p.y + p.h / 2}" r="${p.dia / 2}" fill="url(#${pid})"/>`;
+    } else {
+      svg += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${col}" stroke="#0F172A" stroke-width="${fs * 0.07}"/>`;
+      if (x.grain) svg += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="url(#${pid})"/>`;
+    }
+    const minSide = Math.min(p.w, p.h), t = Math.min(fs * 1.1, minSide / 3.2);
+    if (t > fs * 0.35) {
+      const lbl = p.circle ? `Ø ${fmt(p.dia)}` : `${fmt(p.L)} × ${fmt(p.B)}`;
+      svg += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2}" text-anchor="middle" font-size="${t}" fill="#fff" font-weight="700" class="svg-text">${p.pos}</text>`;
+      if (minSide > t * 3.2) svg += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + t * 1.05}" text-anchor="middle" font-size="${t * 0.62}" fill="#fff" class="svg-text">${lbl}${p.rot && x.grain ? " · quer" : ""}</text>`;
+    }
+  }
+  if (x.grain) svg += `<g fill="var(--muted)"><text x="${L / 2}" y="${-fs * 0.9 + 4}" text-anchor="middle" font-size="${fs * 0.75}" class="svg-text"></text></g>`;
+  return svg + `</svg>`;
+}
+function renderResPlatten(R) {
+  const el = $("#res"); if (!el) return;
+  R.status.forEach((st, i) => { const c = $("#st-p-" + i); if (c) { c.textContent = st; c.className = st === "OK" ? "st-ok" : st ? "st-bad" : ""; } });
+  if (!R.mats.length) { el.innerHTML = `<h2>Ergebnis</h2><p class="hint">Noch keine gültigen Teile – Maße, Anzahl und Material eintragen.</p>`; return; }
+  const tot = R.mats.reduce((a, x) => ({ n: a.n + x.sheets.length, pa: a.pa + x.partsArea, pl: a.pl + x.plateArea, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { n: 0, pa: 0, pl: 0, cost: 0, costZ: 0 });
+  const bad = R.status.filter(s => s && s !== "OK").length;
+  let h = `<div class="print-title">Verschnittoptimierung – Platten · ${new Date().toLocaleDateString("de-DE")}</div>
+  <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">Ergebnis Platten</h2><span class="spacer"></span>
+    <button class="btn file-only" id="btnPrint" type="button">Drucken / PDF</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">Schnittliste als CSV</button></div>
+  <div class="kpis">
+    <div class="kpi"><span>Platten gesamt</span><b>${tot.n}</b></div>
+    <div class="kpi"><span>Ausnutzung</span><b>${pct(tot.pa / tot.pl)}</b></div>
+    <div class="kpi"><span>Verschnitt</span><b>${fmt((tot.pl - tot.pa) / 1e6, 2)} m²</b></div>
+    <div class="kpi"><span>Kosten inkl. Zuschlag</span><b>${eur(tot.costZ)}</b></div>
+  </div>
+  ${bad ? `<p class="warn no-print">${bad} Position(en) mit Hinweis – siehe Spalte Status.</p>` : ""}
+  <div class="tblwrap"><table><thead><tr><th>Material</th><th class="n">Platten</th><th>Ausnutzung</th><th class="n">Plattenfl. (m²)</th><th class="n">Teilefl. (m²)</th><th class="n">Verschnitt (m²)</th><th class="n">Preis/Platte</th><th class="n">Kosten</th><th class="n">Zuschlag</th><th class="n">Kosten inkl. Zuschlag</th></tr></thead><tbody>
+  ${R.mats.map(x => { const u = x.partsArea / x.plateArea; return `<tr><td>${esc(matName(x.m))}</td><td class="n">${x.sheets.length}</td><td><div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><div class="bar-util" style="flex:1"><i style="width:${(u * 100).toFixed(1)}%"></i></div><span class="num">${pct(u)}</span></div></td>
+    <td class="n">${fmt(x.plateArea / 1e6, 2)}</td><td class="n">${fmt(x.partsArea / 1e6, 2)}</td><td class="n">${fmt((x.plateArea - x.partsArea) / 1e6, 2)}</td><td class="n">${eur(x.piece)}</td><td class="n">${eur(x.cost)}</td><td class="n">${pct(x.z, 0)}</td><td class="n"><b>${eur(x.costZ)}</b></td></tr>`; }).join("")}
+  <tr><td><b>Gesamt</b></td><td class="n"><b>${tot.n}</b></td><td><b>${pct(tot.pa / tot.pl)}</b></td><td class="n"><b>${fmt(tot.pl / 1e6, 2)}</b></td><td class="n"><b>${fmt(tot.pa / 1e6, 2)}</b></td><td class="n"><b>${fmt((tot.pl - tot.pa) / 1e6, 2)}</b></td><td></td><td class="n"><b>${eur(tot.cost)}</b></td><td></td><td class="n"><b>${eur(tot.costZ)}</b></td></tr>
+  </tbody></table></div><div class="plans" style="margin-top:16px">`;
+  let n = 0;
+  for (const x of R.mats) for (const s of x.sheets) {
+    n++;
+    const rows = s.parts.map(p => `<tr><td class="c"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${colorOf(p.pos)}"></i> ${p.pos}</td><td>${esc(p.name)}</td>
+      <td class="n">${p.circle ? "Ø " + fmt(p.dia) : fmt(p.L) + " × " + fmt(p.B)}</td><td class="n">${fmt(p.circle ? p.x + p.w / 2 : p.x)}</td><td class="n">${fmt(p.circle ? p.y + p.h / 2 : p.y)}</td><td class="c">${p.circle ? "Kreis" : !x.grain ? "–" : p.rot ? "quer" : "längs"}</td></tr>`).join("");
+    const stripsInfo = s.strips && s.strips.length ? `<p class="hint" style="margin:8px 0 0">Streifen ${s.strips[0].dir === "quer" ? "quer (über die Plattenbreite)" : "längs (über die Plattenlänge)"}: ${s.strips.map((t, i) => `${i + 1}) ${fmt(t.size - (num(P.settings.kerf2) || 0))} mm`).join(" · ")}</p>` : "";
+    h += `<div class="sheet">
+      <div class="sheet-head"><h3>Platte ${n}</h3><span class="meta">${esc(matName(x.m))} · ${fmt(x.L)} × ${fmt(x.B)} mm · ${s.parts.length} Teile · Ausnutzung ${pct(s.util)}${x.grain ? " · Maserung ⟷ entlang der Plattenlänge" : " · ohne Maserung"}</span></div>
+      <div class="sheet-body"><div>${plateSVG(x, s, n)}${stripsInfo}</div>
+      <div class="tblwrap cutlist"><table><thead><tr><th class="c">Pos</th><th>Bezeichnung</th><th class="n">Maß (mm)</th><th class="n">X</th><th class="n">Y</th><th class="c">Faser</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+  }
+  el.innerHTML = h + `</div><p class="hint" style="margin-top:10px">X/Y = linke obere Ecke ab Plattenkante (mm), bei Kreisen der Mittelpunkt. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).</p>`;
+  $("#btnPrint").onclick = () => window.print();
+  $("#btnCsv").onclick = () => csvPlatten(R);
+}
+
+/* ===================================================================== Berechnen */
+let computeTimer = null;
+function scheduleCompute(delay = 450) {
+  clearTimeout(computeTimer);
+  const el = $("#res"); if (el && !el.querySelector(".busy-note")) el.insertAdjacentHTML("afterbegin", `<p class="busy busy-note no-print">Berechne …</p>`);
+  computeTimer = setTimeout(() => {
+    try {
+      if (activeTab === "stangen") { results.stangen = compute1D(); renderResStangen(results.stangen); }
+      else if (activeTab === "platten") { results.platten = compute2D(); renderResPlatten(results.platten); }
+    } catch (e) { console.error(e); const r = $("#res"); if (r) r.innerHTML = `<p class="warn">Fehler bei der Berechnung: ${esc(e.message)}</p>`; }
+  }, delay);
+}
+
+/* ===================================================================== Eingaben */
+function listOf(name) { return name === "bars" ? P.bars : name === "panels" ? P.panels : P.materials; }
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.dataset.set) {
+    const k = t.dataset.set;
+    P.settings[k] = t.tagName === "SELECT" ? t.value : t.dataset.pct ? (num(t.value) === null ? 0 : num(t.value) / 100) : num(t.value);
+    saveProject(); scheduleCompute(); return;
+  }
+  const tr = t.closest("tr[data-i]"), sec = t.closest("[data-list]");
+  if (!tr || !sec || !t.dataset.k) return;
+  const list = listOf(sec.dataset.list), row = list[+tr.dataset.i], k = t.dataset.k;
+  const numeric = ["len","wid","qty","length","width","price","weight"];
+  if (k === "zuschlag") row.zuschlag = t.value.trim() === "" ? null : (num(t.value) || 0) / 100;
+  else if (k === "rot") row.rot = t.value === "1";
+  else row[k] = numeric.includes(k) ? num(t.value) : t.value;
+  saveProject();
+  if (sec.dataset.list === "materials") {
+    const i = +tr.dataset.i, m = row, hnt = matHint(m), ppm = pricePerM(m);
+    $("#mb-" + i).textContent = basisEff(m); $("#mm-" + i).textContent = ppm ? eur(ppm) : ""; $("#mp-" + i).innerHTML = `<b>${eur(pricePiece(m))}</b>`;
+    const hc = $("#mh-" + i); hc.textContent = hnt || "✓"; hc.className = hnt ? "st-bad" : "st-ok";
+    if (k === "art") render();
+    dirty.stangen = dirty.platten = true;
+  } else {
+    if (k === "werkstoff") tr.querySelector('select[data-k="mat"]').innerHTML = matOptions("Stange", row.werkstoff, row.mat);
+    if (k === "form") { render(); return; }
+    scheduleCompute();
+  }
+});
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("button"); if (!t) return;
+  if (t.dataset.tab) { setTab(t.dataset.tab); return; }
+  const sec = t.closest("[data-list]");
+  if (t.dataset.del !== undefined && sec) {
+    const list = listOf(sec.dataset.list), i = +t.dataset.del;
+    if (sec.dataset.list === "materials") {
+      const m = list[i], used = P.bars.concat(P.panels).filter(r => r.mat === m.id).length;
+      if (used && !(await askConfirm(`„${matName(m)}“ wird in ${used} Position(en) verwendet. Trotzdem löschen?`, "Löschen"))) return;
+    }
+    list.splice(i, 1); saveProject(); render(); return;
+  }
+  if (t.dataset.add || t.dataset.add5 || t.dataset.addp) {
+    const name = t.dataset.add || t.dataset.add5 || t.dataset.addp, list = listOf(name), n = t.dataset.add5 ? 10 : 1;
+    for (let k = 0; k < n; k++) {
+      if (name === "bars") list.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" });
+      else if (name === "panels") list.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" });
+      else list.push({ id: uid(), art: t.dataset.addp ? "Platte" : "Stange", werkstoff: "Holz", name: "", profil: "", length: null, width: null, basis: "", price: null, weight: null, grain: t.dataset.addp ? "Ja" : "", zuschlag: null });
+    }
+    saveProject(); render();
+    const inputs = document.querySelectorAll(`[data-list="${name}"] tbody tr:last-child input`); if (inputs[0]) inputs[0].focus();
+    return;
+  }
+  if (t.id === "btnCsvMat") csvMaterial();
+});
+
+/* ===================================================================== Dateien */
+async function download(name, text, type) {
+  if (FRAMED) {
+    if (!DL) { toast("Speichern ist in dieser Ansicht nicht möglich."); return false; }
+    try { await DL.save({ filename: name, data: text }); toast("„" + name + "“ gespeichert."); return true; }
+    catch (e) { if (e && e.code !== "declined") toast("Speichern nicht möglich: " + (e.message || e.code)); return false; }
+  }
+  const blob = new Blob([text], { type }); const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const csvCell = v => { const s = typeof v === "number" ? String(v).replace(".", ",") : String(v ?? ""); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csv = rows => "﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n");
+function csvStangen(R) {
+  const rows = [["Stange", "Material", "Pos", "Bezeichnung", "Länge (mm)", "Start ab Stangenanfang (mm)", "Rest (mm)"]]; let n = 0;
+  for (const x of R.mats) for (const b of x.bars) { n++; b.cuts.forEach((c, i) => rows.push([n, matName(x.m), c.pos, c.name, c.len, c.start, i === b.cuts.length - 1 ? b.rest : ""])); }
+  download("Schnittliste_Stangen.csv", csv(rows), "text/csv;charset=utf-8");
+}
+function csvPlatten(R) {
+  const rows = [["Platte", "Material", "Pos", "Bezeichnung", "Form", "Länge/Ø (mm)", "Breite (mm)", "X (mm; Kreis: Mitte)", "Y (mm; Kreis: Mitte)", "Faser"]]; let n = 0;
+  for (const x of R.mats) for (const s of x.sheets) { n++; for (const p of s.parts) rows.push([n, matName(x.m), p.pos, p.name, p.circle ? "Kreis" : "Rechteck", p.circle ? p.dia : p.L, p.circle ? "" : p.B, Math.round(p.circle ? p.x + p.w / 2 : p.x), Math.round(p.circle ? p.y + p.h / 2 : p.y), p.circle ? "" : !x.grain ? "" : p.rot ? "quer" : "längs"]); }
+  download("Schnittliste_Platten.csv", csv(rows), "text/csv;charset=utf-8");
+}
+function csvMaterial() {
+  const rows = [["Art", "Werkstoff", "Bezeichnung", "Querschnitt/Stärke", "Länge (mm)", "Breite (mm)", "Preisbasis", "Preis (€)", "Gewicht (kg/m)", "Maserung", "Zuschlag (%)", "Preis je m", "Preis je Stück"]];
+  for (const m of P.materials) rows.push([m.art, m.werkstoff, m.name, m.profil, num(m.length) ?? "", num(m.width) ?? "", basisEff(m), num(m.price) ?? "", num(m.weight) ?? "", m.art === "Platte" ? (m.grain || "Ja") : "", m.zuschlag === null || m.zuschlag === undefined ? "" : Math.round(m.zuschlag * 100), pricePerM(m) ? Math.round(pricePerM(m) * 100) / 100 : "", Math.round(pricePiece(m) * 100) / 100]);
+  download("Materialkatalog.csv", csv(rows), "text/csv;charset=utf-8");
+}
+$("#btnSave").onclick = () => { const d = new Date(), stamp = d.toISOString().slice(0, 10); if (FRAMED) { download(`Verschnitt-Projekt_${stamp}.json`, JSON.stringify(P, null, 1), "application/json"); return; } download(`Verschnitt-Projekt_${stamp}.vopt.json`, JSON.stringify(P, null, 1), "application/json"); toast("Projektdatei gespeichert (Ordner „Downloads“)."); };
+$("#btnOpen").onclick = () => $("#fileProject").click();
+$("#fileProject").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try { const p = JSON.parse(await f.text()); if (!p.materials) throw new Error("keine Projektdatei"); P = normalize(p); saveProject(); render(); toast("Projekt „" + f.name + "“ geöffnet."); }
+  catch (e) { toast("Die Datei konnte nicht geöffnet werden: " + e.message); }
+  ev.target.value = "";
+};
+$("#btnNew").onclick = async () => { if (!(await askConfirm("Teilelisten für Stangen und Platten leeren? Der Materialkatalog bleibt erhalten.", "Leeren"))) return; P.bars = []; P.panels = []; for (let i = 0; i < 10; i++) { P.bars.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" }); P.panels.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" }); } saveProject(); render(); toast("Neuer Auftrag angelegt."); };
+$("#btnExample").onclick = async () => { if (!(await askConfirm("Beispieldaten laden? Ihr aktueller Stand (Materialien und Teile) wird ersetzt.", "Beispiel laden"))) return; P = exampleProject(); saveProject(); render(); toast("Beispiel geladen."); };
+$("#btnExcel").onclick = () => $("#fileExcel").click();
+$("#fileExcel").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const p = await importExcel(await f.arrayBuffer());
+    if (!(await askConfirm(`In der Excel-Datei gefunden: ${p.materials.length} Materialien, ${p.bars.length} Stangen-Positionen, ${p.panels.length} Platten-Positionen.\n\nDen aktuellen Stand damit ersetzen?`, "Übernehmen"))) return;
+    P = normalize(p); saveProject(); render(); toast("Aus Excel übernommen.");
+  } catch (e) { toast("Excel-Datei konnte nicht gelesen werden: " + e.message); }
+  ev.target.value = "";
+};
+
+/* ===================================================================== Excel-Import (xlsx lesen ohne Bibliothek) */
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf); let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("keine gültige .xlsx-Datei");
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true); const files = {};
+  const dec = new TextDecoder();
+  for (let k = 0; k < count; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    files[dec.decode(u8.subarray(p + 46, p + 46 + nl))] = { method, csize, lho };
+    p += 46 + nl + xl + cl;
+  }
+  return async name => {
+    const e = files[name]; if (!e) return null;
+    const start = e.lho + 30 + dv.getUint16(e.lho + 26, true) + dv.getUint16(e.lho + 28, true);
+    const data = u8.subarray(start, start + e.csize);
+    if (e.method === 0) return dec.decode(data);
+    const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(ds).text();
+  };
+}
+async function importExcel(buf) {
+  const get = await unzip(buf), xml = s => new DOMParser().parseFromString(s, "application/xml");
+  const wb = xml(await get("xl/workbook.xml")), rels = xml(await get("xl/_rels/workbook.xml.rels"));
+  const sstXml = await get("xl/sharedStrings.xml"), sst = [];
+  if (sstXml) for (const si of xml(sstXml).getElementsByTagName("si")) sst.push([...si.getElementsByTagName("t")].map(t => t.textContent).join(""));
+  const target = {}; for (const r of rels.getElementsByTagName("Relationship")) target[r.getAttribute("Id")] = r.getAttribute("Target");
+  async function sheet(name) {
+    const s = [...wb.getElementsByTagName("sheet")].find(x => x.getAttribute("name") === name); if (!s) return null;
+    let path = target[s.getAttribute("r:id")]; path = path.startsWith("/") ? path.slice(1) : "xl/" + path;
+    const doc = xml(await get(path)), cells = {};
+    for (const c of doc.getElementsByTagName("c")) {
+      const t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0];
+      let val = null;
+      if (t === "s") val = v ? sst[+v.textContent] : null;
+      else if (t === "inlineStr") val = [...c.getElementsByTagName("t")].map(x => x.textContent).join("");
+      else if (t === "str" || t === "e") val = v ? v.textContent : null;
+      else if (t === "b") val = v ? v.textContent === "1" : null;
+      else val = v ? parseFloat(v.textContent) : null;
+      cells[c.getAttribute("r")] = val;
+    }
+    return a => cells[a] ?? null;
+  }
+  const M = await sheet("Materialien"), S = await sheet("Stangen"), PL = await sheet("Platten");
+  if (!M) throw new Error("Blatt „Materialien“ fehlt – bitte die aktuelle Verschnittoptimierung.xlsx wählen");
+  const p = exampleProject(); p.materials = []; p.bars = []; p.panels = [];
+  const byName = {};
+  for (let r = 7; r <= 206; r++) {
+    const name = M("D" + r); if (!name) continue;
+    const m = { id: uid(), art: M("B" + r) || "Stange", werkstoff: M("C" + r) || "", name: String(name), profil: M("E" + r) == null ? "" : String(M("E" + r)),
+      length: num(M("F" + r)), width: num(M("G" + r)), basis: M("H" + r) || "", price: num(M("I" + r)), weight: num(M("J" + r)), grain: M("K" + r) || "", zuschlag: M("L" + r) === null || M("L" + r) === "" ? null : num(M("L" + r)) };
+    p.materials.push(m); byName[matName(m)] = m.id;
+  }
+  if (S) {
+    p.settings.kerf1 = num(S("C4")) ?? p.settings.kerf1; p.settings.trim1 = num(S("C5")) ?? p.settings.trim1; p.settings.reuse1 = num(S("C6")) ?? p.settings.reuse1; p.settings.zus1 = num(S("C7")) ?? p.settings.zus1;
+    for (let r = 11; r <= 110; r++) {
+      const nm = S("B" + r), len = num(S("C" + r)); if (!nm && !len) continue;
+      p.bars.push({ name: nm ? String(nm) : "", len, qty: num(S("D" + r)), werkstoff: S("E" + r) || "", mat: byName[S("F" + r)] || "" });
+    }
+  }
+  if (PL) {
+    p.settings.kerf2 = num(PL("C4")) ?? p.settings.kerf2; p.settings.rand2 = num(PL("C5")) ?? p.settings.rand2; p.settings.zus2 = num(PL("C6")) ?? p.settings.zus2; p.settings.circleAdd = num(PL("C7")) ?? p.settings.circleAdd;
+    const cmx = String(PL("E7") || "").toLowerCase(); if (cmx) p.settings.circleMode = cmx.includes("quadrat") ? "quadrat" : cmx.includes("versetzt") ? "versetzt" : "auto";
+    for (let r = 10; r <= 109; r++) {
+      const nm = PL("B" + r), len = num(PL("D" + r)); if (!nm && !len) continue;
+      p.panels.push({ name: nm ? String(nm) : "", form: PL("C" + r) || "Rechteck", len, wid: num(PL("E" + r)), qty: num(PL("F" + r)),
+        rot: String(PL("G" + r) || "Ja").toUpperCase().charAt(0) !== "N", mat: byName[PL("H" + r)] || "" });
+    }
+  }
+  return p;
+}
+
+/* ===================================================================== Start */
+try { const t = localStorage.getItem(STORE_KEY + "-tab"); if (t) activeTab = t; } catch (e) {}
+document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === activeTab ? "true" : "false"));
+render();
+
+// Selbsttest für die Entwicklung: Datei mit #selftest öffnen
+if (location.hash === "#selftest") {
+  P = exampleProject();
+  const t0 = performance.now(), r1 = compute1D(), t1 = performance.now(), r2 = compute2D(), t2 = performance.now();
+  const out = {
+    ms1: Math.round(t1 - t0), ms2: Math.round(t2 - t1),
+    stangen: r1.mats.map(x => ({ mat: matName(x.m), bars: x.bars.length, cost: +x.costZ.toFixed(2), bars_detail: x.bars.map(b => b.cuts.map(c => c.len).join("+") + " | rest " + b.rest) })),
+    platten: r2.mats.map(x => ({ mat: matName(x.m), sheets: x.sheets.length, util: +(x.partsArea / x.plateArea).toFixed(4), cost: +x.costZ.toFixed(2),
+      parts: x.sheets.map(s => s.parts.map(p => [p.pos, Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.w * 10) / 10, Math.round(p.h * 10) / 10, p.rot ? 1 : 0, p.circle ? p.dia : 0])) })),
+    status1: r1.status, status2: r2.status,
+  };
+  const pre = document.createElement("pre"); pre.id = "selftest"; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+}
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
