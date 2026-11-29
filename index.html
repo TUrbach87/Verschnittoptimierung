@@ -144,9 +144,25 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
   .print-compact .sheet { page-break-after: auto; break-after: auto; break-inside: avoid; page-break-inside: avoid; border: .3mm solid #CBD5E1; border-radius: 2mm; padding: 2mm 3mm }
   .print-compact .sheet.matgroup { break-inside: auto; page-break-inside: auto }
   .print-compact .sheet-head { margin-bottom: 1mm; gap: 3mm } .print-compact .sheet-head h3 { font-size: 10pt } .print-compact .sheet-head .meta { font-size: 7.5pt }
-  .print-compact .sheet-body { grid-template-columns: 96mm minmax(0, 1fr); gap: 3mm }
-  .print-compact .sheet svg { max-height: 70mm }
-  .print-compact .sheet-body .hint, .print-compact .free-rest { margin: .5mm 0 0 }
+  /* zwei Platten nebeneinander, Teileliste in zwei Spalten unter der Zeichnung */
+  .print-compact .plans { display: flex; flex-wrap: wrap; gap: 2.5mm; align-items: flex-start }
+  .print-compact .plans > .sheet { width: calc(50% - 1.25mm); box-sizing: border-box }
+  .print-compact .plans > .sheet.matgroup { width: 100% }
+  .print-compact .sheet-head { display: block } .print-compact .sheet-head h3 { display: inline; margin-right: 2mm }
+  .print-compact .sheet-head .meta { font-size: 6.5pt }
+  .print-compact .sheet-body { display: block }
+  .print-compact .sheet svg { max-height: 66mm; width: 100% }
+  .print-compact .sheet-body .hint, .print-compact .free-rest { margin: .4mm 0 0; font-size: 6.5pt }
+  .print-compact .cutlist { display: none }
+  .print-compact .pl-wrap { display: block; margin-top: 1mm }
+  .print-compact .pl-cap { font-size: 5.8pt; color: #475569; border-bottom: .2mm solid #CBD5E1; margin-bottom: .4mm }
+  .print-compact .pl-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 2.5mm; column-rule: .2mm solid #E2E8F0; font-size: 6.3pt; line-height: 1.32 }
+  .print-compact .pl-list li { display: flex; gap: .8mm; align-items: center; break-inside: avoid; white-space: nowrap; overflow: hidden }
+  .print-compact .pl-list i { flex: none; width: 2mm; height: 2mm; border-radius: .4mm }
+  .print-compact .pl-list b { flex: none; min-width: 3mm }
+  .print-compact .pl-n { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis }
+  .print-compact .pl-d, .print-compact .pl-xy { flex: none; font-variant-numeric: tabular-nums }
+  .print-compact .pl-xy { color: #334155 } .print-compact .pl-f { flex: none; color: #475569 }
   .print-compact .cutlist td, .print-compact .cutlist th { font-size: 7pt; padding: .3mm 1.2mm }
   .print-compact .barrow { margin: .15mm 0; line-height: 1.1; grid-template-columns: 16mm minmax(0, 1fr) 20mm } .print-compact .barrow svg { height: 5mm }
   .print-compact .legend { break-before: avoid; page-break-before: avoid } .print-compact .barrow .lbl, .print-compact .barrow .rest { font-size: 7.5pt }
@@ -154,6 +170,7 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
   .print-compact .matgroup h3 { font-size: 10pt; margin: 0 0 1mm }
 }
 .print-title { display: none }
+.pl-wrap { display: none }
 .print-mode { font-size: 13px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg) }
 .framed .file-only { display: none !important }
 .framed.can-dl .file-only.dl-ok { display: inline-block !important }
@@ -279,7 +296,7 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Druckart": "Print layout", "Druck kompakt (mehrere je Seite)": "Compact print (several per page)", "Druck: eine Platte je Seite": "Print: one sheet per page", "Reststück": "Leftover piece", "in voller Breite (Plattenende)": "full width (end of sheet)", "in voller Länge (Streifen)": "full length (strip)",
+  "Verschnittoptimierung": "Cutting Optimizer", "„quer“ = gegen die Faser gedreht": "“across” = rotated against the grain", "Druckart": "Print layout", "Druck kompakt (mehrere je Seite)": "Compact print (several per page)", "Druck: eine Platte je Seite": "Print: one sheet per page", "Reststück": "Leftover piece", "in voller Breite (Plattenende)": "full width (end of sheet)", "in voller Länge (Streifen)": "full length (strip)",
   "Freies Reststück am Plattenende: ca. {a} × {b} mm": "Free leftover at the end of the sheet: approx. {a} × {b} mm", "Freier Streifen über die ganze Länge: ca. {a} × {b} mm": "Free strip along the full length: approx. {a} × {b} mm", "Teilen": "Share", "Projekt als Link oder Datei weitergeben": "Pass the project on as a link or file", "Projekt übernehmen": "Import project", "Was übernehmen?": "What to import?",
   "Teilelisten (Stangen und Platten)": "Part lists (bars and sheets)", "Materialien und Preise": "Materials and prices", "Einstellungen (Schnittbreite, Ränder, Zuschläge …)": "Settings (kerf, trims, allowances …)",
   "Wie?": "How?", "Zu meinem Stand hinzufügen": "Add to my data", "Ihre Teile, Reste und Materialien bleiben. Neue Materialien kommen dazu; gleichnamige behalten Ihre Preise.": "Your parts, offcuts and materials stay. New materials are added; materials with the same name keep your prices.",
@@ -1446,7 +1463,8 @@ function sheetBlock(x, s, label, idx) {
   return `<div class="sheet">
       <div class="sheet-head"><h3>${label}</h3><span class="meta">${esc(matName(x.m))} · ${dims} · ${t("{n} Teile", { n: s.parts.length })} · ${t("Ausnutzung")} ${pct(s.util)}${x.grain ? " · " + t("Maserung ⟷ entlang der Plattenlänge") : " · " + t("ohne Maserung")}</span></div>
       <div class="sheet-body"><div>${plateSVG(x, s, idx)}${stripsInfo}${freeInfo}</div>
-      <div class="tblwrap cutlist"><table><thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Maß (mm)")}</th><th class="n">X</th><th class="n">Y</th><th class="c">${t("Faser")}</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+      <div class="tblwrap cutlist"><table><thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Maß (mm)")}</th><th class="n">X</th><th class="n">Y</th><th class="c">${t("Faser")}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="pl-wrap"><div class="pl-cap">${t("Pos")} · ${t("Bezeichnung")} · ${t("Maß (mm)")} · X / Y${x.grain ? " · " + t("„quer“ = gegen die Faser gedreht") : ""}</div><ol class="pl-list">${s.parts.map(p => `<li><i style="background:${colorOf(p.pos)}"></i><b>${p.pos}</b><span class="pl-n">${esc(p.name)}</span><span class="pl-d">${p.circle ? "Ø " + fmt(p.dia) : fmt(p.L) + "×" + fmt(p.B)}</span><span class="pl-xy">${fmt(p.circle ? p.x + p.w / 2 : p.x)} / ${fmt(p.circle ? p.y + p.h / 2 : p.y)}</span>${!p.circle && x.grain && p.rot ? `<span class="pl-f">${t("quer")}</span>` : ""}</li>`).join("")}</ol></div></div>`;
 }
 function restLabel(s) {
   // Nummer = Zeile im Reiter „Reste“, bei mehreren Stück zusätzlich .1, .2 …
