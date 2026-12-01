@@ -203,6 +203,16 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
 .area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+tr.row-off td:not(.pos):not(.c-del) { opacity: .42 }
+tr.row-off td.pos span { text-decoration: line-through; color: var(--muted) }
+.onoff { display: inline-flex; align-items: center; gap: 5px; cursor: pointer }
+td .onoff input[type="checkbox"], table.inp td .onoff input[type="checkbox"] { width: 17px !important; height: 17px; min-width: 0 !important; padding: 0 !important; margin: 0; accent-color: var(--accent); cursor: pointer }
+td.pos { width: 58px }
+.st-off { color: var(--muted); font-style: italic }
+td.c-del { white-space: nowrap }
+.mv { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 5px; border-radius: 4px }
+.mv:hover:not(:disabled) { color: var(--accent-ink); background: var(--surface-2) } .mv:disabled { opacity: .2; cursor: default }
+@media (max-width: 720px) { .mv { font-size: 20px; padding: 4px 8px } table.inp td.c-del { display: flex; flex-direction: row; gap: 2px } }
 .free-rest { margin: 6px 0 0; color: var(--accent-ink) }
 .rest-intro { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 16px; align-items: center }
 @media (max-width: 720px) { .rest-intro { grid-template-columns: 1fr } }
@@ -296,7 +306,8 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "„quer“ = gegen die Faser gedreht": "“across” = rotated against the grain", "Druckart": "Print layout", "Druck kompakt (mehrere je Seite)": "Compact print (several per page)", "Druck: eine Platte je Seite": "Print: one sheet per page", "Reststück": "Leftover piece", "in voller Breite (Plattenende)": "full width (end of sheet)", "in voller Länge (Streifen)": "full length (strip)",
+  "Verschnittoptimierung": "Cutting Optimizer", "Ein": "On", "ausgeschaltet": "switched off", "Nach oben": "Move up", "Nach unten": "Move down", "In die Berechnung übernehmen": "Include in calculation",
+  "Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet": "Row on/off – switched-off rows are not calculated", "„quer“ = gegen die Faser gedreht": "“across” = rotated against the grain", "Druckart": "Print layout", "Druck kompakt (mehrere je Seite)": "Compact print (several per page)", "Druck: eine Platte je Seite": "Print: one sheet per page", "Reststück": "Leftover piece", "in voller Breite (Plattenende)": "full width (end of sheet)", "in voller Länge (Streifen)": "full length (strip)",
   "Freies Reststück am Plattenende: ca. {a} × {b} mm": "Free leftover at the end of the sheet: approx. {a} × {b} mm", "Freier Streifen über die ganze Länge: ca. {a} × {b} mm": "Free strip along the full length: approx. {a} × {b} mm", "Teilen": "Share", "Projekt als Link oder Datei weitergeben": "Pass the project on as a link or file", "Projekt übernehmen": "Import project", "Was übernehmen?": "What to import?",
   "Teilelisten (Stangen und Platten)": "Part lists (bars and sheets)", "Materialien und Preise": "Materials and prices", "Einstellungen (Schnittbreite, Ränder, Zuschläge …)": "Settings (kerf, trims, allowances …)",
   "Wie?": "How?", "Zu meinem Stand hinzufügen": "Add to my data", "Ihre Teile, Reste und Materialien bleiben. Neue Materialien kommen dazu; gleichnamige behalten Ihre Preise.": "Your parts, offcuts and materials stay. New materials are added; materials with the same name keep your prices.",
@@ -567,6 +578,7 @@ function compute1D() {
     const len = num(r.len), qty = Math.floor(num(r.qty) || 0), m = matById(r.mat);
     let st = "";
     if (!len && !qty && !r.name) st = "";
+    else if (r.off) st = "ausgeschaltet";
     else if (!len) st = "Länge fehlt";
     else if (qty < 1) st = "Anzahl fehlt";
     else if (!m) st = "Material wählen";
@@ -898,6 +910,7 @@ function compute2D() {
     const len = num(r.len), wid = circle ? len : num(r.wid), qty = Math.floor(num(r.qty) || 0), m = matById(r.mat);
     let st = "";
     if (!len && !wid && !qty && !r.name) st = "";
+    else if (r.off) st = "ausgeschaltet";
     else if (!len) st = circle ? "Durchmesser fehlt" : "Länge fehlt";
     else if (!wid) st = "Breite fehlt";
     else if (qty < 1) st = "Anzahl fehlt";
@@ -995,20 +1008,20 @@ const matOptions = (art, werkstoff, sel) => {
 const stCell = (st, i, kind) => `<td id="st-${kind}-${i}" class="${st === "OK" ? "st-ok" : st ? "st-bad" : ""}">${esc(t(st))}</td>`;
 
 function viewStangen() {
-  const rows = P.bars.map((r, i) => `<tr data-i="${i}">
-    <td class="pos" data-label="${t("Pos")}">${i + 1}</td>
+  const rows = P.bars.map((r, i) => `<tr data-i="${i}" class="${r.off ? "row-off" : ""}">
+    <td class="pos" data-label="${t("Pos")}"><label class="onoff" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}"><input type="checkbox" data-k="on" ${r.off ? "" : "checked"} aria-label="${t("In die Berechnung übernehmen")} ${t("Pos")} ${i + 1}"><span>${i + 1}</span></label></td>
     <td class="c-wide" data-label="${t("Bezeichnung")}"><input data-k="name" value="${esc(r.name)}" aria-label="${t("Bezeichnung")} ${t("Pos")} ${i + 1}"></td>
     <td data-label="${t("Länge (mm)")}"><input class="n" data-k="len" value="${esc(fmt(num(r.len)))}" inputmode="decimal" aria-label="${t("Länge (mm)")} ${t("Pos")} ${i + 1}"></td>
     <td data-label="${t("Anzahl")}"><input class="n" data-k="qty" value="${esc(fmt(num(r.qty)))}" inputmode="numeric" aria-label="${t("Anzahl")} ${t("Pos")} ${i + 1}"></td>
     <td data-label="${t("Werkstoff")}"><select data-k="werkstoff" aria-label="${t("Werkstoff")} ${t("Pos")} ${i + 1}"><option value="">${t("alle")}</option>${WERKSTOFFE.map(w => `<option value="${w}" ${r.werkstoff === w ? "selected" : ""}>${t(w)}</option>`).join("")}</select></td>
     <td class="c-wide" data-label="${t("Material")}"><select data-k="mat" aria-label="${t("Material")} ${t("Pos")} ${i + 1}">${matOptions("Stange", r.werkstoff, r.mat)}</select></td>
     <td id="st-b-${i}" data-label="${t("Status")}"></td>
-    <td class="c c-del"><button class="del" data-del="${i}" title="${t("Zeile löschen")}" aria-label="${t("Zeile löschen")} ${i + 1}">×</button></td></tr>`).join("");
+    <td class="c c-del"><button class="mv" type="button" data-mv="-1" data-mvi="${i}" ${i === 0 ? "disabled" : ""} title="${t("Nach oben")}" aria-label="${t("Nach oben")} ${i + 1}">↑</button><button class="mv" type="button" data-mv="1" data-mvi="${i}" ${i >= P.bars.length - 1 ? "disabled" : ""} title="${t("Nach unten")}" aria-label="${t("Nach unten")} ${i + 1}">↓</button><button class="del" data-del="${i}" title="${t("Zeile löschen")}" aria-label="${t("Zeile löschen")} ${i + 1}">×</button></td></tr>`).join("");
   return `<section class="panel inputs" data-list="bars">
     <h2>${t("Stangen – Eingabe")}</h2>
     <div class="row">${settingField("kerf1", "Schnittbreite (mm)", "mm")}${settingField("trim1", "Besäumen Stirnseite (mm)", "mm")}${settingField("reuse1", "Rest wiederverwendbar ab (mm)", "mm")}${settingField("zus1", "Verschnittzuschlag Standard (%)", "%", true)}${effortField()}</div>
     <div class="tblwrap" style="margin-top:12px"><table class="inp">
-      <thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Länge (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Werkstoff")}</th><th>${t("Material")}</th><th>${t("Status")}</th><th></th></tr></thead>
+      <thead><tr><th class="c" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}">${t("Ein")} · ${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Länge (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Werkstoff")}</th><th>${t("Material")}</th><th>${t("Status")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="toolbar"><button class="btn sec" data-add="bars" type="button">${t("+ Zeile")}</button><button class="btn sec" data-add5="bars" type="button">${t("+ 10 Zeilen")}</button>
       <span class="hint" style="margin:0">${t("Werkstoff wählen, dann zeigt die Material-Auswahl nur passende Materialien. Preise und Rohlängen kommen aus „Materialien“.")}</span></div>
@@ -1018,8 +1031,8 @@ function viewStangen() {
 function viewPlatten() {
   const rows = P.panels.map((r, i) => {
     const circle = String(r.form || "").toUpperCase().startsWith("K");
-    return `<tr data-i="${i}">
-    <td class="pos" data-label="${t("Pos")}">${i + 1}</td>
+    return `<tr data-i="${i}" class="${r.off ? "row-off" : ""}">
+    <td class="pos" data-label="${t("Pos")}"><label class="onoff" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}"><input type="checkbox" data-k="on" ${r.off ? "" : "checked"} aria-label="${t("In die Berechnung übernehmen")} ${t("Pos")} ${i + 1}"><span>${i + 1}</span></label></td>
     <td class="c-wide" data-label="${t("Bezeichnung")}"><input data-k="name" value="${esc(r.name)}" aria-label="${t("Bezeichnung")} ${t("Pos")} ${i + 1}"></td>
     <td data-label="${t("Form")}"><select data-k="form" aria-label="${t("Form")} ${t("Pos")} ${i + 1}">${["Rechteck","Kreis"].map(f => `<option value="${f}" ${(circle ? "Kreis" : "Rechteck") === f ? "selected" : ""}>${t(f)}</option>`).join("")}</select></td>
     <td data-label="${t("Länge / Ø (mm)")}"><input class="n" data-k="len" value="${esc(fmt(num(r.len)))}" inputmode="decimal" aria-label="${t("Länge / Ø (mm)")} ${t("Pos")} ${i + 1}"></td>
@@ -1028,13 +1041,13 @@ function viewPlatten() {
     <td data-label="${t("Drehen erlaubt?")}"><select data-k="rot" aria-label="${t("Drehen erlaubt?")} ${t("Pos")} ${i + 1}"><option value="1" ${r.rot ? "selected" : ""}>${t("Ja")}</option><option value="0" ${!r.rot ? "selected" : ""}>${t("Nein")}</option></select></td>
     <td class="c-wide" data-label="${t("Material")}"><select data-k="mat" aria-label="${t("Material")} ${t("Pos")} ${i + 1}">${matOptions("Platte", "", r.mat)}</select></td>
     <td id="st-p-${i}" data-label="${t("Status")}"></td>
-    <td class="c c-del"><button class="del" data-del="${i}" title="${t("Zeile löschen")}" aria-label="${t("Zeile löschen")} ${i + 1}">×</button></td></tr>`; }).join("");
+    <td class="c c-del"><button class="mv" type="button" data-mv="-1" data-mvi="${i}" ${i === 0 ? "disabled" : ""} title="${t("Nach oben")}" aria-label="${t("Nach oben")} ${i + 1}">↑</button><button class="mv" type="button" data-mv="1" data-mvi="${i}" ${i >= P.panels.length - 1 ? "disabled" : ""} title="${t("Nach unten")}" aria-label="${t("Nach unten")} ${i + 1}">↓</button><button class="del" data-del="${i}" title="${t("Zeile löschen")}" aria-label="${t("Zeile löschen")} ${i + 1}">×</button></td></tr>`; }).join("");
   return `<section class="panel inputs" data-list="panels">
     <h2>${t("Platten – Eingabe")}</h2>
     <div class="row">${settingField("kerf2", "Schnittbreite (mm)", "mm")}${settingField("rand2", "Besäumrand je Seite (mm)", "mm")}${settingField("zus2", "Verschnittzuschlag Standard (%)", "%", true)}${settingField("circleAdd", "Zugabe Kreise rundum (mm)", "mm")}
       <div class="field"><label for="s-mode2">${t("Schnittart")}</label><select id="s-mode2" data-set="mode2"><option value="beste" ${P.settings.mode2 !== "streifen" ? "selected" : ""}>${t("beste Ausnutzung")}</option><option value="streifen" ${P.settings.mode2 === "streifen" ? "selected" : ""}>${t("nur Streifenschnitt")}</option></select></div><div class="field"><label for="s-circleMode">${t("Kreise anordnen")}</label><select id="s-circleMode" data-set="circleMode">${[["auto","automatisch"],["quadrat","als Quadrat (sägen)"],["versetzt","versetzt (CNC/Stichsäge)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.circleMode || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div><div class="field"><label for="s-restPref">${t("Reststück")}</label><select id="s-restPref" data-set="restPref">${[["auto","automatisch"],["laenge","in voller Breite (Plattenende)"],["breite","in voller Länge (Streifen)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.restPref || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div>${effortField()}</div>
     <div class="tblwrap" style="margin-top:12px"><table class="inp">
-      <thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th>${t("Form")}</th><th class="n">${t("Länge / Ø (mm)")}</th><th class="n">${t("Breite (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Drehen?")}</th><th>${t("Material")}</th><th>${t("Status")}</th><th></th></tr></thead>
+      <thead><tr><th class="c" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}">${t("Ein")} · ${t("Pos")}</th><th>${t("Bezeichnung")}</th><th>${t("Form")}</th><th class="n">${t("Länge / Ø (mm)")}</th><th class="n">${t("Breite (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Drehen?")}</th><th>${t("Material")}</th><th>${t("Status")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="toolbar"><button class="btn sec" data-add="panels" type="button">${t("+ Zeile")}</button><button class="btn sec" data-add5="panels" type="button">${t("+ 10 Zeilen")}</button>
       <span class="hint" style="margin:0">${t("Länge = Faserrichtung (entlang der Plattenlänge). „Drehen? Nein“ hält die Maserung ein. Kreis: Durchmesser bei „Länge / Ø“ eintragen.")}${P.rests.some(r => restStatus(r) === "OK") ? " " + t("Reststücke aus dem Reiter „Reste“ werden zuerst verwendet.") : ""}</span></div>
@@ -1062,7 +1075,7 @@ function viewReste() {
     <td data-label="${t("Breite 2 – Ende (mm)")}"><input class="n" data-k="b2" value="${esc(fmt(num(r.b2)))}" placeholder="${t("= Breite 1")}" inputmode="decimal" aria-label="${t("Breite 2 – Ende (mm)")} ${i + 1}"></td>
     <td data-label="${t("Anzahl")}"><input class="n" data-k="qty" value="${esc(fmt(num(r.qty)))}" inputmode="numeric" aria-label="${t("Anzahl")} ${i + 1}"></td>
     <td id="st-r-${i}" data-label="${t("Status")}"></td>
-    <td class="c c-del"><button class="del" data-del="${i}" title="${t("Zeile löschen")}" aria-label="${t("Zeile löschen")} ${i + 1}">×</button></td></tr>`).join("");
+    <td class="c c-del"><button class="mv" type="button" data-mv="-1" data-mvi="${i}" ${i === 0 ? "disabled" : ""} title="${t("Nach oben")}" aria-label="${t("Nach oben")} ${i + 1}">↑</button><button class="mv" type="button" data-mv="1" data-mvi="${i}" ${i >= P.rests.length - 1 ? "disabled" : ""} title="${t("Nach unten")}" aria-label="${t("Nach unten")} ${i + 1}">↓</button><button class="del" data-del="${i}" title="${t("Zeile löschen")}" aria-label="${t("Zeile löschen")} ${i + 1}">×</button></td></tr>`).join("");
   return `<section class="panel inputs" data-list="rests">
     <h2>${t("Reste – angeschnittene Platten")}</h2>
     <div class="rest-intro"><div>${restSketch()}</div>
@@ -1309,7 +1322,7 @@ function viewHilfe() {
   <h3>2. Stangen berechnen (Reiter „Stangen“)</h3>
   <ol>
     <li>Oben die Einstellungen prüfen: Schnittbreite, Besäumen der Stirnseite, ab welcher Länge ein Rest wiederverwendbar ist, Standard-Verschnittzuschlag.</li>
-    <li>Je Position Bezeichnung, Länge und Anzahl eintragen. Mit <b>„+ Zeile“</b> weitere Positionen anlegen, mit <b>×</b> eine löschen.</li>
+    <li>Je Position Bezeichnung, Länge und Anzahl eintragen. Mit <b>„+ Zeile“</b> weitere Positionen anlegen, mit <b>×</b> eine löschen, mit <b>↑ ↓</b> verschieben. Das Häkchen vor der Pos.-Nr. schaltet eine Zeile <b>ein oder aus</b> – ausgeschaltete Zeilen bleiben stehen, werden aber nicht berechnet.</li>
     <li>Optional den <b>Werkstoff</b> wählen: Dann zeigt die Material-Auswahl nur passende Materialien.</li>
     <li>Das <b>Material</b> wählen. Der <b>Status</b> zeigt „OK“ oder was fehlt, z. B. „zu lang“.</li>
   </ol>
@@ -1330,7 +1343,7 @@ function viewHilfe() {
   </ul>
   <h3>5. Ergebnis und Schnittpläne</h3>
   <ul>
-    <li>Unter der Eingabe stehen je Material Anzahl Stangen bzw. Platten, Ausnutzung und Kosten mit Zuschlag, darunter die Schnittpläne. Jedes Teil hat seine Farbe und Pos.-Nr.</li>
+    <li>Unter der Eingabe stehen je Material Anzahl Stangen bzw. Platten, Ausnutzung und Kosten mit Zuschlag, darunter die Schnittpläne. Jedes Teil hat seine Farbe, Pos.-Nr. und – wenn Platz ist – seine Bezeichnung.</li>
     <li class="file-only"><b>„Drucken / PDF“</b>: Im Druckfenster „Microsoft Print to PDF“ bzw. „Als PDF speichern“ wählen. Daneben wählen Sie die Druckart: <b>„kompakt“</b> (Standard, A4 hoch, mehrere Platten je Seite – spart Papier) oder <b>„eine Platte je Seite“</b> (A4 quer, große Pläne).</li>
     <li><b>„Schnittliste als CSV“</b> speichert die Liste zum Weiterbearbeiten, z. B. in Excel.</li>
   </ul>
@@ -1369,10 +1382,10 @@ function viewHilfe() {
 /* ===================================================================== Ergebnis-Darstellung */
 function renderResStangen(R) {
   const el = $("#res"); if (!el) return;
-  R.status.forEach((st, i) => { const c = $("#st-b-" + i); if (c) { c.textContent = t(st); c.className = st === "OK" ? "st-ok" : st ? "st-bad" : ""; } });
+  R.status.forEach((st, i) => { const c = $("#st-b-" + i); if (c) { c.textContent = t(st); c.className = st === "OK" ? "st-ok" : st === "ausgeschaltet" ? "st-off" : st ? "st-bad" : ""; } });
   if (!R.mats.length) { el.innerHTML = `<h2>${t("Ergebnis")}</h2><p class="hint">${t("Noch keine gültigen Teile – Länge, Anzahl und Material eintragen.")}</p>`; return; }
   const tot = R.mats.reduce((a, x) => ({ bars: a.bars + x.bars.length, parts: a.parts + x.partsLen, mat: a.mat + x.matLen, reuse: a.reuse + x.reuseLen, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { bars: 0, parts: 0, mat: 0, reuse: 0, cost: 0, costZ: 0 });
-  const bad = R.status.filter(s => s && s !== "OK").length;
+  const bad = R.status.filter(s => s && s !== "OK" && s !== "ausgeschaltet").length;
   let h = `<div class="print-title">${t("Verschnittoptimierung")} – ${t("Stangen")} · ${new Date().toLocaleDateString(LOC())}</div>
   <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Stangen")}</h2><span class="spacer"></span>
     <select id="printMode" class="print-mode file-only" data-set="printMode" aria-label="${t("Druckart")}" title="${t("Druckart")}">${[["kompakt","Druck kompakt (mehrere je Seite)"],["einzeln","Druck: eine Platte je Seite"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.printMode || "kompakt") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select><button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
@@ -1402,7 +1415,9 @@ function renderResStangen(R) {
       for (const c of b.cuts) {
         const cx = c.start * sc, cw = c.len * sc;
         svg += `<rect x="${cx}" y="2" width="${cw}" height="26" fill="${colorOf(c.pos)}" stroke="#0F172A" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
-        if (cw > 28) svg += `<text x="${cx + cw / 2}" y="19.5" text-anchor="middle" font-size="11" fill="#fff" font-weight="700" class="svg-text">${c.pos} · ${fmt(c.len)}</text>`;
+        const nmB = (P.bars[c.pos - 1] || {}).name || "", full = `${c.pos} · ${nmB} · ${fmt(c.len)}`, short = `${c.pos} · ${fmt(c.len)}`;
+        const lblB = nmB && cw > full.length * 6.4 + 8 ? full : nmB && cw > (short.length + 6) * 6.4 ? `${c.pos} · ${nmB.slice(0, Math.max(3, Math.floor((cw - (short.length + 3) * 6.4) / 6.4)))}… · ${fmt(c.len)}` : cw > 28 ? short : "";
+        if (lblB) svg += `<text x="${cx + cw / 2}" y="19.5" text-anchor="middle" font-size="11" fill="#fff" font-weight="700" class="svg-text">${esc(lblB)}</text>`;
       }
       svg += `</svg>`;
       h += `<div class="barrow"><span class="lbl">${t("Stange {n}", { n })}</span>${svg}<span class="rest">${b.rest ? (b.reusable ? `<b style="color:var(--accent-ink)">${t("Rest")} ${fmt(b.rest)}</b>` : `${t("Abfall")} ${fmt(b.rest)}`) : "–"}</span></div>`;
@@ -1436,9 +1451,17 @@ function plateSVG(x, s, idx) {
     }
     const minSide = Math.min(p.w, p.h), ts = Math.min(fs * 1.1, minSide / 3.2);
     if (ts > fs * 0.35) {
-      const lbl = p.circle ? `Ø ${fmt(p.dia)}` : `${fmt(p.L)} × ${fmt(p.B)}`;
-      svg += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2}" text-anchor="middle" font-size="${ts}" fill="#fff" font-weight="700" class="svg-text">${p.pos}</text>`;
-      if (minSide > ts * 3.2) svg += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + ts * 1.05}" text-anchor="middle" font-size="${ts * 0.62}" fill="#fff" class="svg-text">${lbl}${p.rot && x.grain ? " · " + t("quer") : ""}</text>`;
+      // Beschriftung: Pos.-Nr., Bezeichnung (gekürzt, wenn zu lang) und Maß – so viel, wie in das Teil passt
+      const lbl = (p.circle ? `Ø ${fmt(p.dia)}` : `${fmt(p.L)} × ${fmt(p.B)}`) + (p.rot && x.grain ? " · " + t("quer") : "");
+      const boxW = (p.circle ? p.w * 0.7 : p.w) * 0.92, cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+      const fit = (str, f) => { const max = Math.floor(boxW / (f * 0.56)); return str.length <= max ? str : max >= 5 ? str.slice(0, max - 1) + "…" : ""; };
+      const rawName = (P.panels[p.pos - 1] || {}).name ? String(p.name || "") : "";
+      const lines = [];
+      if (minSide > ts * 4.3 && rawName) { lines.push([String(p.pos), ts, 1]); const nm = fit(rawName, ts * 0.68); if (nm) lines.push([nm, ts * 0.68, 0]); lines.push([fit(lbl, ts * 0.56), ts * 0.56, 0]); }
+      else if (minSide > ts * 3.2) { lines.push([(rawName && fit(p.pos + " " + rawName, ts * 0.85)) || String(p.pos), ts * 0.85, 1]); lines.push([fit(lbl, ts * 0.56), ts * 0.56, 0]); }
+      else lines.push([(rawName && fit(p.pos + " " + rawName, ts)) || String(p.pos), ts, 1]);
+      const tot = lines.reduce((a, l) => a + l[1] * 1.18, 0); let yy = cy - tot / 2;
+      for (const [tx, sz, b] of lines) { yy += sz * 1.18; if (tx) svg += `<text x="${cx}" y="${yy - sz * 0.28}" text-anchor="middle" font-size="${sz}" fill="#fff"${b ? ' font-weight="700"' : ""} class="svg-text">${esc(tx)}</text>`; }
     }
   }
   if (x.grain) svg += `<g fill="var(--muted)"><text x="${L / 2}" y="${-fs * 0.9 + 4}" text-anchor="middle" font-size="${fs * 0.75}" class="svg-text"></text></g>`;
@@ -1473,10 +1496,10 @@ function restLabel(s) {
 }
 function renderResPlatten(R) {
   const el = $("#res"); if (!el) return;
-  R.status.forEach((st, i) => { const c = $("#st-p-" + i); if (c) { c.textContent = t(st); c.className = st === "OK" ? "st-ok" : st ? "st-bad" : ""; } });
+  R.status.forEach((st, i) => { const c = $("#st-p-" + i); if (c) { c.textContent = t(st); c.className = st === "OK" ? "st-ok" : st === "ausgeschaltet" ? "st-off" : st ? "st-bad" : ""; } });
   if (!R.mats.length) { el.innerHTML = `<h2>${t("Ergebnis")}</h2><p class="hint">${t("Noch keine gültigen Teile – Maße, Anzahl und Material eintragen.")}</p>`; return; }
   const tot = R.mats.reduce((a, x) => ({ n: a.n + x.sheets.length, r: a.r + x.rests.length, pa: a.pa + x.partsArea, pl: a.pl + x.plateArea, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { n: 0, r: 0, pa: 0, pl: 0, cost: 0, costZ: 0 });
-  const bad = R.status.filter(s => s && s !== "OK").length;
+  const bad = R.status.filter(s => s && s !== "OK" && s !== "ausgeschaltet").length;
   const u0 = tot.pl ? pct(tot.pa / tot.pl) : "–";
   let h = `<div class="print-title">${t("Verschnittoptimierung")} – ${t("Platten")} · ${new Date().toLocaleDateString(LOC())}</div>
   <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Platten")}</h2><span class="spacer"></span>
@@ -1569,6 +1592,7 @@ document.addEventListener("input", ev => {
   const numeric = ["len","wid","qty","length","width","price","weight","b1","b2"];
   if (k === "zuschlag") row.zuschlag = tg.value.trim() === "" ? null : (num(tg.value) || 0) / 100;
   else if (k === "rot") row.rot = tg.value === "1";
+  else if (k === "on") { row.off = !tg.checked; tr.classList.toggle("row-off", row.off); }
   else row[k] = numeric.includes(k) ? num(tg.value) : tg.value;
   saveProject();
   if (sec.dataset.list === "materials") {
@@ -1587,6 +1611,14 @@ document.addEventListener("click", async ev => {
   const tg = ev.target.closest("button"); if (!tg) return;
   if (tg.dataset.tab) { setTab(tg.dataset.tab); return; }
   const sec = tg.closest("[data-list]");
+  if (tg.dataset.mv !== undefined && sec) {
+    const list = listOf(sec.dataset.list), i = +tg.dataset.mvi, j = i + (+tg.dataset.mv);
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    saveProject(); render();
+    const nb = document.querySelector(`[data-list="${sec.dataset.list}"] tr[data-i="${j}"] [data-mv="${tg.dataset.mv}"]`); if (nb && !nb.disabled) nb.focus();
+    return;
+  }
   if (tg.dataset.del !== undefined && sec) {
     const list = listOf(sec.dataset.list), i = +tg.dataset.del;
     if (sec.dataset.list === "materials") {
@@ -1918,7 +1950,7 @@ function viewHilfeEN() {
   <h3>2. Calculate bars (“Bars” tab)</h3>
   <ol>
     <li>Check the settings at the top: kerf, end trim, from which length an offcut is reusable, default waste allowance.</li>
-    <li>Enter name, length and quantity for each item. Use <b>“+ Row”</b> to add items and <b>×</b> to delete one.</li>
+    <li>Enter name, length and quantity for each item. Use <b>“+ Row”</b> to add items, <b>×</b> to delete one and <b>↑ ↓</b> to move it. The tick in front of the item number switches a row <b>on or off</b> – switched-off rows stay in the list but are not calculated.</li>
     <li>Optionally choose the <b>material type</b>: the material list then only shows matching materials.</li>
     <li>Select the <b>material</b>. The <b>status</b> shows “OK” or what is missing, e.g. “too long”.</li>
   </ol>
@@ -1939,7 +1971,7 @@ function viewHilfeEN() {
   </ul>
   <h3>5. Results and cutting plans</h3>
   <ul>
-    <li>Below the input you see, per material, the number of bars or sheets, the yield and the cost incl. allowance, followed by the cutting plans. Each part has its own colour and item number.</li>
+    <li>Below the input you see, per material, the number of bars or sheets, the yield and the cost incl. allowance, followed by the cutting plans. Each part has its own colour, item number and – if there is room – its name.</li>
     <li class="file-only"><b>“Print / PDF”</b>: in the print dialog choose “Microsoft Print to PDF” or “Save as PDF”. Next to it you choose the layout: <b>“compact”</b> (default, A4 portrait, several sheets per page – saves paper) or <b>“one sheet per page”</b> (A4 landscape, large plans).</li>
     <li><b>“Cutting list as CSV”</b> saves the list for further editing, e.g. in Excel.</li>
   </ul>
