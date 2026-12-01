@@ -203,6 +203,15 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
 .area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+.manual-note { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 12px; margin: 8px 0; border: 1px solid #F59E0B; border-radius: 8px; background: color-mix(in srgb, #F59E0B 10%, var(--surface)) }
+.edit-hint { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 6px 6px 0; font-size: 13px }
+.edit-bar { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); box-shadow: 0 6px 20px rgba(0,0,0,.25) }
+.edit-bar label { display: flex; align-items: center; gap: 4px; font-size: 13px } .edit-bar input { width: 90px; border: 1px solid var(--line); background: var(--input); color: var(--input-ink); border-radius: 5px; padding: 5px 7px }
+.edit-bar select { border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); border-radius: 6px; padding: 6px 8px; max-width: 100% }
+svg.edit { touch-action: none; user-select: none } svg.edit g.pp { cursor: grab } svg.edit g.pp.drag { cursor: grabbing; opacity: .8 } svg.edit text { pointer-events: none }
+svg.edit rect.cut { cursor: grab } svg.edit rect.cut.drag { opacity: .75 }
+.barrow.drop svg { outline: 2px dashed var(--accent); outline-offset: 2px } .barrow.over svg { outline: 2px solid #DC2626; outline-offset: 1px }
+.barrow.newbar { opacity: .8 }
 tr.row-off td:not(.pos):not(.c-del) { opacity: .42 }
 tr.row-off td.pos span { text-decoration: line-through; color: var(--muted) }
 .onoff { display: inline-flex; align-items: center; gap: 5px; cursor: pointer }
@@ -306,7 +315,14 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Ein": "On", "ausgeschaltet": "switched off", "Nach oben": "Move up", "Nach unten": "Move down", "In die Berechnung übernehmen": "Include in calculation",
+  "Verschnittoptimierung": "Cutting Optimizer", "Plan bearbeiten": "Edit plan", "Bearbeiten beenden": "Finish editing", "Von Hand bearbeiteter Plan": "Manually edited plan",
+  "Die Eingaben wurden danach geändert – der Plan passt evtl. nicht mehr.": "The input was changed afterwards – the plan may no longer fit.", "Stückzahlen stimmen nicht:": "Quantities do not match:", "Pos {p}: {h} statt {n}": "Pos {p}: {h} instead of {n}",
+  "{n} Teil(e) liegen falsch (rot markiert).": "{n} part(s) are placed wrongly (marked red).", "{n} Stange(n) sind zu voll (rot markiert).": "{n} bar(s) are overfull (marked red).", "Automatisch neu berechnen": "Recalculate automatically",
+  "Teile mit Finger oder Maus ziehen – sie rasten an Plattenrand und Nachbarteilen (mit Schnittfuge) ein. Antippen wählt ein Teil zum Drehen, Umlegen oder genauen Verschieben. Rot = überlappt oder ragt über den Rand.": "Drag parts with your finger or mouse – they snap to the sheet edge and neighbouring parts (with kerf). Tap a part to rotate it, move it to another sheet or position it exactly. Red = overlapping or beyond the edge.",
+  "Zuschnitte mit Finger oder Maus auf eine andere Stelle oder Stange ziehen. Antippen wählt einen Zuschnitt zum Verschieben. Rot = Stange zu voll.": "Drag cuts with your finger or mouse to another position or bar. Tap a cut to select it for moving. Red = bar overfull.",
+  "leer": "empty", "Drehen": "Rotate", "Auf andere Platte legen …": "Move to another sheet …", "Neue Platte": "New sheet", "Fertig": "Done", "nach vorn": "forward", "nach hinten": "back",
+  "Auf andere Stange legen …": "Move to another bar …", "Neue Stange": "New bar", "Plan automatisch neu berechnet.": "Plan recalculated automatically.", "Drehen ist für diese Position nicht erlaubt (Maserung).": "Rotation is not allowed for this item (grain).",
+  "Kein freier Platz gefunden – das Teil liegt rot markiert oben links.": "No free space found – the part is placed top left, marked red.", "zu lang um {n} mm": "too long by {n} mm", "hierher ziehen = neue Stange": "drag here = new bar", "Ein": "On", "ausgeschaltet": "switched off", "Nach oben": "Move up", "Nach unten": "Move down", "In die Berechnung übernehmen": "Include in calculation",
   "Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet": "Row on/off – switched-off rows are not calculated", "„quer“ = gegen die Faser gedreht": "“across” = rotated against the grain", "Druckart": "Print layout", "Druck kompakt (mehrere je Seite)": "Compact print (several per page)", "Druck: eine Platte je Seite": "Print: one sheet per page", "Reststück": "Leftover piece", "in voller Breite (Plattenende)": "full width (end of sheet)", "in voller Länge (Streifen)": "full length (strip)",
   "Freies Reststück am Plattenende: ca. {a} × {b} mm": "Free leftover at the end of the sheet: approx. {a} × {b} mm", "Freier Streifen über die ganze Länge: ca. {a} × {b} mm": "Free strip along the full length: approx. {a} × {b} mm", "Teilen": "Share", "Projekt als Link oder Datei weitergeben": "Pass the project on as a link or file", "Projekt übernehmen": "Import project", "Was übernehmen?": "What to import?",
   "Teilelisten (Stangen und Platten)": "Part lists (bars and sheets)", "Materialien und Preise": "Materials and prices", "Einstellungen (Schnittbreite, Ränder, Zuschläge …)": "Settings (kerf, trims, allowances …)",
@@ -502,7 +518,7 @@ function loadProject() {
 function normalize(p) {
   const d = exampleProject();
   p.settings = Object.assign({}, d.settings, p.settings || {});
-  p.materials = p.materials || []; p.bars = p.bars || []; p.panels = p.panels || []; p.rests = p.rests || [];
+  p.materials = p.materials || []; p.bars = p.bars || []; p.panels = p.panels || []; p.rests = p.rests || []; p.manual = p.manual || {};
   return p;
 }
 
@@ -592,6 +608,7 @@ function compute1D() {
     }
     status.push(st);
   });
+  if (P.manual && P.manual.stangen) return applyManual1D({ status });
   const effortIt = { schnell: 60, normal: 300, "gründlich": 1500 }[S.effort] || 300;
   const mats = [];
   for (const [id, items] of groups) {
@@ -932,6 +949,7 @@ function compute2D() {
     }
     status.push(st);
   });
+  if (P.manual && P.manual.platten) return applyManual2D({ status, restSt, restUse });
   const mats = [];
   for (const [id, items] of groups) {
     const m = matById(id), L = num(m.length), B = num(m.width), W = L - 2 * rand + kerf, H = B - 2 * rand + kerf;
@@ -1347,6 +1365,12 @@ function viewHilfe() {
     <li class="file-only"><b>„Drucken / PDF“</b>: Im Druckfenster „Microsoft Print to PDF“ bzw. „Als PDF speichern“ wählen. Daneben wählen Sie die Druckart: <b>„kompakt“</b> (Standard, A4 hoch, mehrere Platten je Seite – spart Papier) oder <b>„eine Platte je Seite“</b> (A4 quer, große Pläne).</li>
     <li><b>„Schnittliste als CSV“</b> speichert die Liste zum Weiterbearbeiten, z. B. in Excel.</li>
   </ul>
+  <h3>Pläne von Hand anpassen</h3>
+  <ul>
+    <li>Im Ergebnis auf <b>„Plan bearbeiten“</b> tippen. <b>Platten:</b> Teile ziehen – sie rasten an Plattenrand und Nachbarteilen (mit Schnittfuge) ein; ein angetipptes Teil lässt sich drehen (wenn erlaubt), auf eine andere Platte bzw. einen Rest legen oder über X/Y genau setzen. <b>Stangen:</b> Zuschnitte auf eine andere Stelle oder Stange ziehen.</li>
+    <li>Rot markiert = Teil überlappt, ragt über den Rand oder die Stange ist zu voll. Kosten und Ausnutzung rechnen mit Ihrem Plan.</li>
+    <li>Ihr Plan bleibt gespeichert. Ändern Sie danach die Eingaben, erscheint eine Warnung – <b>„Automatisch neu berechnen“</b> verwirft die Handänderungen.</li>
+  </ul>
   <h3>6. Daten übernehmen und sichern</h3>
   <ul>
     <li><b>„Aus Excel übernehmen“:</b> Ihre Datei <i>Verschnittoptimierung.xlsx</i> wählen. Sie wählen, was übernommen wird.</li>
@@ -1384,10 +1408,10 @@ function renderResStangen(R) {
   const el = $("#res"); if (!el) return;
   R.status.forEach((st, i) => { const c = $("#st-b-" + i); if (c) { c.textContent = t(st); c.className = st === "OK" ? "st-ok" : st === "ausgeschaltet" ? "st-off" : st ? "st-bad" : ""; } });
   if (!R.mats.length) { el.innerHTML = `<h2>${t("Ergebnis")}</h2><p class="hint">${t("Noch keine gültigen Teile – Länge, Anzahl und Material eintragen.")}</p>`; return; }
-  const tot = R.mats.reduce((a, x) => ({ bars: a.bars + x.bars.length, parts: a.parts + x.partsLen, mat: a.mat + x.matLen, reuse: a.reuse + x.reuseLen, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { bars: 0, parts: 0, mat: 0, reuse: 0, cost: 0, costZ: 0 });
+  const tot = R.mats.reduce((a, x) => ({ bars: a.bars + (x.barCount ?? x.bars.length), parts: a.parts + x.partsLen, mat: a.mat + x.matLen, reuse: a.reuse + x.reuseLen, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { bars: 0, parts: 0, mat: 0, reuse: 0, cost: 0, costZ: 0 });
   const bad = R.status.filter(s => s && s !== "OK" && s !== "ausgeschaltet").length;
   let h = `<div class="print-title">${t("Verschnittoptimierung")} – ${t("Stangen")} · ${new Date().toLocaleDateString(LOC())}</div>
-  <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Stangen")}</h2><span class="spacer"></span>
+  <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Stangen")}</h2><span class="spacer"></span>${editButton("stangen")}
     <select id="printMode" class="print-mode file-only" data-set="printMode" aria-label="${t("Druckart")}" title="${t("Druckart")}">${[["kompakt","Druck kompakt (mehrere je Seite)"],["einzeln","Druck: eine Platte je Seite"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.printMode || "kompakt") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select><button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
   <div class="kpis">
     <div class="kpi"><span>${t("Stangen gesamt")}</span><b>${tot.bars}</b></div>
@@ -1396,51 +1420,57 @@ function renderResStangen(R) {
     <div class="kpi"><span>${t("Kosten inkl. Zuschlag")}</span><b>${eur(tot.costZ)}</b></div>
   </div>
   ${bad ? `<p class="warn no-print">${t("{n} Position(en) mit Hinweis – siehe Spalte Status.", { n: bad })}</p>` : ""}
+  ${manualNote("stangen", R)}
   <div class="tblwrap"><table><thead><tr><th>${t("Material")}</th><th class="n">${t("Stangen")}</th><th>${t("Ausnutzung")}</th><th class="n">${t("Teile (m)")}</th><th class="n">${t("Reste (m)")}</th><th class="n">${t("Abfall (m)")}</th><th class="n">${t("Preis/Stange")}</th><th class="n">${t("Kosten")}</th><th class="n">${t("Zuschlag")}</th><th class="n">${t("Kosten inkl. Zuschlag")}</th></tr></thead><tbody>
-  ${R.mats.map(x => { const u = x.partsLen / x.matLen; return `<tr><td>${esc(matName(x.m))}</td><td class="n">${x.bars.length}</td><td><div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><div class="bar-util" style="flex:1"><i style="width:${(u * 100).toFixed(1)}%"></i></div><span class="num">${pct(u)}</span></div></td>
+  ${R.mats.map(x => { const u = x.partsLen / x.matLen; return `<tr><td>${esc(matName(x.m))}</td><td class="n">${x.barCount ?? x.bars.length}</td><td><div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><div class="bar-util" style="flex:1"><i style="width:${(u * 100).toFixed(1)}%"></i></div><span class="num">${pct(u)}</span></div></td>
     <td class="n">${fmt(x.partsLen / 1000, 2)}</td><td class="n">${fmt(x.reuseLen / 1000, 2)}</td><td class="n">${fmt(x.waste / 1000, 2)}</td><td class="n">${eur(x.piece)}</td><td class="n">${eur(x.cost)}</td><td class="n">${pct(x.z, 0)}</td><td class="n"><b>${eur(x.costZ)}</b></td></tr>`; }).join("")}
   <tr><td><b>${t("Gesamt")}</b></td><td class="n"><b>${tot.bars}</b></td><td><b>${pct(tot.parts / tot.mat)}</b></td><td class="n"><b>${fmt(tot.parts / 1000, 2)}</b></td><td class="n"><b>${fmt(tot.reuse / 1000, 2)}</b></td><td class="n"><b>${fmt((tot.mat - tot.parts - tot.reuse) / 1000, 2)}</b></td><td></td><td class="n"><b>${eur(tot.cost)}</b></td><td></td><td class="n"><b>${eur(tot.costZ)}</b></td></tr>
   </tbody></table></div>
+  ${editHint("stangen")}${editBar1D(R)}
   <div class="plans" style="margin-top:16px">`;
   let n = 0;
-  const maxL = Math.max(...R.mats.map(x => x.L));
+  const maxL = Math.max(...R.mats.map(x => x.L)), edB = EDIT.stangen && R.manual;
   for (const x of R.mats) {
-    h += `<div class="sheet matgroup"><h3>${esc(matName(x.m))} · ${t("Rohlänge")} ${fmt(x.L)} mm · ${t("{n} Stangen", { n: x.bars.length })}</h3>`;
+    h += `<div class="sheet matgroup"><h3>${esc(matName(x.m))} · ${t("Rohlänge")} ${fmt(x.L)} mm · ${t("{n} Stangen", { n: x.barCount ?? x.bars.length })}</h3>`;
     for (const b of x.bars) {
       n++;
       const W = 1000, sc = W / maxL, trim = num(P.settings.trim1) || 0;
-      let svg = `<svg viewBox="0 0 ${W} 30" preserveAspectRatio="none" role="img" aria-label="${t("Stange {n}", { n })}">
+      let svg = `<svg viewBox="0 0 ${W} 30" preserveAspectRatio="none" role="img" aria-label="${t("Stange {n}", { n })}" data-sc="${sc}"${edB ? ` class="edit" data-mi="${x._mi}" data-bi="${b._bi}"` : ""}>
         <rect x="0" y="2" width="${x.L * sc}" height="26" fill="var(--waste)" stroke="var(--waste-line)"/>`;
       if (trim) svg += `<rect x="0" y="2" width="${trim * sc}" height="26" fill="var(--waste-line)"/>`;
-      for (const c of b.cuts) {
-        const cx = c.start * sc, cw = c.len * sc;
-        svg += `<rect x="${cx}" y="2" width="${cw}" height="26" fill="${colorOf(c.pos)}" stroke="#0F172A" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+      b.cuts.forEach((c, ci) => {
+        const cx = c.start * sc, cw = c.len * sc, isSel = edB && SEL && SEL.kind === "b" && SEL.mi === x._mi && SEL.bi === b._bi && SEL.ci === ci;
+        svg += `<rect x="${cx}" y="2" width="${cw}" height="26" fill="${colorOf(c.pos)}" stroke="${isSel ? "#FACC15" : "#0F172A"}" stroke-width="${isSel ? 3 : 1}" vector-effect="non-scaling-stroke"${edB ? ` data-ci="${ci}" class="cut"` : ""}/>`;
         const nmB = (P.bars[c.pos - 1] || {}).name || "", full = `${c.pos} · ${nmB} · ${fmt(c.len)}`, short = `${c.pos} · ${fmt(c.len)}`;
         const lblB = nmB && cw > full.length * 6.4 + 8 ? full : nmB && cw > (short.length + 6) * 6.4 ? `${c.pos} · ${nmB.slice(0, Math.max(3, Math.floor((cw - (short.length + 3) * 6.4) / 6.4)))}… · ${fmt(c.len)}` : cw > 28 ? short : "";
-        if (lblB) svg += `<text x="${cx + cw / 2}" y="19.5" text-anchor="middle" font-size="11" fill="#fff" font-weight="700" class="svg-text">${esc(lblB)}</text>`;
-      }
+        if (lblB) svg += `<text x="${cx + cw / 2}" y="19.5" text-anchor="middle" font-size="11" fill="#fff" font-weight="700" class="svg-text" pointer-events="none">${esc(lblB)}</text>`;
+      });
       svg += `</svg>`;
-      h += `<div class="barrow"><span class="lbl">${t("Stange {n}", { n })}</span>${svg}<span class="rest">${b.rest ? (b.reusable ? `<b style="color:var(--accent-ink)">${t("Rest")} ${fmt(b.rest)}</b>` : `${t("Abfall")} ${fmt(b.rest)}`) : "–"}</span></div>`;
+      h += `<div class="barrow${b.over ? " over" : ""}"${edB ? ` data-mi="${x._mi}" data-bi="${b._bi}"` : ""}><span class="lbl">${t("Stange {n}", { n })}${b.cuts.length ? "" : " (" + t("leer") + ")"}</span>${svg}<span class="rest">${b.over ? `<b class="st-bad">${t("zu lang um {n} mm", { n: fmt(b.over) })}</b>` : b.rest ? (b.reusable ? `<b style="color:var(--accent-ink)">${t("Rest")} ${fmt(b.rest)}</b>` : `${t("Abfall")} ${fmt(b.rest)}`) : "–"}</span></div>`;
     }
+    if (edB) h += `<div class="barrow newbar" data-mi="${x._mi}" data-bi="new"><span class="lbl">+</span><svg viewBox="0 0 1000 30" preserveAspectRatio="none" data-sc="${1000 / maxL}"><rect x="0" y="2" width="${x.L * 1000 / maxL}" height="26" fill="none" stroke="var(--muted)" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/><text x="${x.L * 500 / maxL}" y="19.5" text-anchor="middle" font-size="11" fill="var(--muted)" class="svg-text">${t("hierher ziehen = neue Stange")}</text></svg><span class="rest"></span></div>`;
     const pos = [...new Set(x.bars.flatMap(b => b.cuts.map(c => c.pos)))].sort((a, b) => a - b);
     h += `<div class="legend">${pos.map(p => { const r = P.bars[p - 1]; return `<span><i style="background:${colorOf(p)}"></i>${t("Pos")} ${p}: ${esc(r.name || "")} ${fmt(num(r.len))} mm</span>`; }).join("")}</div></div>`;
   }
   el.innerHTML = h + "</div>";
   $("#btnPrint").onclick = () => window.print();
   $("#btnCsv").onclick = () => csvStangen(R);
+  attachEdit("stangen", R);
 }
 
 function plateSVG(x, s, idx) {
   const L = s.rest ? s.L : x.L, B = s.rest ? Math.max(s.b1, s.b2) : x.B, rand = s.rest ? 0 : num(P.settings.rand2) || 0, pid = "g" + idx;
   const fs = Math.max(L, B) / 55;
-  let svg = `<svg viewBox="-4 -4 ${L + 8} ${B + 8}" role="img" aria-label="${esc(s.rest ? t("Rest") : t("Platte"))} ${idx}">
+  const ed = EDIT.platten && s._sk !== undefined;
+  let svg = `<svg viewBox="-4 -4 ${L + 8} ${B + 8}" role="img" aria-label="${esc(s.rest ? t("Rest") : t("Platte"))} ${idx}"${ed ? ` class="edit" data-mi="${s._mi}" data-sk="${s._sk}"` : ""}>
     <defs><pattern id="${pid}" width="${L}" height="${fs * 0.55}" patternUnits="userSpaceOnUse"><line x1="0" y1="${fs * 0.27}" x2="${L}" y2="${fs * 0.27}" stroke="var(--grain)" stroke-width="${fs * 0.08}"/></pattern>
     <pattern id="${pid}h" width="${fs * 0.7}" height="${fs * 0.7}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${fs * 0.7}" stroke="var(--waste-line)" stroke-width="${fs * 0.12}"/></pattern></defs>
     ${s.rest ? `<polygon points="0,0 ${L},0 ${L},${s.b2} 0,${s.b1}" fill="var(--waste)" stroke="var(--muted)" stroke-width="${fs * 0.08}"/>`
       : `<rect x="0" y="0" width="${L}" height="${B}" fill="var(--waste)" stroke="var(--muted)" stroke-width="${fs * 0.08}"/>`}`;
   if (rand) svg += `<rect x="${rand}" y="${rand}" width="${L - 2 * rand}" height="${B - 2 * rand}" fill="none" stroke="var(--waste-line)" stroke-dasharray="${fs * 0.4} ${fs * 0.3}" stroke-width="${fs * 0.05}"/>`;
-  for (const p of s.parts) {
-    const col = colorOf(p.pos);
+  for (let pi = 0; pi < s.parts.length; pi++) {
+    const p = s.parts[pi], col = colorOf(p.pos), isSel = ed && SEL && SEL.kind === "p" && SEL.mi === s._mi && SEL.sk === s._sk && SEL.pi === pi;
+    svg += `<g class="pp${isSel ? " sel" : ""}${p.bad ? " bad" : ""}" data-pi="${pi}">`;
     if (p.circle) {
       if (!p.nested) svg += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="url(#${pid}h)" stroke="var(--muted)" stroke-dasharray="${fs * 0.3} ${fs * 0.2}" stroke-width="${fs * 0.05}"/>`;
       svg += `<circle cx="${p.x + p.w / 2}" cy="${p.y + p.h / 2}" r="${p.dia / 2}" fill="${col}" stroke="#0F172A" stroke-width="${fs * 0.07}"/>`;
@@ -1463,10 +1493,266 @@ function plateSVG(x, s, idx) {
       const tot = lines.reduce((a, l) => a + l[1] * 1.18, 0); let yy = cy - tot / 2;
       for (const [tx, sz, b] of lines) { yy += sz * 1.18; if (tx) svg += `<text x="${cx}" y="${yy - sz * 0.28}" text-anchor="middle" font-size="${sz}" fill="#fff"${b ? ' font-weight="700"' : ""} class="svg-text">${esc(tx)}</text>`; }
     }
+    if (p.bad || isSel) svg += p.circle ? `<circle cx="${p.x + p.w / 2}" cy="${p.y + p.h / 2}" r="${p.w / 2}" fill="none" stroke="${p.bad ? "#DC2626" : "#FACC15"}" stroke-width="${fs * 0.22}"${p.bad ? ` stroke-dasharray="${fs * 0.5} ${fs * 0.25}"` : ""}/>`
+      : `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="none" stroke="${p.bad ? "#DC2626" : "#FACC15"}" stroke-width="${fs * 0.22}"${p.bad ? ` stroke-dasharray="${fs * 0.5} ${fs * 0.25}"` : ""}/>`;
+    svg += `</g>`;
   }
   if (x.grain) svg += `<g fill="var(--muted)"><text x="${L / 2}" y="${-fs * 0.9 + 4}" text-anchor="middle" font-size="${fs * 0.75}" class="svg-text"></text></g>`;
   return svg + `</svg>`;
 }
+/* ===================================================================== Pläne von Hand bearbeiten */
+// Der bearbeitete Plan liegt in P.manual.platten bzw. P.manual.stangen und ersetzt die automatische Optimierung,
+// bis „Automatisch neu berechnen“ gewählt wird. sig = Fingerabdruck der Eingaben beim Bearbeiten (für die Warnung).
+let EDIT = { stangen: false, platten: false }, SEL = null;
+const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const sig2D = () => hashStr(JSON.stringify([P.panels.filter(r => !r.off).map(r => [r.form, r.len, r.wid, r.qty, r.rot, r.mat]), P.rests.map(r => [r.mat, r.len, r.b1, r.b2, r.qty]),
+  P.materials.filter(m => m.art === "Platte").map(m => [m.id, m.length, m.width, m.grain]), [P.settings.kerf2, P.settings.rand2, P.settings.circleAdd]]));
+const sig1D = () => hashStr(JSON.stringify([P.bars.filter(r => !r.off).map(r => [r.len, r.qty, r.mat]), P.materials.filter(m => m.art === "Stange").map(m => [m.id, m.length]), [P.settings.kerf1, P.settings.trim1]]));
+const cleanPart = p => { const o = {}; for (const k of ["pos", "name", "circle", "nested", "dia", "L", "B", "x", "y", "w", "h", "rot", "area"]) if (p[k] !== undefined) o[k] = p[k]; return o; };
+
+function snapshot2D(R) {
+  P.manual = P.manual || {};
+  P.manual.platten = { sig: sig2D(), mats: R.mats.map(x => {
+    const rests = [];
+    (P.rests || []).forEach((r, ri) => {               // alle gültigen Reststücke dieses Materials – auch freie, damit man Teile darauf legen kann
+      if (restStatus(r) !== "OK" || r.mat !== x.m.id) return;
+      const q = Math.floor(num(r.qty) || 0), d = restInfo(r);
+      for (let k = 0; k < q; k++) { const used = x.rests.find(s => s.ri === ri && s.k === k); rests.push({ rest: true, ri, k, name: r.name || "", L: d.L, b1: d.b1, b2: d.b2, parts: used ? used.parts.map(cleanPart) : [] }); }
+    });
+    return { mid: x.m.id, sheets: x.sheets.map(s => ({ parts: s.parts.map(cleanPart) })), rests };
+  }) };
+}
+function snapshot1D(R) {
+  P.manual = P.manual || {};
+  P.manual.stangen = { sig: sig1D(), mats: R.mats.map(x => ({ mid: x.m.id, bars: x.bars.map(b => b.cuts.map(c => ({ pos: c.pos, name: c.name, len: c.len }))) })) };
+}
+// Soll/Ist-Vergleich der Stückzahlen je Position
+function qtyDiff(list, status, counts) {
+  const diff = [];
+  list.forEach((r, i) => { const need = status[i] === "OK" ? Math.floor(num(r.qty) || 0) : 0, have = counts[i + 1] || 0; if (need !== have) diff.push({ pos: i + 1, need, have }); });
+  return diff;
+}
+function overlap2D(a, b, k) {
+  if (a.circle && b.circle) return Math.hypot(a.x + a.w / 2 - b.x - b.w / 2, a.y + a.h / 2 - b.y - b.h / 2) < (a.w + b.w) / 2 + k - 0.5;
+  return a.x < b.x + b.w + k - 0.5 && b.x < a.x + a.w + k - 0.5 && a.y < b.y + b.h + k - 0.5 && b.y < a.y + a.h + k - 0.5;
+}
+function inside2D(sh, p, L, B, rand) {
+  const e = 0.5;
+  if (sh.rest) { const bAt = q => sh.b1 + (sh.b2 - sh.b1) * Math.min(Math.max(q, 0), sh.L) / sh.L; return p.x >= -e && p.y >= -e && p.x + p.w <= sh.L + e && p.y + p.h <= Math.min(bAt(p.x), bAt(p.x + p.w)) + e; }
+  return p.x >= rand - e && p.y >= rand - e && p.x + p.w <= L - rand + e && p.y + p.h <= B - rand + e;
+}
+function validate2D(sh, L, B, rand, kerf) {
+  let bad = 0;
+  for (const p of sh.parts) p.bad = !inside2D(sh, p, L, B, rand);
+  for (let i = 0; i < sh.parts.length; i++) for (let j = i + 1; j < sh.parts.length; j++) if (overlap2D(sh.parts[i], sh.parts[j], kerf)) sh.parts[i].bad = sh.parts[j].bad = true;
+  for (const p of sh.parts) if (p.bad) bad++;
+  return bad;
+}
+function applyManual2D(base) {
+  const man = P.manual.platten, S = P.settings, kerf = num(S.kerf2) || 0, rand = num(S.rand2) || 0, zdef = num(S.zus2) || 0;
+  const mats = [], restUse = (P.rests || []).map(() => 0), counts = {}; let bad = 0;
+  man.mats.forEach((mm, mi) => {
+    const m = matById(mm.mid); if (!m || m.art !== "Platte" || !num(m.length) || !num(m.width)) return;
+    const L = num(m.length), B = num(m.width), grain = hasGrain(m);
+    const sheets = [], rests = [];
+    mm.sheets.forEach((sh, si) => {
+      for (const p of sh.parts) counts[p.pos] = (counts[p.pos] || 0) + 1;
+      if (!sh.parts.length && !EDIT.platten) return;
+      bad += validate2D(sh, L, B, rand, kerf);
+      const area = sh.parts.reduce((a, q) => a + q.area, 0);
+      sheets.push(Object.assign(sh, { area, util: area / (L * B), strips: null, _mi: mi, _sk: "s" + si }));
+    });
+    mm.rests.forEach((rs, ri) => {
+      for (const p of rs.parts) counts[p.pos] = (counts[p.pos] || 0) + 1;
+      if (rs.ri < restUse.length) restUse[rs.ri] += rs.parts.length;
+      if (!rs.parts.length && !EDIT.platten) return;
+      bad += validate2D(rs, rs.L, Math.max(rs.b1, rs.b2), 0, kerf);
+      const area = rs.parts.reduce((a, q) => a + q.area, 0), rArea = rs.L * (rs.b1 + rs.b2) / 2;
+      rests.push(Object.assign(rs, { area, restArea: rArea, util: area / rArea, _mi: mi, _sk: "r" + ri }));
+    });
+    const used = sheets.filter(s => s.parts.length);
+    const partsArea = used.reduce((a, s) => a + s.area, 0), plateArea = used.length * L * B;
+    const piece = pricePiece(m), z = zuschlagOf(m, zdef) || 0, cost = used.length * piece;
+    mats.push({ m, L, B, grain, sheets, sheetCount: used.length, rests, restPartsArea: rests.reduce((a, s) => a + s.area, 0), partsArea, plateArea, piece, cost, z, costZ: cost * (1 + z), count: 0, _mi: mi });
+  });
+  return { status: base.status, mats, restSt: base.restSt, restUse, manual: true, stale: man.sig !== sig2D(), bad, diff: qtyDiff(P.panels, base.status, counts) };
+}
+function applyManual1D(base) {
+  const man = P.manual.stangen, S = P.settings, kerf = num(S.kerf1) || 0, trim = num(S.trim1) || 0, reuse = num(S.reuse1) || 0, zdef = num(S.zus1) || 0;
+  const mats = [], counts = {}; let bad = 0;
+  man.mats.forEach((mm, mi) => {
+    const m = matById(mm.mid); if (!m || m.art !== "Stange" || !num(m.length)) return;
+    const L = num(m.length), usable = L - trim;
+    const bars = [];
+    mm.bars.forEach((list, bi) => {
+      for (const c of list) counts[c.pos] = (counts[c.pos] || 0) + 1;
+      if (!list.length && !EDIT.stangen) return;
+      let xx = trim; const cuts = list.map(c => { const o = { ...c, need: c.len + kerf, start: xx }; xx += c.len + kerf; return o; });
+      const sum = list.reduce((a, c) => a + c.len, 0), rest = usable - sum - list.length * kerf;
+      const over = rest < -0.5 ? -rest : 0; if (over) bad++;
+      bars.push({ cuts, sum, rest: Math.max(0, rest), over, reusable: rest >= reuse, _mi: mi, _bi: bi });
+    });
+    const used = bars.filter(b => b.cuts.length);
+    const partsLen = used.reduce((a, b) => a + b.sum, 0), matLen = used.length * L, reuseLen = used.reduce((a, b) => a + (b.reusable ? b.rest : 0), 0);
+    const piece = pricePiece(m), z = zuschlagOf(m, zdef) || 0, cost = used.length * piece;
+    mats.push({ m, L, bars, barCount: used.length, partsLen, matLen, reuseLen, waste: matLen - partsLen - reuseLen, piece, cost, z, costZ: cost * (1 + z), count: 0, _mi: mi });
+  });
+  return { status: base.status, mats, manual: true, stale: man.sig !== sig1D(), bad, diff: qtyDiff(P.bars, base.status, counts) };
+}
+
+// ---- Hilfen zum Bearbeiten (Platten)
+const manSheet = (mi, sk) => { const mm = P.manual.platten.mats[mi]; return sk[0] === "s" ? mm.sheets[+sk.slice(1)] : mm.rests[+sk.slice(1)]; };
+function sheetDims(mi, sh) { const m = matById(P.manual.platten.mats[mi].mid); return { L: num(m.length), B: num(m.width), rand: sh.rest ? 0 : num(P.settings.rand2) || 0, kerf: num(P.settings.kerf2) || 0 }; }
+function snap2D(sh, p, d) {
+  const tol = Math.max(sh.rest ? sh.L : d.L, sh.rest ? Math.max(sh.b1, sh.b2) : d.B) * 0.015;
+  const minX = sh.rest ? 0 : d.rand, minY = minX, maxX = (sh.rest ? sh.L : d.L - d.rand) - p.w, maxY = (sh.rest ? Math.max(sh.b1, sh.b2) : d.B - d.rand) - p.h;
+  const cx = [minX, maxX], cy = [minY, maxY];
+  for (const o of sh.parts) { if (o === p) continue; cx.push(o.x + o.w + d.kerf, o.x - d.kerf - p.w, o.x, o.x + o.w - p.w); cy.push(o.y + o.h + d.kerf, o.y - d.kerf - p.h, o.y, o.y + o.h - p.h); }
+  const best = (v, list) => { let b = v, bd = tol; for (const c of list) { const dd = Math.abs(c - v); if (dd < bd) { bd = dd; b = c; } } return b; };
+  p.x = best(p.x, cx); p.y = best(p.y, cy);
+}
+function freeSpot(sh, p, d) {
+  const min = sh.rest ? 0 : d.rand, cand = [[min, min]];
+  for (const o of sh.parts) if (o !== p) cand.push([o.x + o.w + d.kerf, o.y], [o.x, o.y + o.h + d.kerf], [o.x + o.w + d.kerf, min], [min, o.y + o.h + d.kerf]);
+  cand.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  for (const [x, y] of cand) { p.x = x; p.y = y; if (inside2D(sh, p, d.L, d.B, d.rand) && !sh.parts.some(o => o !== p && overlap2D(o, p, d.kerf))) return true; }
+  p.x = min; p.y = min; return false;
+}
+function refreshResult() {
+  if (activeTab === "stangen") { results.stangen = compute1D(); renderResStangen(results.stangen); }
+  else if (activeTab === "platten") { results.platten = compute2D(); renderResPlatten(results.platten); }
+  else if (activeTab === "reste") { results.platten = compute2D(); renderResReste(results.platten); }
+}
+function manualNote(kind, R) {
+  if (!R.manual) return "";
+  const diffTxt = (R.diff || []).map(d => t("Pos {p}: {h} statt {n}", { p: d.pos, h: d.have, n: d.need })).join(" · ");
+  return `<div class="manual-note no-print"><b>✎ ${t("Von Hand bearbeiteter Plan")}</b>
+    ${R.stale ? `<span class="st-bad">${t("Die Eingaben wurden danach geändert – der Plan passt evtl. nicht mehr.")}</span>` : ""}
+    ${diffTxt ? `<span class="st-bad">${t("Stückzahlen stimmen nicht:")} ${diffTxt}</span>` : ""}
+    ${R.bad ? `<span class="st-bad">${kind === "platten" ? t("{n} Teil(e) liegen falsch (rot markiert).", { n: R.bad }) : t("{n} Stange(n) sind zu voll (rot markiert).", { n: R.bad })}</span>` : ""}
+    <button class="btn sec" type="button" data-ed="recalc">${t("Automatisch neu berechnen")}</button></div>`;
+}
+function editButton(kind) { return `<button class="btn sec" type="button" data-ed="toggle">${EDIT[kind] ? t("Bearbeiten beenden") : t("Plan bearbeiten")}</button>`; }
+function editHint(kind) {
+  return EDIT[kind] ? `<p class="edit-hint no-print">${kind === "platten" ? t("Teile mit Finger oder Maus ziehen – sie rasten an Plattenrand und Nachbarteilen (mit Schnittfuge) ein. Antippen wählt ein Teil zum Drehen, Umlegen oder genauen Verschieben. Rot = überlappt oder ragt über den Rand.")
+    : t("Zuschnitte mit Finger oder Maus auf eine andere Stelle oder Stange ziehen. Antippen wählt einen Zuschnitt zum Verschieben. Rot = Stange zu voll.")}</p>` : "";
+}
+function editBar2D(R) {
+  if (!EDIT.platten || !SEL || SEL.kind !== "p") return "";
+  const mm = P.manual.platten.mats[SEL.mi], sh = mm && manSheet(SEL.mi, SEL.sk), p = sh && sh.parts[SEL.pi]; if (!p) return "";
+  const opts = []; let n = 0;
+  for (const x of R.mats) { x.rests.forEach(s => opts.push([s._mi, s._sk, restLabel(s).replace(/<[^>]+>/g, "")])); }
+  for (const x of R.mats) x.sheets.forEach(s => { n++; opts.push([s._mi, s._sk, t("Platte {n}", { n }) + (s.parts.length ? "" : " (" + t("leer") + ")")]); });
+  const here = opts.filter(o => o[0] === SEL.mi && o[1] !== SEL.sk);
+  const xv = p.circle ? p.x + p.w / 2 : p.x, yv = p.circle ? p.y + p.h / 2 : p.y;
+  return `<div class="edit-bar no-print"><b>${t("Pos")} ${p.pos} · ${esc(p.name)} · ${p.circle ? "Ø " + fmt(p.dia) : fmt(p.L) + " × " + fmt(p.B)}</b>
+    <label>X <input id="edX" value="${esc(fmt(xv, 0))}" inputmode="decimal"></label><label>Y <input id="edY" value="${esc(fmt(yv, 0))}" inputmode="decimal"></label>
+    ${p.circle ? "" : `<button class="btn sec" type="button" data-ed="rot">⟳ ${t("Drehen")}</button>`}
+    <select id="edMove"><option value="">${t("Auf andere Platte legen …")}</option>${here.map(o => `<option value="${o[1]}">${esc(o[2])}</option>`).join("")}<option value="new">${t("Neue Platte")}</option></select>
+    <button class="btn" type="button" data-ed="desel">${t("Fertig")}</button></div>`;
+}
+function editBar1D(R) {
+  if (!EDIT.stangen || !SEL || SEL.kind !== "b") return "";
+  const mm = P.manual.stangen.mats[SEL.mi], list = mm && mm.bars[SEL.bi], c = list && list[SEL.ci]; if (!c) return "";
+  const opts = []; let n = 0;
+  for (const x of R.mats) for (const b of x.bars) { n++; if (x._mi === SEL.mi && b._bi !== SEL.bi) opts.push([b._bi, t("Stange {n}", { n })]); }
+  return `<div class="edit-bar no-print"><b>${t("Pos")} ${c.pos} · ${esc(c.name)} · ${fmt(c.len)} mm</b>
+    <button class="btn sec" type="button" data-ed="left" ${SEL.ci === 0 ? "disabled" : ""}>◀ ${t("nach vorn")}</button><button class="btn sec" type="button" data-ed="right" ${SEL.ci >= list.length - 1 ? "disabled" : ""}>${t("nach hinten")} ▶</button>
+    <select id="edMove"><option value="">${t("Auf andere Stange legen …")}</option>${opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join("")}<option value="new">${t("Neue Stange")}</option></select>
+    <button class="btn" type="button" data-ed="desel">${t("Fertig")}</button></div>`;
+}
+function attachEdit(kind, R) {
+  const el = $("#res"); if (!el) return;
+  el.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => {
+    const a = b.dataset.ed;
+    if (a === "toggle") {
+      if (!EDIT[kind]) { if (!(P.manual && P.manual[kind])) (kind === "platten" ? snapshot2D : snapshot1D)(R); EDIT[kind] = true; }
+      else { EDIT[kind] = false; SEL = null; const man = P.manual[kind]; if (kind === "platten") man.mats.forEach(mm => mm.sheets = mm.sheets.filter(s => s.parts.length)); else man.mats.forEach(mm => mm.bars = mm.bars.filter(l => l.length)); }
+      saveProject(); refreshResult(); return;
+    }
+    if (a === "recalc") { if (P.manual) delete P.manual[kind]; EDIT[kind] = false; SEL = null; saveProject(); refreshResult(); toast(t("Plan automatisch neu berechnet.")); return; }
+    if (a === "desel") { SEL = null; refreshResult(); return; }
+    if (kind === "platten" && SEL) {
+      const sh = manSheet(SEL.mi, SEL.sk), p = sh.parts[SEL.pi], d = sheetDims(SEL.mi, sh);
+      if (a === "rot") {
+        const row = P.panels[p.pos - 1] || {}, m = matById(P.manual.platten.mats[SEL.mi].mid);
+        if (!row.rot && hasGrain(m)) { toast(t("Drehen ist für diese Position nicht erlaubt (Maserung).")); return; }
+        const cx = p.x + p.w / 2, cy = p.y + p.h / 2; [p.w, p.h] = [p.h, p.w]; p.x = cx - p.w / 2; p.y = cy - p.h / 2; p.rot = !p.rot;
+        saveProject(); refreshResult();
+      }
+    }
+    if (kind === "stangen" && SEL && (a === "left" || a === "right")) {
+      const list = P.manual.stangen.mats[SEL.mi].bars[SEL.bi], j = SEL.ci + (a === "left" ? -1 : 1);
+      if (j < 0 || j >= list.length) return; [list[SEL.ci], list[j]] = [list[j], list[SEL.ci]]; SEL.ci = j; saveProject(); refreshResult();
+    }
+  });
+  const ex = $("#edX"), ey = $("#edY"), mv = $("#edMove");
+  if (kind === "platten" && SEL && ex) {
+    const sh = manSheet(SEL.mi, SEL.sk), p = sh.parts[SEL.pi];
+    const setXY = () => { const xv = num(ex.value), yv = num(ey.value); if (xv === null || yv === null) return; p.x = p.circle ? xv - p.w / 2 : xv; p.y = p.circle ? yv - p.h / 2 : yv; saveProject(); refreshResult(); };
+    ex.onchange = setXY; ey.onchange = setXY;
+    mv.onchange = () => {
+      if (!mv.value) return;
+      const mm = P.manual.platten.mats[SEL.mi]; sh.parts.splice(SEL.pi, 1);
+      let tsk = mv.value; if (tsk === "new") { mm.sheets.push({ parts: [] }); tsk = "s" + (mm.sheets.length - 1); }
+      const tgt = manSheet(SEL.mi, tsk), d = sheetDims(SEL.mi, tgt); tgt.parts.push(p);
+      if (!freeSpot(tgt, p, d)) toast(t("Kein freier Platz gefunden – das Teil liegt rot markiert oben links."));
+      SEL = { kind: "p", mi: SEL.mi, sk: tsk, pi: tgt.parts.length - 1 }; saveProject(); refreshResult();
+    };
+  }
+  if (kind === "stangen" && SEL && mv) {
+    mv.onchange = () => {
+      if (!mv.value) return;
+      const mm = P.manual.stangen.mats[SEL.mi], c = mm.bars[SEL.bi].splice(SEL.ci, 1)[0];
+      let tb = mv.value === "new" ? (mm.bars.push([]), mm.bars.length - 1) : +mv.value;
+      mm.bars[tb].push(c); SEL = { kind: "b", mi: SEL.mi, bi: tb, ci: mm.bars[tb].length - 1 }; saveProject(); refreshResult();
+    };
+  }
+  if (!EDIT[kind]) return;
+  if (kind === "platten") el.querySelectorAll("svg[data-sk]").forEach(svg => svg.addEventListener("pointerdown", ev => {
+    const g = ev.target.closest("g.pp"); if (!g) return;
+    ev.preventDefault();
+    const mi = +svg.dataset.mi, sk = svg.dataset.sk, pi = +g.dataset.pi, sh = manSheet(mi, sk), p = sh.parts[pi];
+    const inv = svg.getScreenCTM().inverse(), toSvg = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(inv);
+    const s0 = toSvg(ev), c0 = [ev.clientX, ev.clientY]; let dx = 0, dy = 0, moved = false;
+    try { svg.setPointerCapture(ev.pointerId); } catch (e) {} g.classList.add("drag");
+    const move = e => { const q = toSvg(e); dx = q.x - s0.x; dy = q.y - s0.y; if (Math.abs(e.clientX - c0[0]) + Math.abs(e.clientY - c0[1]) > 5) moved = true; if (moved) g.setAttribute("transform", `translate(${dx} ${dy})`); };
+    const up = () => {
+      svg.removeEventListener("pointermove", move); svg.removeEventListener("pointerup", up); svg.removeEventListener("pointercancel", up);
+      SEL = { kind: "p", mi, sk, pi };
+      if (moved) { p.x += dx; p.y += dy; snap2D(sh, p, sheetDims(mi, sh)); saveProject(); }
+      refreshResult();
+    };
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+  }));
+  if (kind === "stangen") el.querySelectorAll("rect[data-ci]").forEach(rc => rc.addEventListener("pointerdown", ev => {
+    ev.preventDefault();
+    const svg = rc.ownerSVGElement, mi = +svg.dataset.mi, bi = +svg.dataset.bi, ci = +rc.dataset.ci, c0 = ev.clientX, r0 = ev.clientY; let moved = false, over = null;
+    try { rc.setPointerCapture(ev.pointerId); } catch (e) {} rc.classList.add("drag");
+    const move = e => {
+      if (Math.abs(e.clientX - c0) + Math.abs(e.clientY - r0) > 5) moved = true; if (!moved) return;
+      const vb = svg.viewBox.baseVal, rr = svg.getBoundingClientRect(); rc.setAttribute("transform", `translate(${(e.clientX - c0) * vb.width / rr.width} 0)`);
+      const row = document.elementFromPoint(e.clientX, e.clientY)?.closest(".barrow[data-mi]");
+      if (over && over !== row) over.classList.remove("drop"); over = row && +row.dataset.mi === mi ? row : null; if (over) over.classList.add("drop");
+    };
+    const up = e => {
+      rc.removeEventListener("pointermove", move); rc.removeEventListener("pointerup", up); rc.removeEventListener("pointercancel", up);
+      if (over) over.classList.remove("drop");
+      const mm = P.manual.stangen.mats[mi];
+      if (moved && over) {
+        let tb = over.dataset.bi === "new" ? (mm.bars.push([]), mm.bars.length - 1) : +over.dataset.bi;
+        const tsvg = over.querySelector("svg"), rr = tsvg.getBoundingClientRect(), sc = +tsvg.dataset.sc, mmPos = (e.clientX - rr.left) / rr.width * tsvg.viewBox.baseVal.width / sc;
+        const c = mm.bars[bi].splice(ci, 1)[0], tl = mm.bars[tb];
+        let xx = num(P.settings.trim1) || 0, idx = tl.length; const kerf = num(P.settings.kerf1) || 0;
+        for (let i = 0; i < tl.length; i++) { if (xx + tl[i].len / 2 > mmPos) { idx = i; break; } xx += tl[i].len + kerf; }
+        tl.splice(idx, 0, c); SEL = { kind: "b", mi, bi: tb, ci: idx }; saveProject();
+      } else SEL = { kind: "b", mi, bi, ci };
+      refreshResult();
+    };
+    rc.addEventListener("pointermove", move); rc.addEventListener("pointerup", up); rc.addEventListener("pointercancel", up);
+  }));
+}
+
 function sheetBlock(x, s, label, idx) {
   const kerf = num(P.settings.kerf2) || 0;
   const rows = s.parts.map(p => `<tr><td class="c"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${colorOf(p.pos)}"></i> ${p.pos}</td><td>${esc(p.name)}</td>
@@ -1498,11 +1784,11 @@ function renderResPlatten(R) {
   const el = $("#res"); if (!el) return;
   R.status.forEach((st, i) => { const c = $("#st-p-" + i); if (c) { c.textContent = t(st); c.className = st === "OK" ? "st-ok" : st === "ausgeschaltet" ? "st-off" : st ? "st-bad" : ""; } });
   if (!R.mats.length) { el.innerHTML = `<h2>${t("Ergebnis")}</h2><p class="hint">${t("Noch keine gültigen Teile – Maße, Anzahl und Material eintragen.")}</p>`; return; }
-  const tot = R.mats.reduce((a, x) => ({ n: a.n + x.sheets.length, r: a.r + x.rests.length, pa: a.pa + x.partsArea, pl: a.pl + x.plateArea, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { n: 0, r: 0, pa: 0, pl: 0, cost: 0, costZ: 0 });
+  const tot = R.mats.reduce((a, x) => ({ n: a.n + (x.sheetCount ?? x.sheets.length), r: a.r + x.rests.filter(q => q.parts.length).length, pa: a.pa + x.partsArea, pl: a.pl + x.plateArea, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { n: 0, r: 0, pa: 0, pl: 0, cost: 0, costZ: 0 });
   const bad = R.status.filter(s => s && s !== "OK" && s !== "ausgeschaltet").length;
   const u0 = tot.pl ? pct(tot.pa / tot.pl) : "–";
   let h = `<div class="print-title">${t("Verschnittoptimierung")} – ${t("Platten")} · ${new Date().toLocaleDateString(LOC())}</div>
-  <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Platten")}</h2><span class="spacer"></span>
+  <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Platten")}</h2><span class="spacer"></span>${editButton("platten")}
     <select id="printMode" class="print-mode file-only" data-set="printMode" aria-label="${t("Druckart")}" title="${t("Druckart")}">${[["kompakt","Druck kompakt (mehrere je Seite)"],["einzeln","Druck: eine Platte je Seite"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.printMode || "kompakt") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select><button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
   <div class="kpis">
     <div class="kpi"><span>${t("Neue Platten")}</span><b>${tot.n}</b></div>
@@ -1512,19 +1798,22 @@ function renderResPlatten(R) {
     <div class="kpi"><span>${t("Kosten inkl. Zuschlag")}</span><b>${eur(tot.costZ)}</b></div>
   </div>
   ${bad ? `<p class="warn no-print">${t("{n} Position(en) mit Hinweis – siehe Spalte Status.", { n: bad })}</p>` : ""}
+  ${manualNote("platten", R)}
   <div class="tblwrap"><table><thead><tr><th>${t("Material")}</th><th class="n">${t("Platten")}</th><th class="n">${t("Reste")}</th><th>${t("Ausnutzung")}</th><th class="n">${t("Plattenfl. (m²)")}</th><th class="n">${t("Teilefl. (m²)")}</th><th class="n">${t("Verschnitt (m²)")}</th><th class="n">${t("Preis/Platte")}</th><th class="n">${t("Kosten")}</th><th class="n">${t("Zuschlag")}</th><th class="n">${t("Kosten inkl. Zuschlag")}</th></tr></thead><tbody>
-  ${R.mats.map(x => { const u = x.plateArea ? x.partsArea / x.plateArea : null; return `<tr><td>${esc(matName(x.m))}</td><td class="n">${x.sheets.length}</td><td class="n">${x.rests.length || "–"}</td><td>${u === null ? "–" : `<div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><div class="bar-util" style="flex:1"><i style="width:${(u * 100).toFixed(1)}%"></i></div><span class="num">${pct(u)}</span></div>`}</td>
+  ${R.mats.map(x => { const u = x.plateArea ? x.partsArea / x.plateArea : null; return `<tr><td>${esc(matName(x.m))}</td><td class="n">${x.sheetCount ?? x.sheets.length}</td><td class="n">${x.rests.filter(q => q.parts.length).length || "–"}</td><td>${u === null ? "–" : `<div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><div class="bar-util" style="flex:1"><i style="width:${(u * 100).toFixed(1)}%"></i></div><span class="num">${pct(u)}</span></div>`}</td>
     <td class="n">${fmt(x.plateArea / 1e6, 2)}</td><td class="n">${fmt(x.partsArea / 1e6, 2)}</td><td class="n">${fmt((x.plateArea - x.partsArea) / 1e6, 2)}</td><td class="n">${eur(x.piece)}</td><td class="n">${eur(x.cost)}</td><td class="n">${pct(x.z, 0)}</td><td class="n"><b>${eur(x.costZ)}</b></td></tr>`; }).join("")}
   <tr><td><b>${t("Gesamt")}</b></td><td class="n"><b>${tot.n}</b></td><td class="n"><b>${tot.r || "–"}</b></td><td><b>${u0}</b></td><td class="n"><b>${fmt(tot.pl / 1e6, 2)}</b></td><td class="n"><b>${fmt(tot.pa / 1e6, 2)}</b></td><td class="n"><b>${fmt((tot.pl - tot.pa) / 1e6, 2)}</b></td><td></td><td class="n"><b>${eur(tot.cost)}</b></td><td></td><td class="n"><b>${eur(tot.costZ)}</b></td></tr>
   </tbody></table></div>
   ${tot.r ? `<p class="hint" style="margin:8px 0 0">${t("Reste: Teile, die auf Reststücke (Reiter „Reste“) gelegt wurden. Sie zählen nicht zu Plattenfläche, Verschnitt und Kosten.")}</p>` : ""}
+  ${editHint("platten")}${editBar2D(R)}
   <div class="plans" style="margin-top:16px">`;
   let n = 0, k = 0;
-  for (const x of R.mats) for (const s of x.rests) { k++; h += sheetBlock(x, s, restLabel(s), "r" + k); }
-  for (const x of R.mats) for (const s of x.sheets) { n++; h += sheetBlock(x, s, t("Platte {n}", { n }), n); }
+  for (const x of R.mats) for (const s of x.rests) { k++; h += sheetBlock(x, s, restLabel(s) + (s.parts.length ? "" : " (" + t("leer") + ")"), "r" + k); }
+  for (const x of R.mats) for (const s of x.sheets) { n++; h += sheetBlock(x, s, t("Platte {n}", { n }) + (s.parts.length ? "" : " (" + t("leer") + ")"), n); }
   el.innerHTML = h + `</div><p class="hint" style="margin-top:10px">${t("X/Y = linke obere Ecke ab Plattenkante (mm), bei Kreisen der Mittelpunkt. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).")}${tot.r ? " " + t("Bei Resten liegt die gerade Kante oben (Y = 0).") : ""}</p>`;
   $("#btnPrint").onclick = () => window.print();
   $("#btnCsv").onclick = () => csvPlatten(R);
+  attachEdit("platten", R);
 }
 function renderResReste(R) {
   const el = $("#res"); if (!el) return;
@@ -1819,7 +2108,7 @@ async function checkLinkOnStart() {
   try { const p = await readLink(h); if (p) await importProject(p, t("Geteilter Link")); }
   catch (e) { toast(t("Der Link konnte nicht gelesen werden:") + " " + e.message); }
 }
-$("#btnNew").onclick = async () => { if (!(await askConfirm(t("Teilelisten für Stangen und Platten leeren? Der Materialkatalog und die Reste bleiben erhalten."), t("Leeren")))) return; P.bars = []; P.panels = []; for (let i = 0; i < 10; i++) { P.bars.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" }); P.panels.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" }); } saveProject(); render(); toast(t("Neuer Auftrag angelegt.")); };
+$("#btnNew").onclick = async () => { if (!(await askConfirm(t("Teilelisten für Stangen und Platten leeren? Der Materialkatalog und die Reste bleiben erhalten."), t("Leeren")))) return; P.bars = []; P.panels = []; P.manual = {}; EDIT = { stangen: false, platten: false }; SEL = null; for (let i = 0; i < 10; i++) { P.bars.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" }); P.panels.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" }); } saveProject(); render(); toast(t("Neuer Auftrag angelegt.")); };
 $("#btnExample").onclick = async () => { if (!(await askConfirm(t("Beispieldaten laden? Ihr aktueller Stand (Materialien, Teile und Reste) wird ersetzt."), t("Beispiel laden")))) return; P = exampleProject(); saveProject(); render(); toast(t("Beispiel geladen.")); };
 $("#btnExcel").onclick = () => $("#fileExcel").click();
 $("#fileExcel").onchange = async ev => {
@@ -1974,6 +2263,12 @@ function viewHilfeEN() {
     <li>Below the input you see, per material, the number of bars or sheets, the yield and the cost incl. allowance, followed by the cutting plans. Each part has its own colour, item number and – if there is room – its name.</li>
     <li class="file-only"><b>“Print / PDF”</b>: in the print dialog choose “Microsoft Print to PDF” or “Save as PDF”. Next to it you choose the layout: <b>“compact”</b> (default, A4 portrait, several sheets per page – saves paper) or <b>“one sheet per page”</b> (A4 landscape, large plans).</li>
     <li><b>“Cutting list as CSV”</b> saves the list for further editing, e.g. in Excel.</li>
+  </ul>
+  <h3>Adjust plans by hand</h3>
+  <ul>
+    <li>Tap <b>“Edit plan”</b> in the result. <b>Sheets:</b> drag parts – they snap to the sheet edge and neighbouring parts (with kerf); a tapped part can be rotated (if allowed), moved to another sheet or offcut, or positioned exactly via X/Y. <b>Bars:</b> drag cuts to another position or bar.</li>
+    <li>Marked red = the part overlaps, sticks out over the edge, or the bar is overfull. Cost and yield use your plan.</li>
+    <li>Your plan is saved. If you change the input afterwards, a warning appears – <b>“Recalculate automatically”</b> discards the manual changes.</li>
   </ul>
   <h3>6. Import and back up data</h3>
   <ul>

@@ -1,5 +1,5 @@
-// Verschnittoptimierung – Offline-Speicher. Version 35511d6f91
-const CACHE = "verschnitt-35511d6f91";
+// Verschnittoptimierung – Offline-Speicher. Version 9997e7017b
+const CACHE = "verschnitt-9997e7017b";
 const FILES = ["./", "index.html", "manifest.webmanifest", "favicon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
