@@ -203,8 +203,15 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
 .area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+.sides { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px } .side-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer }
+.side-all { padding-right: 6px; border-right: 1px solid var(--line) } .side-chk input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0 } .side-ico { flex: none }
+@media (max-width: 720px) { .field:has(.sides) { flex: 1 1 100% } .side-chk { font-size: 15px } .side-chk input { width: 20px; height: 20px } }
 tr[hidden], td[hidden] { display: none !important }
-.mat-block { margin-top: 16px } .mat-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--accent-ink); font-size: 15px }
+.mat-block { margin-top: 12px }
+.mat-switch { display: inline-flex; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-2) }
+.mat-switch button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; padding: 9px 18px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center }
+.mat-switch button.on { background: var(--accent); color: #fff } .mat-switch button.on .badge { background: rgba(255,255,255,.25); color: #fff }
+@media (max-width: 720px) { .mat-switch { display: flex } .mat-switch button { flex: 1; justify-content: center; padding: 11px 10px; font-size: 15px } } .mat-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--accent-ink); font-size: 15px }
 .mat-tools { align-items: flex-end } .mat-sortctl { display: flex; gap: 6px; align-items: center } .mat-sortctl select { border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); border-radius: 5px; padding: 5px 7px; min-width: 170px } .mat-search input { width: 240px } .mat-sortinfo { font-size: 13px; padding: 6px 0 }
 .sortbtn { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: 0; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap }
 .sortbtn .sortarr { opacity: .45; font-size: 10px } .sortbtn.on .sortarr { opacity: 1; color: var(--accent) } .sortbtn:hover { text-decoration: underline }
@@ -317,6 +324,49 @@ td.c-del { white-space: nowrap }
 .design select { background: #1E293B; border: 1px solid #334155; color: var(--head-fg); border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px }
 @media (max-width: 720px), (max-height: 520px) { .design { flex-wrap: wrap; margin: 0 0 4px } .design label { flex: 1 1 100% } .design select { flex: 1 1 45%; font-size: 15px; padding: 8px } }
 @media print { :root { --accent: #0D9488; --accent-ink: #0F766E } }
+
+/* ---- Design: Hintergrund und Flächen ---- */
+:root[data-bg="sand"] { --bg: #EFE7DA }
+@media (prefers-color-scheme: dark) { :root[data-bg="sand"]:not([data-theme="light"]) { --bg: #1C1812 } }
+:root[data-bg="sand"][data-theme="dark"] { --bg: #1C1812 }
+:root[data-bg="holz"] { --bg: #E3D3BC }
+@media (prefers-color-scheme: dark) { :root[data-bg="holz"]:not([data-theme="light"]) { --bg: #241A12 } }
+:root[data-bg="holz"][data-theme="dark"] { --bg: #241A12 }
+:root[data-bg="beton"] { --bg: #D9DCDF }
+@media (prefers-color-scheme: dark) { :root[data-bg="beton"]:not([data-theme="light"]) { --bg: #16181B } }
+:root[data-bg="beton"][data-theme="dark"] { --bg: #16181B }
+:root[data-bg="nachtblau"] { --bg: #DCE6F2 }
+@media (prefers-color-scheme: dark) { :root[data-bg="nachtblau"]:not([data-theme="light"]) { --bg: #0A1730 } }
+:root[data-bg="nachtblau"][data-theme="dark"] { --bg: #0A1730 }
+:root[data-bg="mint"] { --bg: #E2F1EA }
+@media (prefers-color-scheme: dark) { :root[data-bg="mint"]:not([data-theme="light"]) { --bg: #0C1C16 } }
+:root[data-bg="mint"][data-theme="dark"] { --bg: #0C1C16 }
+:root[data-bg="weiss"] { --bg: #FFFFFF }
+@media (prefers-color-scheme: dark) { :root[data-bg="weiss"]:not([data-theme="light"]) { --bg: #000000 } }
+:root[data-bg="weiss"][data-theme="dark"] { --bg: #000000 }
+:root[data-surf="klar"] { --surface: #FFFFFF; --surface-2: #F8FAFC; --line: #E5E7EB; --input: #F1F5F9 }
+@media (prefers-color-scheme: dark) { :root[data-surf="klar"]:not([data-theme="light"]) { --surface: #1F2937; --surface-2: #374151; --line: #4B5563; --input: #111827 } }
+:root[data-surf="klar"][data-theme="dark"] { --surface: #1F2937; --surface-2: #374151; --line: #4B5563; --input: #111827 }
+:root[data-surf="warm"] { --surface: #FFFBF5; --surface-2: #F5EBDD; --line: #E7D8C3; --input: #FFF3D6 }
+@media (prefers-color-scheme: dark) { :root[data-surf="warm"]:not([data-theme="light"]) { --surface: #2A2118; --surface-2: #3A2E22; --line: #4A3B2C; --input: #3B2F1E } }
+:root[data-surf="warm"][data-theme="dark"] { --surface: #2A2118; --surface-2: #3A2E22; --line: #4A3B2C; --input: #3B2F1E }
+:root[data-surf="kuehl"] { --surface: #F8FBFF; --surface-2: #E8F1FB; --line: #D3E2F2; --input: #E6F0FF }
+@media (prefers-color-scheme: dark) { :root[data-surf="kuehl"]:not([data-theme="light"]) { --surface: #13203A; --surface-2: #1C2C4A; --line: #2A3D60; --input: #16264A } }
+:root[data-surf="kuehl"][data-theme="dark"] { --surface: #13203A; --surface-2: #1C2C4A; --line: #2A3D60; --input: #16264A }
+:root[data-surf="salbei"] { --surface: #F7FBF8; --surface-2: #E6F2EA; --line: #D1E6D8; --input: #E8F6EC }
+@media (prefers-color-scheme: dark) { :root[data-surf="salbei"]:not([data-theme="light"]) { --surface: #15241C; --surface-2: #1F3329; --line: #2C4638; --input: #18301F } }
+:root[data-surf="salbei"][data-theme="dark"] { --surface: #15241C; --surface-2: #1F3329; --line: #2C4638; --input: #18301F }
+@media print { :root { --bg: #fff; --surface: #fff; --surface-2: #F1F5F9; --line: #CBD5E1 } }
+.design-dd { position: relative; margin-right: 6px }
+.design-dd > summary { list-style: none; cursor: pointer; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; color: var(--head-fg); white-space: nowrap }
+.design-dd > summary::-webkit-details-marker { display: none } .design-dd[open] > summary { border-color: var(--accent) }
+.design-panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: 45; width: 290px; display: grid; gap: 8px; padding: 12px; background: var(--head); border: 1px solid #334155; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45) }
+.design-panel label { display: grid; gap: 3px; color: var(--head-muted); font-size: 12px }
+.design-panel select { background: #1E293B; border: 1px solid #334155; color: var(--head-fg); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 14px }
+.design-swatch { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--head-muted) }
+.design-swatch i { width: 64px; height: 28px; border-radius: 6px; border: 1px solid #334155; background: var(--bg); position: relative }
+.design-swatch i::after { content: ""; position: absolute; inset: 6px 10px; border-radius: 4px; background: var(--surface); border-bottom: 3px solid var(--accent) }
+@media (max-width: 720px), (max-height: 520px) { .design-dd { margin: 0 0 4px } .design-dd > summary { padding: 9px 12px; font-size: 15px } .design-panel { position: static; width: auto; margin-top: 6px; box-shadow: none } .design-panel select { font-size: 15px; padding: 8px } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0F172A">
@@ -334,7 +384,13 @@ td.c-del { white-space: nowrap }
     <button id="btnMenu" type="button" aria-expanded="false" aria-controls="appActions" title="Menü">☰ <span id="btnMenuTxt">Menü</span></button>
     <div class="actions" id="appActions">
       <div class="proj"><label for="projName" id="projLbl">Projekt</label><input id="projName" placeholder="Projektname eingeben" autocomplete="off" maxlength="80"></div>
-      <div class="design"><label for="themeSel" id="designLbl">Design</label><select id="themeSel" aria-label="Darstellung"></select><select id="accentSel" aria-label="Akzentfarbe"></select></div>
+      <details class="design-dd" id="designBox"><summary>🎨 <span id="designLbl">Design</span></summary><div class="design-panel">
+        <label><span id="lblTheme">Darstellung</span><select id="themeSel"></select></label>
+        <label><span id="lblAccent">Akzentfarbe</span><select id="accentSel"></select></label>
+        <label><span id="lblBg">Hintergrund</span><select id="bgSel"></select></label>
+        <label><span id="lblSurf">Flächen und Eingabefelder</span><select id="surfSel"></select></label>
+        <div class="design-swatch"><i></i><span id="lblPreview">Vorschau</span></div>
+      </div></details>
       <button id="btnSave" class="file-only dl-ok" type="button" title="Projekt als Datei speichern">Projekt speichern</button>
       <button id="btnOpen" type="button" title="Gespeichertes Projekt öffnen">Projekt öffnen</button>
       <button id="btnShare" type="button" title="Projekt als Link oder Datei weitergeben">Teilen</button>
@@ -365,13 +421,14 @@ td.c-del { white-space: nowrap }
 "use strict";
 /* ===================================================================== Daten */
 const PALETTE = ["#2563EB","#F59E0B","#059669","#DC2626","#7C3AED","#0891B2","#EA580C","#DB2777","#65A30D","#4F46E5","#0D9488","#B45309"];
-const WERKSTOFFE = ["Holz","Stahl","Alu","Sonstiges"];
+const WERKSTOFFE = ["Holz","Stahl","Alu","Kunststoff","Sonstiges"];
 const BASEN = ["", "€/m", "€/kg", "€/m²", "€/Stück"];
 const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Design": "Theme", "Darstellung": "Appearance", "Akzentfarbe": "Accent colour", "Automatisch (wie Gerät)": "Automatic (like device)", "Hell": "Light", "Dunkel": "Dark", "Petrol": "Teal", "Blau": "Blue", "Grün": "Green", "Orange": "Orange", "Violett": "Violet", "Projektname eingeben": "Enter project name", "Menü": "Menu", "Richtung umkehren": "Reverse direction", "Stangen-Materialien": "Bar materials", "Platten-Materialien": "Sheet materials", "Sortieren nach": "Sort by", "Suchen": "Search", "z. B. Pappel 10": "e.g. poplar 10",
+  "Verschnittoptimierung": "Cutting Optimizer", "Hintergrund": "Background", "Flächen und Eingabefelder": "Surfaces and input fields", "Vorschau": "Preview", "Sand": "Sand", "Holz": "Wood", "Beton": "Concrete", "Nachtblau": "Night blue", "Mint": "Mint", "Weiß / Schwarz": "White / black",
+  "Standard (gelbe Eingabefelder)": "Default (yellow input fields)", "Hell & klar": "Light & clear", "Warm (Holzton)": "Warm (wood tone)", "Kühl (Blau)": "Cool (blue)", "Salbei (Grün)": "Sage (green)", "umlaufend": "all round", "Kunststoff": "Plastic", "Besäumen an": "Trim at", "oben": "top", "unten": "bottom", "links": "left", "rechts": "right", "oben/unten = Längskanten, links/rechts = Stirnkanten der Platte": "top/bottom = long edges, left/right = short edges of the sheet", "Materialart": "Material type", "Material in „{a}“ verschoben.": "Material moved to “{a}”.", "Design": "Theme", "Darstellung": "Appearance", "Akzentfarbe": "Accent colour", "Automatisch (wie Gerät)": "Automatic (like device)", "Hell": "Light", "Dunkel": "Dark", "Petrol": "Teal", "Blau": "Blue", "Grün": "Green", "Orange": "Orange", "Violett": "Violet", "Projektname eingeben": "Enter project name", "Menü": "Menu", "Richtung umkehren": "Reverse direction", "Stangen-Materialien": "Bar materials", "Platten-Materialien": "Sheet materials", "Sortieren nach": "Sort by", "Suchen": "Search", "z. B. Pappel 10": "e.g. poplar 10",
   "Sortierung": "Sorting", "nach": "by", "absteigend": "descending", "aufsteigend": "ascending", "wie eingegeben": "as entered", "wie eingegeben – zum Sortieren auf eine Spaltenüberschrift tippen": "as entered – tap a column heading to sort",
   "{v} von {n}": "{v} of {n}", "Noch keine Materialien dieser Art.": "No materials of this type yet.", "Stärke": "Thickness", "Querschnitt": "Section", "Plan bearbeiten": "Edit plan", "Bearbeiten beenden": "Finish editing", "Von Hand bearbeiteter Plan": "Manually edited plan",
   "Die Eingaben wurden danach geändert – der Plan passt evtl. nicht mehr.": "The input was changed afterwards – the plan may no longer fit.", "Stückzahlen stimmen nicht:": "Quantities do not match:", "Pos {p}: {h} statt {n}": "Pos {p}: {h} instead of {n}",
@@ -478,6 +535,13 @@ const EN = {
   "nicht ermittelbar": "cannot be determined", "Sprache / Language": "Language / Sprache",
 };
 let LANG = (() => { try { const l = localStorage.getItem(STORE_KEY + "-lang"); if (l === "de" || l === "en") return l; } catch (e) {} return /^de/i.test(navigator.language || "de") ? "de" : "en"; })();
+// Besäumrand je Seite: oben/unten = Längskanten, links/rechts = Stirnkanten der Platte
+function trims() {
+  const r = num(P.settings.rand2) || 0, sd = P.settings.trimSides || {};
+  const on = k => sd[k] !== false;
+  return { t: on("t") ? r : 0, b: on("b") ? r : 0, l: on("l") ? r : 0, r: on("r") ? r : 0 };
+}
+const Z0 = { t: 0, b: 0, l: 0, r: 0 };
 const LOC = () => LANG === "en" ? "en-GB" : "de-DE";
 function t(s, v) { let r = LANG === "en" && EN[s] !== undefined ? EN[s] : s; if (v) for (const k in v) r = r.split("{" + k + "}").join(v[k]); return r; }
 
@@ -487,7 +551,7 @@ function exampleProject() {
   return {
     version: 1,
     name: "",
-    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", restPref: "auto", printMode: "kompakt", matSort: { key: "", dir: 1 }, effort: "normal" },
+    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, trimSides: { t: true, b: true, l: true, r: true }, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", restPref: "auto", printMode: "kompakt", matSort: { key: "", dir: 1 }, effort: "normal" },
     materials: [
       M("m1","Stange","Holz","Latte Fichte","24×48",4000,null,"€/m",0.95,null,""),
       M("m2","Stange","Holz","Kantholz KVH","60×80",5000,null,"€/m",3.20,null,""),
@@ -896,7 +960,8 @@ function hexBlocks(circ, W, H, how) {
   return out;
 }
 function expandPart(pp, rand, kerf) {
-  const it = pp.it, x0 = rand + pp.x, y0 = rand + pp.y;
+  const tl = typeof rand === "object" ? rand : { l: rand, t: rand };
+  const it = pp.it, x0 = tl.l + pp.x, y0 = tl.t + pp.y;
   if (!it.block) return [{ ...it, x: x0, y: y0, w: pp.w - kerf, h: pp.h - kerf, rot: pp.rot }];
   const D = it.D, s = D - kerf, hs = D * Math.sqrt(3) / 2, res = [];
   for (let i = 0; i < it.r && res.length < it.n; i++) {
@@ -978,7 +1043,7 @@ function packTrapez(items, L, bWide, bNarrow, kerf) {
   return best;
 }
 function compute2D() {
-  const S = P.settings, kerf = num(S.kerf2) || 0, rand = num(S.rand2) || 0, zdef = num(S.zus2) || 0, add = num(S.circleAdd) || 0;
+  const S = P.settings, kerf = num(S.kerf2) || 0, tr = trims(), zdef = num(S.zus2) || 0, add = num(S.circleAdd) || 0;
   const status = [], groups = new Map();
   const restSt = (P.rests || []).map(restStatus), restUse = restSt.map(() => 0);
   P.panels.forEach((r, idx) => {
@@ -994,7 +1059,7 @@ function compute2D() {
     else if (m.art !== "Platte") st = "kein Plattenmaterial";
     else if (!num(m.length) || !num(m.width)) st = "Format fehlt (Materialien)";
     else {
-      const UL = num(m.length) - 2 * rand, UB = num(m.width) - 2 * rand;
+      const UL = num(m.length) - tr.l - tr.r, UB = num(m.width) - tr.t - tr.b;
       const x = circle ? len + 2 * add : len, y = circle ? len + 2 * add : wid;
       const canRot = circle || !!r.rot || !hasGrain(m);
       const fits = (x <= UL && y <= UB) || (canRot && y <= UL && x <= UB);
@@ -1011,7 +1076,7 @@ function compute2D() {
   if (P.manual && P.manual.platten) return applyManual2D({ status, restSt, restUse });
   const mats = [];
   for (const [id, items] of groups) {
-    const m = matById(id), L = num(m.length), B = num(m.width), W = L - 2 * rand + kerf, H = B - 2 * rand + kerf;
+    const m = matById(id), L = num(m.length), B = num(m.width), W = L - tr.l - tr.r + kerf, H = B - tr.t - tr.b + kerf;
     // 1) zuerst die Reststücke dieses Materials füllen (größte zuerst)
     let pool = items.slice();
     const restList = [];
@@ -1039,7 +1104,7 @@ function compute2D() {
     let plates = [], bestS = Infinity;
     if (pool.length) for (const sc of scen) { const pl = optimize2D(sc, W, H, S.mode2, S.effort) || []; const sco = pl.length ? score2D(pl) : Infinity; if (sco < bestS) { bestS = sco; plates = pl; } }
     const sheets = plates.map(p => {
-      const parts = p.parts.flatMap(pp => expandPart(pp, rand, kerf))
+      const parts = p.parts.flatMap(pp => expandPart(pp, tr, kerf))
         .sort((a, b) => a.y - b.y || a.x - b.x);
       const area = parts.reduce((s, q) => s + q.area, 0);
       return { parts, area, util: area / (L * B), strips: p.strips || null };
@@ -1070,6 +1135,7 @@ function render() {
   else if (activeTab === "rechner") { main.innerHTML = viewRechner(); initRechner(); return; }
   else if (activeTab === "materialien") { main.innerHTML = viewMaterialien(); applyMatFilter(); }
   else { main.innerHTML = viewHilfe(); if (STORAGE_STATE) showStorageState(); }
+  const allBox = main.querySelector('[data-side="all"]'); if (allBox) { const n = ["t", "b", "l", "r"].filter(k => (P.settings.trimSides || {})[k] !== false).length; allBox.indeterminate = n > 0 && n < 4; }
   if (activeTab === "stangen" || activeTab === "platten" || activeTab === "reste") scheduleCompute(0);
 }
 const settingField = (key, label, unit, pctMode) => {
@@ -1106,6 +1172,10 @@ function viewStangen() {
   </section>
   <section class="panel" id="res"><p class="busy">${t("Berechne …")}</p></section>`;
 }
+function sideIcon() {
+  const sd = P.settings.trimSides || {}, on = k => sd[k] !== false, ln = (k, x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on(k) ? "var(--accent)" : "var(--waste-line)"}" stroke-width="${on(k) ? 4 : 1.5}" ${on(k) ? "" : 'stroke-dasharray="3 3"'}/>`;
+  return `<svg class="side-ico" viewBox="0 0 54 38" width="54" height="38" aria-hidden="true"><rect x="5" y="5" width="44" height="28" fill="var(--waste)"/>${ln("t", 5, 5, 49, 5)}${ln("b", 5, 33, 49, 33)}${ln("l", 5, 5, 5, 33)}${ln("r", 49, 5, 49, 33)}</svg>`;
+}
 function viewPlatten() {
   const rows = P.panels.map((r, i) => {
     const circle = String(r.form || "").toUpperCase().startsWith("K");
@@ -1122,7 +1192,7 @@ function viewPlatten() {
     <td class="c c-del"><button class="mv" type="button" data-mv="-1" data-mvi="${i}" ${i === 0 ? "disabled" : ""} title="${t("Nach oben")}" aria-label="${t("Nach oben")} ${i + 1}">↑</button><button class="mv" type="button" data-mv="1" data-mvi="${i}" ${i >= P.panels.length - 1 ? "disabled" : ""} title="${t("Nach unten")}" aria-label="${t("Nach unten")} ${i + 1}">↓</button><button class="del" data-del="${i}" title="${t("Zeile löschen")}" aria-label="${t("Zeile löschen")} ${i + 1}">×</button></td></tr>`; }).join("");
   return `<section class="panel inputs" data-list="panels">
     <h2>${t("Platten – Eingabe")}</h2>
-    <div class="row">${settingField("kerf2", "Schnittbreite (mm)", "mm")}${settingField("rand2", "Besäumrand je Seite (mm)", "mm")}${settingField("zus2", "Verschnittzuschlag Standard (%)", "%", true)}${settingField("circleAdd", "Zugabe Kreise rundum (mm)", "mm")}
+    <div class="row">${settingField("kerf2", "Schnittbreite (mm)", "mm")}${settingField("rand2", "Besäumrand je Seite (mm)", "mm")}<div class="field"><label>${t("Besäumen an")}</label><div class="sides" title="${t("oben/unten = Längskanten, links/rechts = Stirnkanten der Platte")}">${sideIcon()}<label class="side-chk side-all"><input type="checkbox" data-side="all" ${["t", "b", "l", "r"].every(k => (P.settings.trimSides || {})[k] !== false) ? "checked" : ""}> <b>${t("umlaufend")}</b></label>${[["t", "oben"], ["b", "unten"], ["l", "links"], ["r", "rechts"]].map(([k, tx]) => `<label class="side-chk"><input type="checkbox" data-side="${k}" ${(P.settings.trimSides || {})[k] !== false ? "checked" : ""}> ${t(tx)}</label>`).join("")}</div></div>${settingField("zus2", "Verschnittzuschlag Standard (%)", "%", true)}${settingField("circleAdd", "Zugabe Kreise rundum (mm)", "mm")}
       <div class="field"><label for="s-mode2">${t("Schnittart")}</label><select id="s-mode2" data-set="mode2"><option value="beste" ${P.settings.mode2 !== "streifen" ? "selected" : ""}>${t("beste Ausnutzung")}</option><option value="streifen" ${P.settings.mode2 === "streifen" ? "selected" : ""}>${t("nur Streifenschnitt")}</option></select></div><div class="field"><label for="s-circleMode">${t("Kreise anordnen")}</label><select id="s-circleMode" data-set="circleMode">${[["auto","automatisch"],["quadrat","als Quadrat (sägen)"],["versetzt","versetzt (CNC/Stichsäge)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.circleMode || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div><div class="field"><label for="s-restPref">${t("Reststück")}</label><select id="s-restPref" data-set="restPref">${[["auto","automatisch"],["laenge","in voller Breite (Plattenende)"],["breite","in voller Länge (Streifen)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.restPref || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div>${effortField()}</div>
     <div class="tblwrap" style="margin-top:12px"><table class="inp">
       <thead><tr><th class="c" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}">${t("Ein")} · ${t("Pos")}</th><th>${t("Bezeichnung")}</th><th>${t("Form")}</th><th class="n">${t("Länge / Ø (mm)")}</th><th class="n">${t("Breite (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Drehen?")}</th><th>${t("Material")}</th><th>${t("Status")}</th><th></th></tr></thead>
@@ -1347,6 +1417,7 @@ function initRechner() {
 
 /* ---- Materialien sortieren / filtern ---- */
 let MATFILTER = "";
+let MATVIEW = (() => { try { const v = localStorage.getItem(STORE_KEY + "-matview"); return v === "Platte" ? "Platte" : "Stange"; } catch (e) { return "Stange"; } })();
 const MAT_SORT_KEYS = {
   name: m => (String(m.name || "") + " " + String(m.profil || "")).trim(), werkstoff: m => t(m.werkstoff || ""), profil: m => String(m.profil || ""),
   length: m => num(m.length), width: m => num(m.width), price: m => num(m.price), piece: m => pricePiece(m),
@@ -1373,8 +1444,8 @@ function applyMatFilter() {
   });
   for (const art of ["Stange", "Platte"]) {
     const el = document.getElementById("matCount-" + art); if (!el) continue;
-    const all = P.materials.filter(m => m.art === art).length, vis = document.querySelectorAll(`[data-mtab="${art}"] tbody tr[data-i]:not([hidden])`).length;
-    el.textContent = q.length ? t("{v} von {n}", { v: vis, n: all }) : String(all);
+    const list = P.materials.filter(m => m.art === art), vis = list.filter(m => !q.length || q.every(w => matSearchText(m).includes(w))).length;
+    el.textContent = q.length ? t("{v} von {n}", { v: vis, n: list.length }) : String(list.length);
   }
 }
 function viewMaterialien() {
@@ -1404,7 +1475,7 @@ function viewMaterialien() {
       <td id="mh-${i}" data-label="${t("Hinweis")}" class="${h ? "st-bad" : "st-ok"}">${h ? t(h) : "✓"}</td>
       <td class="c c-del"><button class="del" data-del="${i}" title="${t("Material löschen")}" aria-label="${t("Material löschen")} ${n + 1}">×</button></td></tr>`; }).join("");
     return `<div class="mat-block" data-mtab="${art}">
-      <h3 class="mat-h">${plate ? t("Platten-Materialien") : t("Stangen-Materialien")} <span class="badge" id="matCount-${art}">${list.length}</span></h3>
+      <h3 class="mat-h">${plate ? t("Platten-Materialien") : t("Stangen-Materialien")}</h3>
       <div class="tblwrap"><table class="inp">
       <thead><tr><th class="c">${t("Nr.")}</th><th>${t("Art")}</th>${sh("werkstoff", t("Werkstoff"))}${sh("name", t("Bezeichnung"))}${sh("profil", plate ? t("Stärke") : t("Querschnitt"))}${sh("length", t("Länge (mm)"), "n")}${plate ? sh("width", t("Breite (mm)"), "n") : ""}<th>${t("Preisbasis")}</th>${sh("price", t("Preis (€)"), "n")}<th class="n">${t("Gewicht (kg/m)")}</th>${plate ? `<th>${t("Maserung")}</th>` : ""}<th class="n">${t("Zuschlag (%)")}</th><th class="n">${t("Basis")}</th>${plate ? "" : `<th class="n">${t("€ je m")}</th>`}${sh("piece", t("€ je Stück"), "n")}<th>${t("Hinweis")}</th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="17" class="hint">${t("Noch keine Materialien dieser Art.")}</td></tr>`}</tbody></table></div>
@@ -1418,7 +1489,10 @@ function viewMaterialien() {
       <div class="field"><label for="matSortSel">${t("Sortieren nach")}</label><div class="mat-sortctl"><select id="matSortSel" data-msortsel="1">${[["", "wie eingegeben"], ["name", "Bezeichnung"], ["werkstoff", "Werkstoff"], ["profil", "Querschnitt / Stärke"], ["length", "Länge (mm)"], ["width", "Breite (mm)"], ["price", "Preis (€)"], ["piece", "€ je Stück"]].map(([v, tx]) => `<option value="${v}" ${(st.key || "") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select>${st.key ? `<button type="button" class="btn sec" data-msortdir="1" title="${t("Richtung umkehren")}">${st.dir === -1 ? "▼ " + t("absteigend") : "▲ " + t("aufsteigend")}</button>` : ""}</div></div>
       <span class="spacer"></span><button class="btn sec file-only dl-ok" id="btnCsvMat" type="button">${t("Katalog als CSV")}</button>
     </div>
-    ${table("Stange")}${table("Platte")}
+    <div class="mat-switch" role="tablist" aria-label="${t("Materialart")}">
+      ${["Stange", "Platte"].map(a => `<button type="button" role="tab" aria-selected="${MATVIEW === a}" class="${MATVIEW === a ? "on" : ""}" data-mview="${a}">${a === "Platte" ? t("Platten") : t("Stangen")} <span class="badge" id="matCount-${a}">${P.materials.filter(m => m.art === a).length}</span></button>`).join("")}
+    </div>
+    ${table(MATVIEW)}
   </section>`;
 }
 function viewHilfe() {
@@ -1433,12 +1507,13 @@ function viewHilfe() {
   </ul>
   <h3>1. Materialien pflegen (Reiter „Materialien“)</h3>
   <ul>
-    <li><b>Art:</b> Stange oder Platte. <b>Werkstoff:</b> Holz, Stahl, Alu oder Sonstiges.</li>
+    <li><b>Art:</b> Stange oder Platte. <b>Werkstoff:</b> Holz, Stahl, Alu, Kunststoff oder Sonstiges.</li>
     <li><b>Bezeichnung</b> und <b>Querschnitt / Stärke</b>, z. B. „FU Pappel“ und „10mm“. Beides zusammen ergibt den Auswahlnamen.</li>
     <li><b>Länge</b> (und bei Platten <b>Breite</b>) in mm.</li>
     <li><b>Preisbasis:</b> €/m, €/kg, €/m² oder €/Stück, dazu der <b>Preis</b>. Bei €/kg auch das <b>Gewicht</b> in kg/m eintragen.</li>
     <li><b>Maserung?</b> (nur Platten): Ja = Teile laufen mit der Faser, Nein = beliebig drehbar.</li>
     <li><b>Zuschlag:</b> eigener Verschnittzuschlag für dieses Material. Leer = Standardwert aus Stangen bzw. Platten.</li>
+    <li>Mit den Knöpfen <b>„Stangen“ / „Platten“</b> wechseln Sie zwischen den beiden Listen; die Zahl daneben zeigt die Anzahl (beim Suchen die Treffer).</li>
     <li>Stangen und Platten stehen in <b>getrennten Tabellen</b>. Ein Tipp auf eine <b>Spaltenüberschrift</b> sortiert danach (nochmal tippen = umgekehrt), <b>„wie eingegeben“</b> stellt die ursprüngliche Reihenfolge wieder her. Das <b>Suchfeld</b> zeigt nur passende Materialien. Die Auswahllisten verwenden dieselbe Sortierung.</li>
   </ul>
   <p>Wichtig: Jeder Auswahlname muss <b>eindeutig</b> sein. Gibt es dasselbe Material in zwei Formaten, das Format mit in die Stärke schreiben, z. B. „5mm 3100×1530“ und „5mm 3100×2100“. Die Spalte <b>„Hinweis“</b> meldet doppelte Namen und fehlende Angaben.</p>
@@ -1451,7 +1526,7 @@ function viewHilfe() {
   </ol>
   <h3>3. Platten berechnen (Reiter „Platten“)</h3>
   <ol>
-    <li>Oben die Einstellungen prüfen: Schnittbreite, Besäumrand je Seite, Standard-Verschnittzuschlag, Zugabe rundum für Kreise und die <b>Schnittart</b>.</li>
+    <li>Oben die Einstellungen prüfen: Schnittbreite, Besäumrand je Seite, Standard-Verschnittzuschlag, Zugabe rundum für Kreise und die <b>Schnittart</b>. Bei <b>„Besäumen an“</b> haken Sie <b>„umlaufend“</b> (alle vier Kanten) oder einzelne Kanten an, die besäumt werden (oben/unten = Längskanten, links/rechts = Stirnkanten) – z. B. eine schon saubere Kante abhaken.</li>
     <li><b>Kreise anordnen:</b> „automatisch“ wählt das Beste, „als Quadrat“ für Zuschnitt mit der Säge, „versetzt“ (Bienenwaben) für CNC oder Stichsäge.</li>
     <li><b>Reststück:</b> legt fest, wo auf der letzten Platte der Rest bleibt – „in voller Breite (Plattenende)“ legt die Teile an den Plattenanfang, übrig bleibt z. B. die halbe Plattenlänge in voller Breite; „in voller Länge (Streifen)“ lässt einen langen Streifen übrig; „automatisch“ nimmt das größte Reststück. Unter jedem Plan steht die Größe des freien Reststücks.</li>
     <li>Je Position Bezeichnung, Form (Rechteck oder Kreis), Länge bzw. Durchmesser, Breite und Anzahl eintragen.</li>
@@ -1496,7 +1571,7 @@ function viewHilfe() {
     <li>Wer die Browserdaten löscht, löscht auch den gespeicherten Stand. Wichtige Aufträge daher als Projektdatei sichern.</li>
     <li><b>Speicher auf diesem Gerät:</b> <span id="storeState">wird geprüft …</span></li>
     <li>Sprache: Der Knopf <b>„English“</b> oben stellt die App auf Englisch um.</li>
-    <li><b>Design:</b> oben (am Handy im Menü ☰) zwischen <b>Automatisch</b> (wie das Gerät), <b>Hell</b> und <b>Dunkel</b> wählen, dazu eine Akzentfarbe. Die Wahl gilt für dieses Gerät; der Ausdruck bleibt immer hell.</li>
+    <li><b>Design:</b> oben (am Handy im Menü ☰) zwischen <b>Automatisch</b> (wie das Gerät), <b>Hell</b> und <b>Dunkel</b> wählen, dazu eine Akzentfarbe, die <b>Hintergrundfarbe</b> der Seite und die Farbe der <b>Flächen und Eingabefelder</b> (z. B. „Warm (Holzton)“ oder „Hell & klar“ ohne gelbe Felder). Alle Farben passen zu Hell und Dunkel. Die Wahl gilt für dieses Gerät; der Ausdruck bleibt immer hell.</li>
   </ul>
   </section>
   <section class="panel"><h2>Wie wird optimiert?</h2>
@@ -1566,7 +1641,7 @@ function renderResStangen(R) {
 }
 
 function plateSVG(x, s, idx) {
-  const L = s.rest ? s.L : x.L, B = s.rest ? Math.max(s.b1, s.b2) : x.B, rand = s.rest ? 0 : num(P.settings.rand2) || 0, pid = "g" + idx;
+  const L = s.rest ? s.L : x.L, B = s.rest ? Math.max(s.b1, s.b2) : x.B, tr = s.rest ? Z0 : trims(), pid = "g" + idx;
   const fs = Math.max(L, B) / 55;
   const ed = EDIT.platten && s._sk !== undefined;
   let svg = `<svg viewBox="-4 -4 ${L + 8} ${B + 8}" role="img" aria-label="${esc(s.rest ? t("Rest") : t("Platte"))} ${idx}"${ed ? ` class="edit" data-mi="${s._mi}" data-sk="${s._sk}"` : ""}>
@@ -1574,7 +1649,7 @@ function plateSVG(x, s, idx) {
     <pattern id="${pid}h" width="${fs * 0.7}" height="${fs * 0.7}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${fs * 0.7}" stroke="var(--waste-line)" stroke-width="${fs * 0.12}"/></pattern></defs>
     ${s.rest ? `<polygon points="0,0 ${L},0 ${L},${s.b2} 0,${s.b1}" fill="var(--waste)" stroke="var(--muted)" stroke-width="${fs * 0.08}"/>`
       : `<rect x="0" y="0" width="${L}" height="${B}" fill="var(--waste)" stroke="var(--muted)" stroke-width="${fs * 0.08}"/>`}`;
-  if (rand) svg += `<rect x="${rand}" y="${rand}" width="${L - 2 * rand}" height="${B - 2 * rand}" fill="none" stroke="var(--waste-line)" stroke-dasharray="${fs * 0.4} ${fs * 0.3}" stroke-width="${fs * 0.05}"/>`;
+  if (tr.l || tr.r || tr.t || tr.b) svg += `<rect x="${tr.l}" y="${tr.t}" width="${L - tr.l - tr.r}" height="${B - tr.t - tr.b}" fill="none" stroke="var(--waste-line)" stroke-dasharray="${fs * 0.4} ${fs * 0.3}" stroke-width="${fs * 0.05}"/>`;
   for (let pi = 0; pi < s.parts.length; pi++) {
     const p = s.parts[pi], col = colorOf(p.pos), isSel = ed && SEL && SEL.kind === "p" && SEL.mi === s._mi && SEL.sk === s._sk && SEL.pi === pi;
     svg += `<g class="pp${isSel ? " sel" : ""}${p.bad ? " bad" : ""}" data-pi="${pi}">`;
@@ -1613,7 +1688,7 @@ function plateSVG(x, s, idx) {
 let EDIT = { stangen: false, platten: false }, SEL = null;
 const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const sig2D = () => hashStr(JSON.stringify([P.panels.filter(r => !r.off).map(r => [r.form, r.len, r.wid, r.qty, r.rot, r.mat]), P.rests.map(r => [r.mat, r.len, r.b1, r.b2, r.qty]),
-  P.materials.filter(m => m.art === "Platte").map(m => [m.id, m.length, m.width, m.grain]), [P.settings.kerf2, P.settings.rand2, P.settings.circleAdd]]));
+  P.materials.filter(m => m.art === "Platte").map(m => [m.id, m.length, m.width, m.grain]), [P.settings.kerf2, P.settings.rand2, P.settings.trimSides, P.settings.circleAdd]]));
 const sig1D = () => hashStr(JSON.stringify([P.bars.filter(r => !r.off).map(r => [r.len, r.qty, r.mat]), P.materials.filter(m => m.art === "Stange").map(m => [m.id, m.length]), [P.settings.kerf1, P.settings.trim1]]));
 const cleanPart = p => { const o = {}; for (const k of ["pos", "name", "circle", "nested", "dia", "L", "B", "x", "y", "w", "h", "rot", "area"]) if (p[k] !== undefined) o[k] = p[k]; return o; };
 
@@ -1643,20 +1718,20 @@ function overlap2D(a, b, k) {
   if (a.circle && b.circle) return Math.hypot(a.x + a.w / 2 - b.x - b.w / 2, a.y + a.h / 2 - b.y - b.h / 2) < (a.w + b.w) / 2 + k - 0.5;
   return a.x < b.x + b.w + k - 0.5 && b.x < a.x + a.w + k - 0.5 && a.y < b.y + b.h + k - 0.5 && b.y < a.y + a.h + k - 0.5;
 }
-function inside2D(sh, p, L, B, rand) {
+function inside2D(sh, p, L, B, tr) {
   const e = 0.5;
   if (sh.rest) { const bAt = q => sh.b1 + (sh.b2 - sh.b1) * Math.min(Math.max(q, 0), sh.L) / sh.L; return p.x >= -e && p.y >= -e && p.x + p.w <= sh.L + e && p.y + p.h <= Math.min(bAt(p.x), bAt(p.x + p.w)) + e; }
-  return p.x >= rand - e && p.y >= rand - e && p.x + p.w <= L - rand + e && p.y + p.h <= B - rand + e;
+  return p.x >= tr.l - e && p.y >= tr.t - e && p.x + p.w <= L - tr.r + e && p.y + p.h <= B - tr.b + e;
 }
-function validate2D(sh, L, B, rand, kerf) {
+function validate2D(sh, L, B, tr, kerf) {
   let bad = 0;
-  for (const p of sh.parts) p.bad = !inside2D(sh, p, L, B, rand);
+  for (const p of sh.parts) p.bad = !inside2D(sh, p, L, B, tr);
   for (let i = 0; i < sh.parts.length; i++) for (let j = i + 1; j < sh.parts.length; j++) if (overlap2D(sh.parts[i], sh.parts[j], kerf)) sh.parts[i].bad = sh.parts[j].bad = true;
   for (const p of sh.parts) if (p.bad) bad++;
   return bad;
 }
 function applyManual2D(base) {
-  const man = P.manual.platten, S = P.settings, kerf = num(S.kerf2) || 0, rand = num(S.rand2) || 0, zdef = num(S.zus2) || 0;
+  const man = P.manual.platten, S = P.settings, kerf = num(S.kerf2) || 0, tr = trims(), zdef = num(S.zus2) || 0;
   const mats = [], restUse = (P.rests || []).map(() => 0), counts = {}; let bad = 0;
   man.mats.forEach((mm, mi) => {
     const m = matById(mm.mid); if (!m || m.art !== "Platte" || !num(m.length) || !num(m.width)) return;
@@ -1665,7 +1740,7 @@ function applyManual2D(base) {
     mm.sheets.forEach((sh, si) => {
       for (const p of sh.parts) counts[p.pos] = (counts[p.pos] || 0) + 1;
       if (!sh.parts.length && !EDIT.platten) return;
-      bad += validate2D(sh, L, B, rand, kerf);
+      bad += validate2D(sh, L, B, tr, kerf);
       const area = sh.parts.reduce((a, q) => a + q.area, 0);
       sheets.push(Object.assign(sh, { area, util: area / (L * B), strips: null, _mi: mi, _sk: "s" + si }));
     });
@@ -1673,7 +1748,7 @@ function applyManual2D(base) {
       for (const p of rs.parts) counts[p.pos] = (counts[p.pos] || 0) + 1;
       if (rs.ri < restUse.length) restUse[rs.ri] += rs.parts.length;
       if (!rs.parts.length && !EDIT.platten) return;
-      bad += validate2D(rs, rs.L, Math.max(rs.b1, rs.b2), 0, kerf);
+      bad += validate2D(rs, rs.L, Math.max(rs.b1, rs.b2), Z0, kerf);
       const area = rs.parts.reduce((a, q) => a + q.area, 0), rArea = rs.L * (rs.b1 + rs.b2) / 2;
       rests.push(Object.assign(rs, { area, restArea: rArea, util: area / rArea, _mi: mi, _sk: "r" + ri }));
     });
@@ -1709,21 +1784,21 @@ function applyManual1D(base) {
 
 // ---- Hilfen zum Bearbeiten (Platten)
 const manSheet = (mi, sk) => { const mm = P.manual.platten.mats[mi]; return sk[0] === "s" ? mm.sheets[+sk.slice(1)] : mm.rests[+sk.slice(1)]; };
-function sheetDims(mi, sh) { const m = matById(P.manual.platten.mats[mi].mid); return { L: num(m.length), B: num(m.width), rand: sh.rest ? 0 : num(P.settings.rand2) || 0, kerf: num(P.settings.kerf2) || 0 }; }
+function sheetDims(mi, sh) { const m = matById(P.manual.platten.mats[mi].mid); return { L: num(m.length), B: num(m.width), tr: sh.rest ? Z0 : trims(), kerf: num(P.settings.kerf2) || 0 }; }
 function snap2D(sh, p, d) {
   const tol = Math.max(sh.rest ? sh.L : d.L, sh.rest ? Math.max(sh.b1, sh.b2) : d.B) * 0.015;
-  const minX = sh.rest ? 0 : d.rand, minY = minX, maxX = (sh.rest ? sh.L : d.L - d.rand) - p.w, maxY = (sh.rest ? Math.max(sh.b1, sh.b2) : d.B - d.rand) - p.h;
+  const minX = d.tr.l, minY = d.tr.t, maxX = (sh.rest ? sh.L : d.L - d.tr.r) - p.w, maxY = (sh.rest ? Math.max(sh.b1, sh.b2) : d.B - d.tr.b) - p.h;
   const cx = [minX, maxX], cy = [minY, maxY];
   for (const o of sh.parts) { if (o === p) continue; cx.push(o.x + o.w + d.kerf, o.x - d.kerf - p.w, o.x, o.x + o.w - p.w); cy.push(o.y + o.h + d.kerf, o.y - d.kerf - p.h, o.y, o.y + o.h - p.h); }
   const best = (v, list) => { let b = v, bd = tol; for (const c of list) { const dd = Math.abs(c - v); if (dd < bd) { bd = dd; b = c; } } return b; };
   p.x = best(p.x, cx); p.y = best(p.y, cy);
 }
 function freeSpot(sh, p, d) {
-  const min = sh.rest ? 0 : d.rand, cand = [[min, min]];
-  for (const o of sh.parts) if (o !== p) cand.push([o.x + o.w + d.kerf, o.y], [o.x, o.y + o.h + d.kerf], [o.x + o.w + d.kerf, min], [min, o.y + o.h + d.kerf]);
+  const mx = d.tr.l, my = d.tr.t, cand = [[mx, my]];
+  for (const o of sh.parts) if (o !== p) cand.push([o.x + o.w + d.kerf, o.y], [o.x, o.y + o.h + d.kerf], [o.x + o.w + d.kerf, my], [mx, o.y + o.h + d.kerf]);
   cand.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
-  for (const [x, y] of cand) { p.x = x; p.y = y; if (inside2D(sh, p, d.L, d.B, d.rand) && !sh.parts.some(o => o !== p && overlap2D(o, p, d.kerf))) return true; }
-  p.x = min; p.y = min; return false;
+  for (const [x, y] of cand) { p.x = x; p.y = y; if (inside2D(sh, p, d.L, d.B, d.tr) && !sh.parts.some(o => o !== p && overlap2D(o, p, d.kerf))) return true; }
+  p.x = mx; p.y = my; return false;
 }
 function refreshResult() {
   if (activeTab === "stangen") { results.stangen = compute1D(); renderResStangen(results.stangen); }
@@ -1976,6 +2051,16 @@ function scheduleCompute(delay = 450) {
 function listOf(name) { return name === "bars" ? P.bars : name === "panels" ? P.panels : name === "rests" ? P.rests : P.materials; }
 document.addEventListener("input", ev => {
   const tg = ev.target;
+  if (tg.dataset.side) {
+    P.settings.trimSides = Object.assign({ t: true, b: true, l: true, r: true }, P.settings.trimSides || {});
+    const box = tg.closest(".sides");
+    if (tg.dataset.side === "all") { for (const k of ["t", "b", "l", "r"]) P.settings.trimSides[k] = tg.checked; box.querySelectorAll('[data-side]:not([data-side="all"])').forEach(c => c.checked = tg.checked); }
+    else P.settings.trimSides[tg.dataset.side] = tg.checked;
+    const n = ["t", "b", "l", "r"].filter(k => P.settings.trimSides[k]).length, all = box.querySelector('[data-side="all"]');
+    if (all) { all.checked = n === 4; all.indeterminate = n > 0 && n < 4; }
+    const ico = box.querySelector(".side-ico"); if (ico) ico.outerHTML = sideIcon();
+    saveProject(); scheduleCompute(); return;
+  }
   if (tg.id === "projName") { P.name = tg.value; saveProject(); syncProjName(); return; }
   if (tg.dataset.msearch) { MATFILTER = tg.value; applyMatFilter(); return; }
   if (tg.dataset.msortsel) { P.settings.matSort = { key: tg.value, dir: 1 }; saveProject(); render(); return; }
@@ -1998,7 +2083,7 @@ document.addEventListener("input", ev => {
     const i = +tr.dataset.i, m = row, hnt = matHint(m), ppm = pricePerM(m);
     $("#mb-" + i).textContent = t(basisEff(m)); $("#mm-" + i).textContent = ppm ? eur(ppm) : ""; $("#mp-" + i).innerHTML = `<b>${eur(pricePiece(m))}</b>`;
     const hc = $("#mh-" + i); hc.textContent = hnt ? t(hnt) : "✓"; hc.className = hnt ? "st-bad" : "st-ok";
-    if (k === "art") render();
+    if (k === "art") { render(); toast(t("Material in „{a}“ verschoben.", { a: row.art === "Platte" ? t("Platten") : t("Stangen") })); }
     dirty.stangen = dirty.platten = true;
   } else {
     if (k === "werkstoff") tr.querySelector('select[data-k="mat"]').innerHTML = matOptions("Stange", row.werkstoff, row.mat);
@@ -2010,6 +2095,7 @@ document.addEventListener("click", async ev => {
   const tg = ev.target.closest("button"); if (!tg) return;
   if (tg.dataset.tab) { setTab(tg.dataset.tab); return; }
   const sec = tg.closest("[data-list]");
+  if (tg.dataset.mview) { MATVIEW = tg.dataset.mview; try { localStorage.setItem(STORE_KEY + "-matview", MATVIEW); } catch (e) {} render(); return; }
   if (tg.dataset.msortdir) { const st = P.settings.matSort || {}; P.settings.matSort = { key: st.key, dir: -(st.dir || 1) }; saveProject(); render(); return; }
   if (tg.dataset.msort !== undefined) {
     const k = tg.dataset.msort, st = P.settings.matSort || {};
@@ -2038,7 +2124,7 @@ document.addEventListener("click", async ev => {
       if (name === "bars") list.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" });
       else if (name === "panels") list.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" });
       else if (name === "rests") list.push({ name: "", mat: "", len: null, b1: null, b2: null, qty: 1 });
-      else list.push({ id: uid(), art: tg.dataset.addp ? "Platte" : "Stange", werkstoff: "Holz", name: "", profil: "", length: null, width: null, basis: "", price: null, weight: null, grain: tg.dataset.addp ? "Ja" : "", zuschlag: null });
+      else { MATVIEW = tg.dataset.addp ? "Platte" : "Stange"; list.push({ id: uid(), art: tg.dataset.addp ? "Platte" : "Stange", werkstoff: "Holz", name: "", profil: "", length: null, width: null, basis: "", price: null, weight: null, grain: tg.dataset.addp ? "Ja" : "", zuschlag: null }); }
     }
     saveProject(); render();
     const inputs = name === "materials" ? document.querySelectorAll(`[data-list="materials"] tr[data-i="${list.length - 1}"] input[data-k="name"]`) : document.querySelectorAll(`[data-list="${name}"] tbody tr:last-child input`); if (inputs[0]) { inputs[0].focus(); inputs[0].scrollIntoView({ block: "center" }); }
@@ -2355,12 +2441,13 @@ function viewHilfeEN() {
   </ul>
   <h3>1. Maintain materials (“Materials” tab)</h3>
   <ul>
-    <li><b>Type:</b> bar or sheet. <b>Material type:</b> wood, steel, aluminium or other.</li>
+    <li><b>Type:</b> bar or sheet. <b>Material type:</b> wood, steel, aluminium, plastic or other.</li>
     <li><b>Name</b> and <b>section / thickness</b>, e.g. “Poplar plywood” and “10mm”. Together they form the name shown in the selection lists.</li>
     <li><b>Length</b> (and for sheets <b>width</b>) in mm.</li>
     <li><b>Price basis:</b> €/m, €/kg, €/m² or €/piece, plus the <b>price</b>. For €/kg also enter the <b>weight</b> in kg/m.</li>
     <li><b>Grain</b> (sheets only): Yes = parts follow the grain, No = parts may be rotated freely.</li>
     <li><b>Allowance:</b> own waste allowance for this material. Empty = default value from Bars or Sheets.</li>
+    <li>Use the <b>“Bars” / “Sheets”</b> buttons to switch between the two lists; the number shows how many there are (when searching, the matches).</li>
     <li>Bars and sheets are shown in <b>separate tables</b>. Tap a <b>column heading</b> to sort by it (tap again = reverse); <b>“as entered”</b> restores the original order. The <b>search field</b> shows only matching materials. The selection lists use the same sorting.</li>
   </ul>
   <p>Important: every name must be <b>unique</b>. If you have the same material in two sizes, add the size to the thickness, e.g. “5mm 3100×1530” and “5mm 3100×2100”. The <b>“Note”</b> column reports duplicate names and missing values.</p>
@@ -2373,7 +2460,7 @@ function viewHilfeEN() {
   </ol>
   <h3>3. Calculate sheets (“Sheets” tab)</h3>
   <ol>
-    <li>Check the settings at the top: kerf, edge trim per side, default waste allowance, circle allowance and the <b>cutting mode</b>.</li>
+    <li>Check the settings at the top: kerf, edge trim per side, default waste allowance, circle allowance and the <b>cutting mode</b>. Under <b>“Trim at”</b> tick <b>“all round”</b> (all four edges) or the single edges that are trimmed (top/bottom = long edges, left/right = short edges) – e.g. untick an edge that is already clean.</li>
     <li><b>Circle layout:</b> “automatic” chooses the best, “as squares” for cutting with a saw, “staggered” (honeycomb) for CNC or jigsaw.</li>
     <li><b>Leftover piece:</b> decides where the leftover remains on the last sheet – “full width (end of sheet)” places the parts at the start of the sheet, leaving e.g. half the sheet length at full width; “full length (strip)” leaves a long strip; “automatic” takes the largest leftover. The size of the free leftover is shown below each plan.</li>
     <li>For each item enter name, shape (rectangle or circle), length or diameter, width and quantity.</li>
@@ -2418,7 +2505,7 @@ function viewHilfeEN() {
     <li>Clearing the browser data also deletes the saved data. Back up important jobs as a project file.</li>
     <li><b>Storage on this device:</b> <span id="storeState">checking …</span></li>
     <li>Language: the <b>“Deutsch”</b> button at the top switches the app back to German.</li>
-    <li><b>Theme:</b> at the top (on a phone in the menu ☰) choose <b>Automatic</b> (like the device), <b>Light</b> or <b>Dark</b>, plus an accent colour. The choice applies to this device; printouts are always light.</li>
+    <li><b>Theme:</b> at the top (on a phone in the menu ☰) choose <b>Automatic</b> (like the device), <b>Light</b> or <b>Dark</b>, plus an accent colour, the <b>background colour</b> of the page and the colour of the <b>surfaces and input fields</b> (e.g. “Warm (wood tone)” or “Light & clear” without yellow fields). All colours work in light and dark. The choice applies to this device; printouts are always light.</li>
   </ul>
   </section>
   <section class="panel"><h2>How is it optimised?</h2>
@@ -2442,19 +2529,25 @@ function applyPrintMode() {
 window.addEventListener("beforeprint", applyPrintMode);
 /* ---- Design: hell / dunkel / automatisch und Akzentfarbe (je Gerät gespeichert) ---- */
 const THEME_KEY = STORE_KEY + "-design";
-const DESIGN = (() => { try { return Object.assign({ theme: "auto", accent: "petrol" }, JSON.parse(localStorage.getItem(THEME_KEY) || "{}")); } catch (e) { return { theme: "auto", accent: "petrol" }; } })();
+const DESIGN = (() => { const d = { theme: "auto", accent: "petrol", bg: "standard", surf: "standard" }; try { return Object.assign(d, JSON.parse(localStorage.getItem(THEME_KEY) || "{}")); } catch (e) { return d; } })();
 function applyDesign() {
   const r = document.documentElement;
   if (DESIGN.theme === "light" || DESIGN.theme === "dark") r.setAttribute("data-theme", DESIGN.theme); else r.removeAttribute("data-theme");
   if (DESIGN.accent && DESIGN.accent !== "petrol") r.setAttribute("data-accent", DESIGN.accent); else r.removeAttribute("data-accent");
-  const ts = $("#themeSel"), as = $("#accentSel"); if (!ts || !as) return;
+  if (DESIGN.bg && DESIGN.bg !== "standard") r.setAttribute("data-bg", DESIGN.bg); else r.removeAttribute("data-bg");
+  if (DESIGN.surf && DESIGN.surf !== "standard") r.setAttribute("data-surf", DESIGN.surf); else r.removeAttribute("data-surf");
+  const ts = $("#themeSel"), as = $("#accentSel"), bs = $("#bgSel"), ss = $("#surfSel"); if (!ts || !as) return;
+  const opts = (list, cur) => list.map(([v, tx]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${t(tx)}</option>`).join("");
+  bs.innerHTML = opts([["standard", "Standard"], ["sand", "Sand"], ["holz", "Holz"], ["beton", "Beton"], ["nachtblau", "Nachtblau"], ["mint", "Mint"], ["weiss", "Weiß / Schwarz"]], DESIGN.bg);
+  ss.innerHTML = opts([["standard", "Standard (gelbe Eingabefelder)"], ["klar", "Hell & klar"], ["warm", "Warm (Holzton)"], ["kuehl", "Kühl (Blau)"], ["salbei", "Salbei (Grün)"]], DESIGN.surf);
+  for (const [id, tx] of [["#lblTheme", "Darstellung"], ["#lblAccent", "Akzentfarbe"], ["#lblBg", "Hintergrund"], ["#lblSurf", "Flächen und Eingabefelder"], ["#lblPreview", "Vorschau"]]) { const e = $(id); if (e) e.textContent = t(tx); }
   ts.innerHTML = [["auto", "Automatisch (wie Gerät)"], ["light", "Hell"], ["dark", "Dunkel"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.theme === v ? "selected" : ""}>${t(tx)}</option>`).join("");
   as.innerHTML = [["petrol", "Petrol"], ["blau", "Blau"], ["gruen", "Grün"], ["orange", "Orange"], ["violett", "Violett"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.accent === v ? "selected" : ""}>● ${t(tx)}</option>`).join("");
-  ts.setAttribute("aria-label", t("Darstellung")); as.setAttribute("aria-label", t("Akzentfarbe"));
   const dl = $("#designLbl"); if (dl) dl.textContent = t("Design");
 }
 document.addEventListener("change", ev => {
-  if (ev.target.id === "themeSel") DESIGN.theme = ev.target.value; else if (ev.target.id === "accentSel") DESIGN.accent = ev.target.value; else return;
+  const map = { themeSel: "theme", accentSel: "accent", bgSel: "bg", surfSel: "surf" }, key = map[ev.target.id]; if (!key) return;
+  DESIGN[key] = ev.target.value;
   try { localStorage.setItem(THEME_KEY, JSON.stringify(DESIGN)); } catch (e) {}
   applyDesign();
 });
@@ -2462,6 +2555,7 @@ applyDesign();
 /* ---- Menü ☰ (Handy): Knöpfe der Kopfzeile auf- und zuklappen ---- */
 $("#btnMenu").onclick = ev => { ev.stopPropagation(); const h = document.querySelector("header.app"), open = !h.classList.contains("menu-open"); h.classList.toggle("menu-open", open); $("#btnMenu").setAttribute("aria-expanded", open); };
 document.addEventListener("click", ev => {
+  const db = $("#designBox"); if (db && db.open && !ev.target.closest("#designBox") && !document.querySelector("header.app").classList.contains("menu-open")) db.open = false;
   const h = document.querySelector("header.app"); if (!h.classList.contains("menu-open")) return;
   const inMenu = ev.target.closest("#appActions");
   if (!inMenu || ev.target.closest("#appActions button")) { h.classList.remove("menu-open"); $("#btnMenu").setAttribute("aria-expanded", "false"); }
