@@ -326,36 +326,48 @@ td.c-del { white-space: nowrap }
 @media print { :root { --accent: #0D9488; --accent-ink: #0F766E } }
 
 /* ---- Design: Hintergrund und Flächen ---- */
-:root[data-bg="sand"] { --bg: #EFE7DA }
-@media (prefers-color-scheme: dark) { :root[data-bg="sand"]:not([data-theme="light"]) { --bg: #1C1812 } }
-:root[data-bg="sand"][data-theme="dark"] { --bg: #1C1812 }
-:root[data-bg="holz"] { --bg: #E3D3BC }
-@media (prefers-color-scheme: dark) { :root[data-bg="holz"]:not([data-theme="light"]) { --bg: #241A12 } }
-:root[data-bg="holz"][data-theme="dark"] { --bg: #241A12 }
-:root[data-bg="beton"] { --bg: #D9DCDF }
-@media (prefers-color-scheme: dark) { :root[data-bg="beton"]:not([data-theme="light"]) { --bg: #16181B } }
-:root[data-bg="beton"][data-theme="dark"] { --bg: #16181B }
-:root[data-bg="nachtblau"] { --bg: #DCE6F2 }
-@media (prefers-color-scheme: dark) { :root[data-bg="nachtblau"]:not([data-theme="light"]) { --bg: #0A1730 } }
-:root[data-bg="nachtblau"][data-theme="dark"] { --bg: #0A1730 }
-:root[data-bg="mint"] { --bg: #E2F1EA }
-@media (prefers-color-scheme: dark) { :root[data-bg="mint"]:not([data-theme="light"]) { --bg: #0C1C16 } }
-:root[data-bg="mint"][data-theme="dark"] { --bg: #0C1C16 }
+:root[data-bg="sand"] { --bg: #E6CF9F }
+@media (prefers-color-scheme: dark) { :root[data-bg="sand"]:not([data-theme="light"]) { --bg: #2E2414 } }
+:root[data-bg="sand"][data-theme="dark"] { --bg: #2E2414 }
+:root[data-bg="holz"] { --bg: #C99E6E }
+@media (prefers-color-scheme: dark) { :root[data-bg="holz"]:not([data-theme="light"]) { --bg: #3B2714 } }
+:root[data-bg="holz"][data-theme="dark"] { --bg: #3B2714 }
+:root[data-bg="beton"] { --bg: #B3BAC3 }
+@media (prefers-color-scheme: dark) { :root[data-bg="beton"]:not([data-theme="light"]) { --bg: #24292F } }
+:root[data-bg="beton"][data-theme="dark"] { --bg: #24292F }
+:root[data-bg="nachtblau"] { --bg: #94B4E0 }
+@media (prefers-color-scheme: dark) { :root[data-bg="nachtblau"]:not([data-theme="light"]) { --bg: #0A2150 } }
+:root[data-bg="nachtblau"][data-theme="dark"] { --bg: #0A2150 }
+:root[data-bg="mint"] { --bg: #9FDBBF }
+@media (prefers-color-scheme: dark) { :root[data-bg="mint"]:not([data-theme="light"]) { --bg: #08301F } }
+:root[data-bg="mint"][data-theme="dark"] { --bg: #08301F }
+:root[data-bg="terrakotta"] { --bg: #E3A68C }
+@media (prefers-color-scheme: dark) { :root[data-bg="terrakotta"]:not([data-theme="light"]) { --bg: #3F1C12 } }
+:root[data-bg="terrakotta"][data-theme="dark"] { --bg: #3F1C12 }
+:root[data-bg="lavendel"] { --bg: #C2B3EC }
+@media (prefers-color-scheme: dark) { :root[data-bg="lavendel"]:not([data-theme="light"]) { --bg: #241A47 } }
+:root[data-bg="lavendel"][data-theme="dark"] { --bg: #241A47 }
 :root[data-bg="weiss"] { --bg: #FFFFFF }
 @media (prefers-color-scheme: dark) { :root[data-bg="weiss"]:not([data-theme="light"]) { --bg: #000000 } }
 :root[data-bg="weiss"][data-theme="dark"] { --bg: #000000 }
-:root[data-surf="klar"] { --surface: #FFFFFF; --surface-2: #F8FAFC; --line: #E5E7EB; --input: #F1F5F9 }
+:root[data-surf="klar"] { --surface: #FFFFFF; --surface-2: #EEF2F6; --line: #C3CCD7; --input: #E3E9F0 }
 @media (prefers-color-scheme: dark) { :root[data-surf="klar"]:not([data-theme="light"]) { --surface: #1F2937; --surface-2: #374151; --line: #4B5563; --input: #111827 } }
 :root[data-surf="klar"][data-theme="dark"] { --surface: #1F2937; --surface-2: #374151; --line: #4B5563; --input: #111827 }
-:root[data-surf="warm"] { --surface: #FFFBF5; --surface-2: #F5EBDD; --line: #E7D8C3; --input: #FFF3D6 }
-@media (prefers-color-scheme: dark) { :root[data-surf="warm"]:not([data-theme="light"]) { --surface: #2A2118; --surface-2: #3A2E22; --line: #4A3B2C; --input: #3B2F1E } }
-:root[data-surf="warm"][data-theme="dark"] { --surface: #2A2118; --surface-2: #3A2E22; --line: #4A3B2C; --input: #3B2F1E }
-:root[data-surf="kuehl"] { --surface: #F8FBFF; --surface-2: #E8F1FB; --line: #D3E2F2; --input: #E6F0FF }
-@media (prefers-color-scheme: dark) { :root[data-surf="kuehl"]:not([data-theme="light"]) { --surface: #13203A; --surface-2: #1C2C4A; --line: #2A3D60; --input: #16264A } }
-:root[data-surf="kuehl"][data-theme="dark"] { --surface: #13203A; --surface-2: #1C2C4A; --line: #2A3D60; --input: #16264A }
-:root[data-surf="salbei"] { --surface: #F7FBF8; --surface-2: #E6F2EA; --line: #D1E6D8; --input: #E8F6EC }
-@media (prefers-color-scheme: dark) { :root[data-surf="salbei"]:not([data-theme="light"]) { --surface: #15241C; --surface-2: #1F3329; --line: #2C4638; --input: #18301F } }
-:root[data-surf="salbei"][data-theme="dark"] { --surface: #15241C; --surface-2: #1F3329; --line: #2C4638; --input: #18301F }
+:root[data-surf="warm"] { --surface: #FFF1D6; --surface-2: #F0D6A8; --line: #D6AE72; --input: #FFE2A6 }
+@media (prefers-color-scheme: dark) { :root[data-surf="warm"]:not([data-theme="light"]) { --surface: #3A2A18; --surface-2: #523B22; --line: #7A5833; --input: #4A3419 } }
+:root[data-surf="warm"][data-theme="dark"] { --surface: #3A2A18; --surface-2: #523B22; --line: #7A5833; --input: #4A3419 }
+:root[data-surf="kuehl"] { --surface: #E6F0FF; --surface-2: #C7DCFA; --line: #93B7EA; --input: #CFE3FF }
+@media (prefers-color-scheme: dark) { :root[data-surf="kuehl"]:not([data-theme="light"]) { --surface: #132B59; --surface-2: #1D3D7A; --line: #2F58A3; --input: #163470 } }
+:root[data-surf="kuehl"][data-theme="dark"] { --surface: #132B59; --surface-2: #1D3D7A; --line: #2F58A3; --input: #163470 }
+:root[data-surf="salbei"] { --surface: #E5F5EB; --surface-2: #C2E6CF; --line: #8FCAA6; --input: #CDEFD9 }
+@media (prefers-color-scheme: dark) { :root[data-surf="salbei"]:not([data-theme="light"]) { --surface: #14382B; --surface-2: #1E4D3C; --line: #2D6E56; --input: #184434 } }
+:root[data-surf="salbei"][data-theme="dark"] { --surface: #14382B; --surface-2: #1E4D3C; --line: #2D6E56; --input: #184434 }
+:root[data-surf="rose"] { --surface: #FFECEF; --surface-2: #F7CDD4; --line: #E49AA7; --input: #FDD9DF }
+@media (prefers-color-scheme: dark) { :root[data-surf="rose"]:not([data-theme="light"]) { --surface: #3F1A22; --surface-2: #5A2633; --line: #80394A; --input: #4C1F2A } }
+:root[data-surf="rose"][data-theme="dark"] { --surface: #3F1A22; --surface-2: #5A2633; --line: #80394A; --input: #4C1F2A }
+:root[data-surf="lavendel"] { --surface: #F1ECFF; --surface-2: #D9CEFA; --line: #B19CEF; --input: #E3D9FF }
+@media (prefers-color-scheme: dark) { :root[data-surf="lavendel"]:not([data-theme="light"]) { --surface: #221A4A; --surface-2: #2F2566; --line: #46378F; --input: #2A2058 } }
+:root[data-surf="lavendel"][data-theme="dark"] { --surface: #221A4A; --surface-2: #2F2566; --line: #46378F; --input: #2A2058 }
 @media print { :root { --bg: #fff; --surface: #fff; --surface-2: #F1F5F9; --line: #CBD5E1 } }
 .design-dd { position: relative; margin-right: 6px }
 .design-dd > summary { list-style: none; cursor: pointer; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; color: var(--head-fg); white-space: nowrap }
@@ -427,7 +439,7 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Hintergrund": "Background", "Flächen und Eingabefelder": "Surfaces and input fields", "Vorschau": "Preview", "Sand": "Sand", "Holz": "Wood", "Beton": "Concrete", "Nachtblau": "Night blue", "Mint": "Mint", "Weiß / Schwarz": "White / black",
+  "Verschnittoptimierung": "Cutting Optimizer", "Terrakotta": "Terracotta", "Lavendel": "Lavender", "Rosé": "Rose", "Hintergrund": "Background", "Flächen und Eingabefelder": "Surfaces and input fields", "Vorschau": "Preview", "Sand": "Sand", "Holz": "Wood", "Beton": "Concrete", "Nachtblau": "Night blue", "Mint": "Mint", "Weiß / Schwarz": "White / black",
   "Standard (gelbe Eingabefelder)": "Default (yellow input fields)", "Hell & klar": "Light & clear", "Warm (Holzton)": "Warm (wood tone)", "Kühl (Blau)": "Cool (blue)", "Salbei (Grün)": "Sage (green)", "umlaufend": "all round", "Kunststoff": "Plastic", "Besäumen an": "Trim at", "oben": "top", "unten": "bottom", "links": "left", "rechts": "right", "oben/unten = Längskanten, links/rechts = Stirnkanten der Platte": "top/bottom = long edges, left/right = short edges of the sheet", "Materialart": "Material type", "Material in „{a}“ verschoben.": "Material moved to “{a}”.", "Design": "Theme", "Darstellung": "Appearance", "Akzentfarbe": "Accent colour", "Automatisch (wie Gerät)": "Automatic (like device)", "Hell": "Light", "Dunkel": "Dark", "Petrol": "Teal", "Blau": "Blue", "Grün": "Green", "Orange": "Orange", "Violett": "Violet", "Projektname eingeben": "Enter project name", "Menü": "Menu", "Richtung umkehren": "Reverse direction", "Stangen-Materialien": "Bar materials", "Platten-Materialien": "Sheet materials", "Sortieren nach": "Sort by", "Suchen": "Search", "z. B. Pappel 10": "e.g. poplar 10",
   "Sortierung": "Sorting", "nach": "by", "absteigend": "descending", "aufsteigend": "ascending", "wie eingegeben": "as entered", "wie eingegeben – zum Sortieren auf eine Spaltenüberschrift tippen": "as entered – tap a column heading to sort",
   "{v} von {n}": "{v} of {n}", "Noch keine Materialien dieser Art.": "No materials of this type yet.", "Stärke": "Thickness", "Querschnitt": "Section", "Plan bearbeiten": "Edit plan", "Bearbeiten beenden": "Finish editing", "Von Hand bearbeiteter Plan": "Manually edited plan",
@@ -2538,8 +2550,8 @@ function applyDesign() {
   if (DESIGN.surf && DESIGN.surf !== "standard") r.setAttribute("data-surf", DESIGN.surf); else r.removeAttribute("data-surf");
   const ts = $("#themeSel"), as = $("#accentSel"), bs = $("#bgSel"), ss = $("#surfSel"); if (!ts || !as) return;
   const opts = (list, cur) => list.map(([v, tx]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${t(tx)}</option>`).join("");
-  bs.innerHTML = opts([["standard", "Standard"], ["sand", "Sand"], ["holz", "Holz"], ["beton", "Beton"], ["nachtblau", "Nachtblau"], ["mint", "Mint"], ["weiss", "Weiß / Schwarz"]], DESIGN.bg);
-  ss.innerHTML = opts([["standard", "Standard (gelbe Eingabefelder)"], ["klar", "Hell & klar"], ["warm", "Warm (Holzton)"], ["kuehl", "Kühl (Blau)"], ["salbei", "Salbei (Grün)"]], DESIGN.surf);
+  bs.innerHTML = opts([["standard", "Standard"], ["sand", "Sand"], ["holz", "Holz"], ["beton", "Beton"], ["nachtblau", "Nachtblau"], ["mint", "Mint"], ["terrakotta", "Terrakotta"], ["lavendel", "Lavendel"], ["weiss", "Weiß / Schwarz"]], DESIGN.bg);
+  ss.innerHTML = opts([["standard", "Standard (gelbe Eingabefelder)"], ["klar", "Hell & klar"], ["warm", "Warm (Holzton)"], ["kuehl", "Kühl (Blau)"], ["salbei", "Salbei (Grün)"], ["rose", "Rosé"], ["lavendel", "Lavendel"]], DESIGN.surf);
   for (const [id, tx] of [["#lblTheme", "Darstellung"], ["#lblAccent", "Akzentfarbe"], ["#lblBg", "Hintergrund"], ["#lblSurf", "Flächen und Eingabefelder"], ["#lblPreview", "Vorschau"]]) { const e = $(id); if (e) e.textContent = t(tx); }
   ts.innerHTML = [["auto", "Automatisch (wie Gerät)"], ["light", "Hell"], ["dark", "Dunkel"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.theme === v ? "selected" : ""}>${t(tx)}</option>`).join("");
   as.innerHTML = [["petrol", "Petrol"], ["blau", "Blau"], ["gruen", "Grün"], ["orange", "Orange"], ["violett", "Violett"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.accent === v ? "selected" : ""}>● ${t(tx)}</option>`).join("");
