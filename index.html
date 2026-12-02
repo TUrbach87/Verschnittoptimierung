@@ -298,6 +298,25 @@ td.c-del { white-space: nowrap }
   #btnMenu { order: 3 } #btnMenu span { display: none }
   main { padding-block: 10px 30px }
 }
+
+/* ---- Design: Akzentfarben (hell / dunkel) und Auswahl im Menü ---- */
+:root[data-accent="blau"] { --accent: #2563EB; --accent-ink: #1D4ED8; --accent-soft: #DBEAFE }
+@media (prefers-color-scheme: dark) { :root[data-accent="blau"]:not([data-theme="light"]) { --accent: #3B82F6; --accent-ink: #93C5FD; --accent-soft: #1E3A8A } }
+:root[data-accent="blau"][data-theme="dark"] { --accent: #3B82F6; --accent-ink: #93C5FD; --accent-soft: #1E3A8A }
+:root[data-accent="gruen"] { --accent: #16A34A; --accent-ink: #15803D; --accent-soft: #DCFCE7 }
+@media (prefers-color-scheme: dark) { :root[data-accent="gruen"]:not([data-theme="light"]) { --accent: #22C55E; --accent-ink: #86EFAC; --accent-soft: #14532D } }
+:root[data-accent="gruen"][data-theme="dark"] { --accent: #22C55E; --accent-ink: #86EFAC; --accent-soft: #14532D }
+:root[data-accent="orange"] { --accent: #EA580C; --accent-ink: #C2410C; --accent-soft: #FFEDD5 }
+@media (prefers-color-scheme: dark) { :root[data-accent="orange"]:not([data-theme="light"]) { --accent: #F97316; --accent-ink: #FDBA74; --accent-soft: #7C2D12 } }
+:root[data-accent="orange"][data-theme="dark"] { --accent: #F97316; --accent-ink: #FDBA74; --accent-soft: #7C2D12 }
+:root[data-accent="violett"] { --accent: #7C3AED; --accent-ink: #6D28D9; --accent-soft: #EDE9FE }
+@media (prefers-color-scheme: dark) { :root[data-accent="violett"]:not([data-theme="light"]) { --accent: #8B5CF6; --accent-ink: #C4B5FD; --accent-soft: #4C1D95 } }
+:root[data-accent="violett"][data-theme="dark"] { --accent: #8B5CF6; --accent-ink: #C4B5FD; --accent-soft: #4C1D95 }
+.design { display: flex; align-items: center; gap: 6px; margin-right: 6px }
+.design label { color: var(--head-muted); font-size: 12px }
+.design select { background: #1E293B; border: 1px solid #334155; color: var(--head-fg); border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px }
+@media (max-width: 720px), (max-height: 520px) { .design { flex-wrap: wrap; margin: 0 0 4px } .design label { flex: 1 1 100% } .design select { flex: 1 1 45%; font-size: 15px; padding: 8px } }
+@media print { :root { --accent: #0D9488; --accent-ink: #0F766E } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0F172A">
@@ -315,6 +334,7 @@ td.c-del { white-space: nowrap }
     <button id="btnMenu" type="button" aria-expanded="false" aria-controls="appActions" title="Menü">☰ <span id="btnMenuTxt">Menü</span></button>
     <div class="actions" id="appActions">
       <div class="proj"><label for="projName" id="projLbl">Projekt</label><input id="projName" placeholder="Projektname eingeben" autocomplete="off" maxlength="80"></div>
+      <div class="design"><label for="themeSel" id="designLbl">Design</label><select id="themeSel" aria-label="Darstellung"></select><select id="accentSel" aria-label="Akzentfarbe"></select></div>
       <button id="btnSave" class="file-only dl-ok" type="button" title="Projekt als Datei speichern">Projekt speichern</button>
       <button id="btnOpen" type="button" title="Gespeichertes Projekt öffnen">Projekt öffnen</button>
       <button id="btnShare" type="button" title="Projekt als Link oder Datei weitergeben">Teilen</button>
@@ -351,7 +371,7 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Projektname eingeben": "Enter project name", "Menü": "Menu", "Richtung umkehren": "Reverse direction", "Stangen-Materialien": "Bar materials", "Platten-Materialien": "Sheet materials", "Sortieren nach": "Sort by", "Suchen": "Search", "z. B. Pappel 10": "e.g. poplar 10",
+  "Verschnittoptimierung": "Cutting Optimizer", "Design": "Theme", "Darstellung": "Appearance", "Akzentfarbe": "Accent colour", "Automatisch (wie Gerät)": "Automatic (like device)", "Hell": "Light", "Dunkel": "Dark", "Petrol": "Teal", "Blau": "Blue", "Grün": "Green", "Orange": "Orange", "Violett": "Violet", "Projektname eingeben": "Enter project name", "Menü": "Menu", "Richtung umkehren": "Reverse direction", "Stangen-Materialien": "Bar materials", "Platten-Materialien": "Sheet materials", "Sortieren nach": "Sort by", "Suchen": "Search", "z. B. Pappel 10": "e.g. poplar 10",
   "Sortierung": "Sorting", "nach": "by", "absteigend": "descending", "aufsteigend": "ascending", "wie eingegeben": "as entered", "wie eingegeben – zum Sortieren auf eine Spaltenüberschrift tippen": "as entered – tap a column heading to sort",
   "{v} von {n}": "{v} of {n}", "Noch keine Materialien dieser Art.": "No materials of this type yet.", "Stärke": "Thickness", "Querschnitt": "Section", "Plan bearbeiten": "Edit plan", "Bearbeiten beenden": "Finish editing", "Von Hand bearbeiteter Plan": "Manually edited plan",
   "Die Eingaben wurden danach geändert – der Plan passt evtl. nicht mehr.": "The input was changed afterwards – the plan may no longer fit.", "Stückzahlen stimmen nicht:": "Quantities do not match:", "Pos {p}: {h} statt {n}": "Pos {p}: {h} instead of {n}",
@@ -1476,6 +1496,7 @@ function viewHilfe() {
     <li>Wer die Browserdaten löscht, löscht auch den gespeicherten Stand. Wichtige Aufträge daher als Projektdatei sichern.</li>
     <li><b>Speicher auf diesem Gerät:</b> <span id="storeState">wird geprüft …</span></li>
     <li>Sprache: Der Knopf <b>„English“</b> oben stellt die App auf Englisch um.</li>
+    <li><b>Design:</b> oben (am Handy im Menü ☰) zwischen <b>Automatisch</b> (wie das Gerät), <b>Hell</b> und <b>Dunkel</b> wählen, dazu eine Akzentfarbe. Die Wahl gilt für dieses Gerät; der Ausdruck bleibt immer hell.</li>
   </ul>
   </section>
   <section class="panel"><h2>Wie wird optimiert?</h2>
@@ -2313,7 +2334,7 @@ function applyLang() {
   set("#btnExample", "Beispiel laden");
   set("#tab-stangen", "Stangen"); set("#tab-platten", "Platten"); set("#tab-reste", "Reste"); set("#tab-materialien", "Materialien"); set("#tab-rechner", "Rechner"); set("#tab-hilfe", "Hilfe");
   set("#dlgNo", "Abbrechen");
-  set("#projLbl", "Projekt"); const pn = $("#projName"); if (pn) pn.placeholder = t("Projektname eingeben");
+  set("#projLbl", "Projekt"); applyDesign(); const pn = $("#projName"); if (pn) pn.placeholder = t("Projektname eingeben");
   const bm = $("#btnMenuTxt"); if (bm) bm.textContent = t("Menü"); $("#btnMenu").title = t("Menü");
   const bl = $("#btnLang"); bl.textContent = LANG === "en" ? "Deutsch" : "English"; bl.title = t("Sprache / Language");
 }
@@ -2397,6 +2418,7 @@ function viewHilfeEN() {
     <li>Clearing the browser data also deletes the saved data. Back up important jobs as a project file.</li>
     <li><b>Storage on this device:</b> <span id="storeState">checking …</span></li>
     <li>Language: the <b>“Deutsch”</b> button at the top switches the app back to German.</li>
+    <li><b>Theme:</b> at the top (on a phone in the menu ☰) choose <b>Automatic</b> (like the device), <b>Light</b> or <b>Dark</b>, plus an accent colour. The choice applies to this device; printouts are always light.</li>
   </ul>
   </section>
   <section class="panel"><h2>How is it optimised?</h2>
@@ -2418,6 +2440,25 @@ function applyPrintMode() {
   st.textContent = compact ? "@page { size: A4 portrait; margin: 8mm }" : "@page { size: A4 landscape; margin: 10mm }";
 }
 window.addEventListener("beforeprint", applyPrintMode);
+/* ---- Design: hell / dunkel / automatisch und Akzentfarbe (je Gerät gespeichert) ---- */
+const THEME_KEY = STORE_KEY + "-design";
+const DESIGN = (() => { try { return Object.assign({ theme: "auto", accent: "petrol" }, JSON.parse(localStorage.getItem(THEME_KEY) || "{}")); } catch (e) { return { theme: "auto", accent: "petrol" }; } })();
+function applyDesign() {
+  const r = document.documentElement;
+  if (DESIGN.theme === "light" || DESIGN.theme === "dark") r.setAttribute("data-theme", DESIGN.theme); else r.removeAttribute("data-theme");
+  if (DESIGN.accent && DESIGN.accent !== "petrol") r.setAttribute("data-accent", DESIGN.accent); else r.removeAttribute("data-accent");
+  const ts = $("#themeSel"), as = $("#accentSel"); if (!ts || !as) return;
+  ts.innerHTML = [["auto", "Automatisch (wie Gerät)"], ["light", "Hell"], ["dark", "Dunkel"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.theme === v ? "selected" : ""}>${t(tx)}</option>`).join("");
+  as.innerHTML = [["petrol", "Petrol"], ["blau", "Blau"], ["gruen", "Grün"], ["orange", "Orange"], ["violett", "Violett"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.accent === v ? "selected" : ""}>● ${t(tx)}</option>`).join("");
+  ts.setAttribute("aria-label", t("Darstellung")); as.setAttribute("aria-label", t("Akzentfarbe"));
+  const dl = $("#designLbl"); if (dl) dl.textContent = t("Design");
+}
+document.addEventListener("change", ev => {
+  if (ev.target.id === "themeSel") DESIGN.theme = ev.target.value; else if (ev.target.id === "accentSel") DESIGN.accent = ev.target.value; else return;
+  try { localStorage.setItem(THEME_KEY, JSON.stringify(DESIGN)); } catch (e) {}
+  applyDesign();
+});
+applyDesign();
 /* ---- Menü ☰ (Handy): Knöpfe der Kopfzeile auf- und zuklappen ---- */
 $("#btnMenu").onclick = ev => { ev.stopPropagation(); const h = document.querySelector("header.app"), open = !h.classList.contains("menu-open"); h.classList.toggle("menu-open", open); $("#btnMenu").setAttribute("aria-expanded", open); };
 document.addEventListener("click", ev => {
