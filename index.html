@@ -653,7 +653,9 @@ function loadProject() {
 function normalize(p) {
   const d = exampleProject();
   p.settings = Object.assign({}, d.settings, p.settings || {});
-  p.materials = p.materials || []; p.bars = p.bars || []; p.panels = p.panels || []; p.rests = p.rests || []; p.manual = p.manual || {}; p.name = typeof p.name === "string" ? p.name : "";
+  // leere Einträge (z. B. aus beschädigten oder alten Projektdateien) aussortieren
+  const objs = l => Array.isArray(l) ? l.filter(r => r && typeof r === "object") : [];
+  p.materials = objs(p.materials); p.bars = objs(p.bars); p.panels = objs(p.panels); p.rests = objs(p.rests); p.manual = p.manual || {}; p.name = typeof p.name === "string" ? p.name : "";
   return p;
 }
 
@@ -1644,7 +1646,8 @@ function renderResStangen(R) {
     }
     if (edB) h += `<div class="barrow newbar" data-mi="${x._mi}" data-bi="new"><span class="lbl">+</span><svg viewBox="0 0 1000 30" preserveAspectRatio="none" data-sc="${1000 / maxL}"><rect x="0" y="2" width="${x.L * 1000 / maxL}" height="26" fill="none" stroke="var(--muted)" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/><text x="${x.L * 500 / maxL}" y="19.5" text-anchor="middle" font-size="11" fill="var(--muted)" class="svg-text">${t("hierher ziehen = neue Stange")}</text></svg><span class="rest"></span></div>`;
     const pos = [...new Set(x.bars.flatMap(b => b.cuts.map(c => c.pos)))].sort((a, b) => a - b);
-    h += `<div class="legend">${pos.map(p => { const r = P.bars[p - 1]; return `<span><i style="background:${colorOf(p)}"></i>${t("Pos")} ${p}: ${esc(r.name || "")} ${fmt(num(r.len))} mm</span>`; }).join("")}</div></div>`;
+    // Legende: Bezeichnung und Länge aus der Eingabezeile – fehlt die Zeile (z. B. gelöscht nach Handbearbeitung), aus dem Zuschnitt selbst
+    h += `<div class="legend">${pos.map(p => { const r = P.bars[p - 1], c = x.bars.flatMap(b => b.cuts).find(q => q.pos === p) || {}; const nm = r ? r.name : c.name, ln = r ? num(r.len) : c.len; return `<span><i style="background:${colorOf(p)}"></i>${t("Pos")} ${p}: ${esc(nm || "")} ${fmt(ln)} mm</span>`; }).join("")}</div></div>`;
   }
   el.innerHTML = h + "</div>";
   $("#btnPrint").onclick = () => window.print();
@@ -1724,6 +1727,7 @@ function snapshot1D(R) {
 function qtyDiff(list, status, counts) {
   const diff = [];
   list.forEach((r, i) => { const need = status[i] === "OK" ? Math.floor(num(r.qty) || 0) : 0, have = counts[i + 1] || 0; if (need !== have) diff.push({ pos: i + 1, need, have }); });
+  for (const k of Object.keys(counts)) if (+k > list.length && counts[k]) diff.push({ pos: +k, need: 0, have: counts[k] });   // Zeile inzwischen gelöscht
   return diff;
 }
 function overlap2D(a, b, k) {
