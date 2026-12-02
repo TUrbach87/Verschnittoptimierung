@@ -203,6 +203,12 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
 .area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+tr[hidden], td[hidden] { display: none !important }
+.mat-block { margin-top: 16px } .mat-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--accent-ink); font-size: 15px }
+.mat-tools { align-items: flex-end } .mat-sortctl { display: flex; gap: 6px; align-items: center } .mat-sortctl select { border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); border-radius: 5px; padding: 5px 7px; min-width: 170px } .mat-search input { width: 240px } .mat-sortinfo { font-size: 13px; padding: 6px 0 }
+.sortbtn { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: 0; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap }
+.sortbtn .sortarr { opacity: .45; font-size: 10px } .sortbtn.on .sortarr { opacity: 1; color: var(--accent) } .sortbtn:hover { text-decoration: underline }
+@media (max-width: 720px) { .mat-tools .mat-search input { width: 100% } .mat-tools .field.mat-search { flex: 1 1 100% } .mat-sortctl .btn { white-space: nowrap } }
 .manual-note { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 12px; margin: 8px 0; border: 1px solid #F59E0B; border-radius: 8px; background: color-mix(in srgb, #F59E0B 10%, var(--surface)) }
 .edit-hint { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 6px 6px 0; font-size: 13px }
 .edit-bar { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); box-shadow: 0 6px 20px rgba(0,0,0,.25) }
@@ -264,6 +270,34 @@ td.c-del { white-space: nowrap }
   .sheet { padding: 10px }
 }
 
+
+/* ---- Projektname und Menü ---- */
+.proj { display: flex; align-items: center; gap: 6px; margin-right: 6px }
+.proj label { color: var(--head-muted); font-size: 12px }
+.proj input { width: 220px; background: #1E293B; border: 1px solid #334155; color: var(--head-fg); border-radius: 6px; padding: 5px 8px; font: inherit }
+.proj input::placeholder { color: #64748B }
+.brand .pname { display: none; color: var(--head-fg); font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45vw }
+#btnMenu { display: none; background: transparent; border: 1px solid #334155; color: var(--head-fg); border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; align-items: center; gap: 6px }
+.print-proj { display: block; font-size: 1.15em; margin-bottom: 1mm }
+@media (max-width: 720px), (max-height: 520px) {
+  header.app .app-top { flex-wrap: nowrap; gap: 8px }
+  .brand { min-width: 0; flex: 1 1 auto } .brand .pname { display: inline }
+  #btnMenu { display: inline-flex; flex: none }
+  header.app .actions { display: none; position: absolute; top: calc(100% - 2px); right: max(8px, env(safe-area-inset-right, 0px)); left: auto; width: min(320px, calc(100vw - 16px)); z-index: 40;
+    flex-direction: column; flex-wrap: nowrap; gap: 6px; padding: 10px; background: var(--head); border: 1px solid #334155; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); max-height: calc(100vh - 80px); overflow-y: auto }
+  header.app.menu-open .actions { display: flex }
+  header.app .actions button { width: 100%; text-align: left; padding: 9px 12px; font-size: 15px }
+  .proj { flex-direction: column; align-items: stretch; margin: 0 0 4px } .proj input { width: 100%; font-size: 16px; padding: 8px 10px }
+}
+@media (max-height: 520px) {
+  /* Querformat am Handy: Titel, Reiter und Menü in einer schmalen Zeile */
+  header.app { display: flex; align-items: center; gap: 10px; padding-top: 2px; padding-bottom: 0 }
+  header.app .app-top { display: contents }
+  .brand { order: 1; flex: 0 1 auto; max-width: 32vw } .brand h1 { font-size: 15px } #savedInfo { display: none }
+  nav.tabs { order: 2; flex: 1 1 auto; min-width: 0; margin-top: 0 } nav.tabs button { padding: 9px 11px 10px }
+  #btnMenu { order: 3 } #btnMenu span { display: none }
+  main { padding-block: 10px 30px }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0F172A">
@@ -277,8 +311,10 @@ td.c-del { white-space: nowrap }
 <body>
 <header class="app">
   <div class="app-top">
-    <div class="brand"><h1 id="appTitle">Verschnittoptimierung</h1><span id="savedInfo">Stangen · Platten · Materialien</span></div>
-    <div class="actions">
+    <div class="brand"><h1 id="appTitle">Verschnittoptimierung</h1><span id="savedInfo">Stangen · Platten · Materialien</span><b class="pname" id="projShow"></b></div>
+    <button id="btnMenu" type="button" aria-expanded="false" aria-controls="appActions" title="Menü">☰ <span id="btnMenuTxt">Menü</span></button>
+    <div class="actions" id="appActions">
+      <div class="proj"><label for="projName" id="projLbl">Projekt</label><input id="projName" placeholder="Projektname eingeben" autocomplete="off" maxlength="80"></div>
       <button id="btnSave" class="file-only dl-ok" type="button" title="Projekt als Datei speichern">Projekt speichern</button>
       <button id="btnOpen" type="button" title="Gespeichertes Projekt öffnen">Projekt öffnen</button>
       <button id="btnShare" type="button" title="Projekt als Link oder Datei weitergeben">Teilen</button>
@@ -315,7 +351,9 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Plan bearbeiten": "Edit plan", "Bearbeiten beenden": "Finish editing", "Von Hand bearbeiteter Plan": "Manually edited plan",
+  "Verschnittoptimierung": "Cutting Optimizer", "Projektname eingeben": "Enter project name", "Menü": "Menu", "Richtung umkehren": "Reverse direction", "Stangen-Materialien": "Bar materials", "Platten-Materialien": "Sheet materials", "Sortieren nach": "Sort by", "Suchen": "Search", "z. B. Pappel 10": "e.g. poplar 10",
+  "Sortierung": "Sorting", "nach": "by", "absteigend": "descending", "aufsteigend": "ascending", "wie eingegeben": "as entered", "wie eingegeben – zum Sortieren auf eine Spaltenüberschrift tippen": "as entered – tap a column heading to sort",
+  "{v} von {n}": "{v} of {n}", "Noch keine Materialien dieser Art.": "No materials of this type yet.", "Stärke": "Thickness", "Querschnitt": "Section", "Plan bearbeiten": "Edit plan", "Bearbeiten beenden": "Finish editing", "Von Hand bearbeiteter Plan": "Manually edited plan",
   "Die Eingaben wurden danach geändert – der Plan passt evtl. nicht mehr.": "The input was changed afterwards – the plan may no longer fit.", "Stückzahlen stimmen nicht:": "Quantities do not match:", "Pos {p}: {h} statt {n}": "Pos {p}: {h} instead of {n}",
   "{n} Teil(e) liegen falsch (rot markiert).": "{n} part(s) are placed wrongly (marked red).", "{n} Stange(n) sind zu voll (rot markiert).": "{n} bar(s) are overfull (marked red).", "Automatisch neu berechnen": "Recalculate automatically",
   "Teile mit Finger oder Maus ziehen – sie rasten an Plattenrand und Nachbarteilen (mit Schnittfuge) ein. Antippen wählt ein Teil zum Drehen, Umlegen oder genauen Verschieben. Rot = überlappt oder ragt über den Rand.": "Drag parts with your finger or mouse – they snap to the sheet edge and neighbouring parts (with kerf). Tap a part to rotate it, move it to another sheet or position it exactly. Red = overlapping or beyond the edge.",
@@ -428,7 +466,8 @@ function exampleProject() {
     ({ id, art, werkstoff, name, profil, length, width, basis, price, weight, grain, zuschlag: null });
   return {
     version: 1,
-    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", restPref: "auto", printMode: "kompakt", effort: "normal" },
+    name: "",
+    settings: { kerf1: 4, trim1: 10, reuse1: 500, zus1: 0.10, kerf2: 4, rand2: 10, zus2: 0.10, circleAdd: 0, mode2: "beste", circleMode: "auto", restPref: "auto", printMode: "kompakt", matSort: { key: "", dir: 1 }, effort: "normal" },
     materials: [
       M("m1","Stange","Holz","Latte Fichte","24×48",4000,null,"€/m",0.95,null,""),
       M("m2","Stange","Holz","Kantholz KVH","60×80",5000,null,"€/m",3.20,null,""),
@@ -518,7 +557,7 @@ function loadProject() {
 function normalize(p) {
   const d = exampleProject();
   p.settings = Object.assign({}, d.settings, p.settings || {});
-  p.materials = p.materials || []; p.bars = p.bars || []; p.panels = p.panels || []; p.rests = p.rests || []; p.manual = p.manual || {};
+  p.materials = p.materials || []; p.bars = p.bars || []; p.panels = p.panels || []; p.rests = p.rests || []; p.manual = p.manual || {}; p.name = typeof p.name === "string" ? p.name : "";
   return p;
 }
 
@@ -1003,12 +1042,13 @@ function setTab(t) {
 }
 function render() {
   const main = $("#main");
+  syncProjName();
   main.onclick = null; main.oninput = null;
   if (activeTab === "stangen") main.innerHTML = viewStangen();
   else if (activeTab === "platten") main.innerHTML = viewPlatten();
   else if (activeTab === "reste") main.innerHTML = viewReste();
   else if (activeTab === "rechner") { main.innerHTML = viewRechner(); initRechner(); return; }
-  else if (activeTab === "materialien") main.innerHTML = viewMaterialien();
+  else if (activeTab === "materialien") { main.innerHTML = viewMaterialien(); applyMatFilter(); }
   else { main.innerHTML = viewHilfe(); if (STORAGE_STATE) showStorageState(); }
   if (activeTab === "stangen" || activeTab === "platten" || activeTab === "reste") scheduleCompute(0);
 }
@@ -1019,7 +1059,7 @@ const settingField = (key, label, unit, pctMode) => {
 };
 const effortField = () => `<div class="field"><label for="s-effort">${t("Gründlichkeit")}</label><select id="s-effort" data-set="effort">${["schnell","normal","gründlich"].map(o => `<option value="${o}" ${P.settings.effort === o ? "selected" : ""}>${t(o)}</option>`).join("")}</select></div>`;
 const matOptions = (art, werkstoff, sel) => {
-  const list = P.materials.filter(m => m.art === art && matName(m) && (!werkstoff || m.werkstoff === werkstoff));
+  const list = sortMats(P.materials.filter(m => m.art === art && matName(m) && (!werkstoff || m.werkstoff === werkstoff)));
   return `<option value="">${t("– wählen –")}</option>` + list.map(m => `<option value="${m.id}" ${m.id === sel ? "selected" : ""}>${esc(matName(m))}</option>`).join("")
     + (sel && !list.some(m => m.id === sel) && matById(sel) ? `<option value="${sel}" selected>${esc(matName(matById(sel)))} (${t("anderer Werkstoff")})</option>` : "");
 };
@@ -1285,36 +1325,80 @@ function initRechner() {
   };
 }
 
+/* ---- Materialien sortieren / filtern ---- */
+let MATFILTER = "";
+const MAT_SORT_KEYS = {
+  name: m => (String(m.name || "") + " " + String(m.profil || "")).trim(), werkstoff: m => t(m.werkstoff || ""), profil: m => String(m.profil || ""),
+  length: m => num(m.length), width: m => num(m.width), price: m => num(m.price), piece: m => pricePiece(m),
+};
+function sortMats(list) {
+  const st = P.settings.matSort || {}, f = MAT_SORT_KEYS[st.key];
+  if (!f) return list.slice();
+  const dir = st.dir === -1 ? -1 : 1;
+  return list.slice().sort((a, b) => {
+    const ea = !matName(a), eb = !matName(b); if (ea !== eb) return ea ? 1 : -1;      // leere (neue) Zeilen immer unten
+    const va = f(a), vb = f(b);
+    if (typeof va === "number" || typeof vb === "number" || va === null || vb === null) {
+      if (va === null || va === undefined) return 1; if (vb === null || vb === undefined) return -1;
+      return (va - vb) * dir || P.materials.indexOf(a) - P.materials.indexOf(b);
+    }
+    return String(va).localeCompare(String(vb), LOC(), { numeric: true, sensitivity: "base" }) * dir || P.materials.indexOf(a) - P.materials.indexOf(b);
+  });
+}
+const matSearchText = m => [m.name, m.profil, t(m.werkstoff || ""), m.werkstoff, fmt(num(m.length)), fmt(num(m.width))].join(" ").toLowerCase();
+function applyMatFilter() {
+  const q = MATFILTER.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  document.querySelectorAll('[data-list="materials"] tbody tr[data-i]').forEach(tr => {
+    const m = P.materials[+tr.dataset.i]; tr.hidden = !!q.length && !!m && !q.every(w => matSearchText(m).includes(w));
+  });
+  for (const art of ["Stange", "Platte"]) {
+    const el = document.getElementById("matCount-" + art); if (!el) continue;
+    const all = P.materials.filter(m => m.art === art).length, vis = document.querySelectorAll(`[data-mtab="${art}"] tbody tr[data-i]:not([hidden])`).length;
+    el.textContent = q.length ? t("{v} von {n}", { v: vis, n: all }) : String(all);
+  }
+}
 function viewMaterialien() {
-  const rows = P.materials.map((m, i) => {
-    const h = matHint(m), ppm = pricePerM(m);
-    const sel = (k, opts, v) => `<select data-k="${k}" aria-label="${k} ${i + 1}">${opts.map(o => `<option value="${o}" ${String(v || "") === o ? "selected" : ""}>${o ? t(o) : t("Standard")}</option>`).join("")}</select>`;
-    return `<tr data-i="${i}">
-      <td class="pos" data-label="${t("Nr.")}">${i + 1}</td>
-      <td data-label="${t("Art")}">${sel("art", ["Stange","Platte"], m.art)}</td>
-      <td data-label="${t("Werkstoff")}">${sel("werkstoff", WERKSTOFFE, m.werkstoff)}</td>
-      <td class="c-wide" data-label="${t("Bezeichnung")}"><input data-k="name" value="${esc(m.name)}" aria-label="${t("Bezeichnung")} ${i + 1}" style="min-width:160px"></td>
-      <td data-label="${t("Querschnitt / Stärke")}"><input data-k="profil" value="${esc(m.profil)}" aria-label="${t("Querschnitt / Stärke")} ${i + 1}" style="min-width:90px"></td>
-      <td data-label="${t("Länge (mm)")}"><input class="n" data-k="length" value="${esc(fmt(num(m.length)))}" inputmode="decimal" aria-label="${t("Länge (mm)")} ${i + 1}"></td>
-      <td data-label="${t("Breite (mm)")}"><input class="n" data-k="width" value="${esc(fmt(num(m.width)))}" inputmode="decimal" aria-label="${t("Breite (mm)")} ${i + 1}" ${m.art === "Platte" ? "" : 'placeholder="–"'}></td>
-      <td data-label="${t("Preisbasis")}">${sel("basis", BASEN, m.basis)}</td>
-      <td data-label="${t("Preis (€)")}"><input class="n" data-k="price" value="${esc(fmt(num(m.price), 2))}" inputmode="decimal" aria-label="${t("Preis (€)")} ${i + 1}"></td>
-      <td data-label="${t("Gewicht (kg/m)")}"><input class="n" data-k="weight" value="${esc(num(m.weight) ? fmt(num(m.weight), 3) : "")}" inputmode="decimal" aria-label="${t("Gewicht (kg/m)")} ${i + 1}"></td>
-      <td data-label="${t("Maserung")}">${m.art === "Platte" ? sel("grain", ["Ja","Nein"], m.grain || "Ja") : '<span class="badge">–</span>'}</td>
-      <td data-label="${t("Zuschlag (%)")}"><input class="n" data-k="zuschlag" value="${m.zuschlag === null || m.zuschlag === undefined || m.zuschlag === "" ? "" : esc(fmt(m.zuschlag * 100, 0))}" placeholder="${t("Std.")}" inputmode="decimal" aria-label="${t("Zuschlag (%)")} ${i + 1}"></td>
+  const st = P.settings.matSort || {};
+  const sel = (i, k, opts, v) => `<select data-k="${k}" aria-label="${k} ${i + 1}">${opts.map(o => `<option value="${o}" ${String(v || "") === o ? "selected" : ""}>${o ? t(o) : t("Standard")}</option>`).join("")}</select>`;
+  const sh = (key, label, cls) => `<th class="${cls || ""}"><button type="button" class="sortbtn${st.key === key ? " on" : ""}" data-msort="${key}" title="${t("Sortieren nach")} ${esc(label)}">${label}<span class="sortarr">${st.key === key ? (st.dir === -1 ? "▼" : "▲") : "↕"}</span></button></th>`;
+  const table = art => {
+    const plate = art === "Platte", list = sortMats(P.materials.filter(m => m.art === art));
+    const rows = list.map((m, n) => {
+      const i = P.materials.indexOf(m), h = matHint(m), ppm = pricePerM(m);
+      return `<tr data-i="${i}">
+      <td class="pos" data-label="${t("Nr.")}">${n + 1}</td>
+      <td data-label="${t("Art")}">${sel(i, "art", ["Stange","Platte"], m.art)}</td>
+      <td data-label="${t("Werkstoff")}">${sel(i, "werkstoff", WERKSTOFFE, m.werkstoff)}</td>
+      <td class="c-wide" data-label="${t("Bezeichnung")}"><input data-k="name" value="${esc(m.name)}" aria-label="${t("Bezeichnung")} ${n + 1}" style="min-width:160px"></td>
+      <td data-label="${t("Querschnitt / Stärke")}"><input data-k="profil" value="${esc(m.profil)}" aria-label="${t("Querschnitt / Stärke")} ${n + 1}" style="min-width:90px"></td>
+      <td data-label="${t("Länge (mm)")}"><input class="n" data-k="length" value="${esc(fmt(num(m.length)))}" inputmode="decimal" aria-label="${t("Länge (mm)")} ${n + 1}"></td>
+      ${plate ? `<td data-label="${t("Breite (mm)")}"><input class="n" data-k="width" value="${esc(fmt(num(m.width)))}" inputmode="decimal" aria-label="${t("Breite (mm)")} ${n + 1}"></td>` : ""}
+      <td data-label="${t("Preisbasis")}">${sel(i, "basis", BASEN, m.basis)}</td>
+      <td data-label="${t("Preis (€)")}"><input class="n" data-k="price" value="${esc(fmt(num(m.price), 2))}" inputmode="decimal" aria-label="${t("Preis (€)")} ${n + 1}"></td>
+      <td data-label="${t("Gewicht (kg/m)")}"><input class="n" data-k="weight" value="${esc(num(m.weight) ? fmt(num(m.weight), 3) : "")}" inputmode="decimal" aria-label="${t("Gewicht (kg/m)")} ${n + 1}"></td>
+      ${plate ? `<td data-label="${t("Maserung")}">${sel(i, "grain", ["Ja","Nein"], m.grain || "Ja")}</td>` : ""}
+      <td data-label="${t("Zuschlag (%)")}"><input class="n" data-k="zuschlag" value="${m.zuschlag === null || m.zuschlag === undefined || m.zuschlag === "" ? "" : esc(fmt(m.zuschlag * 100, 0))}" placeholder="${t("Std.")}" inputmode="decimal" aria-label="${t("Zuschlag (%)")} ${n + 1}"></td>
       <td class="calc n" data-label="${t("Basis")}" id="mb-${i}">${esc(t(basisEff(m)))}</td>
-      <td class="calc n" data-label="${t("€ je m")}" id="mm-${i}">${ppm ? eur(ppm) : ""}</td>
+      ${plate ? `<td hidden id="mm-${i}"></td>` : `<td class="calc n" data-label="${t("€ je m")}" id="mm-${i}">${ppm ? eur(ppm) : ""}</td>`}
       <td class="calc n" data-label="${t("€ je Stück")}" id="mp-${i}"><b>${eur(pricePiece(m))}</b></td>
       <td id="mh-${i}" data-label="${t("Hinweis")}" class="${h ? "st-bad" : "st-ok"}">${h ? t(h) : "✓"}</td>
-      <td class="c c-del"><button class="del" data-del="${i}" title="${t("Material löschen")}" aria-label="${t("Material löschen")} ${i + 1}">×</button></td></tr>`; }).join("");
+      <td class="c c-del"><button class="del" data-del="${i}" title="${t("Material löschen")}" aria-label="${t("Material löschen")} ${n + 1}">×</button></td></tr>`; }).join("");
+    return `<div class="mat-block" data-mtab="${art}">
+      <h3 class="mat-h">${plate ? t("Platten-Materialien") : t("Stangen-Materialien")} <span class="badge" id="matCount-${art}">${list.length}</span></h3>
+      <div class="tblwrap"><table class="inp">
+      <thead><tr><th class="c">${t("Nr.")}</th><th>${t("Art")}</th>${sh("werkstoff", t("Werkstoff"))}${sh("name", t("Bezeichnung"))}${sh("profil", plate ? t("Stärke") : t("Querschnitt"))}${sh("length", t("Länge (mm)"), "n")}${plate ? sh("width", t("Breite (mm)"), "n") : ""}<th>${t("Preisbasis")}</th>${sh("price", t("Preis (€)"), "n")}<th class="n">${t("Gewicht (kg/m)")}</th>${plate ? `<th>${t("Maserung")}</th>` : ""}<th class="n">${t("Zuschlag (%)")}</th><th class="n">${t("Basis")}</th>${plate ? "" : `<th class="n">${t("€ je m")}</th>`}${sh("piece", t("€ je Stück"), "n")}<th>${t("Hinweis")}</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="17" class="hint">${t("Noch keine Materialien dieser Art.")}</td></tr>`}</tbody></table></div>
+      <div class="toolbar"><button class="btn sec" ${plate ? 'data-addp="materials"' : 'data-add="materials"'} type="button">${plate ? t("+ Platte") : t("+ Stange")}</button></div></div>`;
+  };
   return `<section class="panel inputs" data-list="materials">
     <h2>${t("Materialien – Katalog")}</h2>
     <p class="hint">${t("Alle Stangen- und Plattenmaterialien mit Händlerpreisen. Preisbasis „Standard“: Holz und Stahl in €/m, Alu in €/kg (dann Gewicht in kg/m eintragen), Platten pro Stück. Zuschlag leer = Standardwert aus „Stangen“ bzw. „Platten“. Die Beispielpreise bitte durch Ihre eigenen ersetzen.")}</p>
-    <div class="tblwrap"><table class="inp">
-      <thead><tr><th class="c">${t("Nr.")}</th><th>${t("Art")}</th><th>${t("Werkstoff")}</th><th>${t("Bezeichnung")}</th><th>${t("Querschnitt / Stärke")}</th><th class="n">${t("Länge (mm)")}</th><th class="n">${t("Breite (mm)")}</th><th>${t("Preisbasis")}</th><th class="n">${t("Preis (€)")}</th><th class="n">${t("Gewicht (kg/m)")}</th><th>${t("Maserung")}</th><th class="n">${t("Zuschlag (%)")}</th><th class="n">${t("Basis")}</th><th class="n">${t("€ je m")}</th><th class="n">${t("€ je Stück")}</th><th>${t("Hinweis")}</th><th></th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
-    <div class="toolbar"><button class="btn sec" data-add="materials" type="button">${t("+ Stange")}</button><button class="btn sec" data-addp="materials" type="button">${t("+ Platte")}</button>
-      <span class="spacer"></span><button class="btn sec file-only dl-ok" id="btnCsvMat" type="button">${t("Katalog als CSV")}</button></div>
+    <div class="row mat-tools">
+      <div class="field mat-search"><label for="matSearch">${t("Suchen")}</label><input id="matSearch" data-msearch="1" value="${esc(MATFILTER)}" placeholder="${t("z. B. Pappel 10")}" autocomplete="off"></div>
+      <div class="field"><label for="matSortSel">${t("Sortieren nach")}</label><div class="mat-sortctl"><select id="matSortSel" data-msortsel="1">${[["", "wie eingegeben"], ["name", "Bezeichnung"], ["werkstoff", "Werkstoff"], ["profil", "Querschnitt / Stärke"], ["length", "Länge (mm)"], ["width", "Breite (mm)"], ["price", "Preis (€)"], ["piece", "€ je Stück"]].map(([v, tx]) => `<option value="${v}" ${(st.key || "") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select>${st.key ? `<button type="button" class="btn sec" data-msortdir="1" title="${t("Richtung umkehren")}">${st.dir === -1 ? "▼ " + t("absteigend") : "▲ " + t("aufsteigend")}</button>` : ""}</div></div>
+      <span class="spacer"></span><button class="btn sec file-only dl-ok" id="btnCsvMat" type="button">${t("Katalog als CSV")}</button>
+    </div>
+    ${table("Stange")}${table("Platte")}
   </section>`;
 }
 function viewHilfe() {
@@ -1335,6 +1419,7 @@ function viewHilfe() {
     <li><b>Preisbasis:</b> €/m, €/kg, €/m² oder €/Stück, dazu der <b>Preis</b>. Bei €/kg auch das <b>Gewicht</b> in kg/m eintragen.</li>
     <li><b>Maserung?</b> (nur Platten): Ja = Teile laufen mit der Faser, Nein = beliebig drehbar.</li>
     <li><b>Zuschlag:</b> eigener Verschnittzuschlag für dieses Material. Leer = Standardwert aus Stangen bzw. Platten.</li>
+    <li>Stangen und Platten stehen in <b>getrennten Tabellen</b>. Ein Tipp auf eine <b>Spaltenüberschrift</b> sortiert danach (nochmal tippen = umgekehrt), <b>„wie eingegeben“</b> stellt die ursprüngliche Reihenfolge wieder her. Das <b>Suchfeld</b> zeigt nur passende Materialien. Die Auswahllisten verwenden dieselbe Sortierung.</li>
   </ul>
   <p>Wichtig: Jeder Auswahlname muss <b>eindeutig</b> sein. Gibt es dasselbe Material in zwei Formaten, das Format mit in die Stärke schreiben, z. B. „5mm 3100×1530“ und „5mm 3100×2100“. Die Spalte <b>„Hinweis“</b> meldet doppelte Namen und fehlende Angaben.</p>
   <h3>2. Stangen berechnen (Reiter „Stangen“)</h3>
@@ -1374,6 +1459,7 @@ function viewHilfe() {
   <h3>6. Daten übernehmen und sichern</h3>
   <ul>
     <li><b>„Aus Excel übernehmen“:</b> Ihre Datei <i>Verschnittoptimierung.xlsx</i> wählen. Sie wählen, was übernommen wird.</li>
+    <li><b>Projektname:</b> oben (am Handy im Menü ☰) eintragen – er steht auf den Ausdrucken und in den Dateinamen.</li>
     <li><b>„Projekt speichern“</b> legt eine Projektdatei im Download-Ordner ab, <b>„Projekt öffnen“</b> lädt sie wieder – auch auf einem anderen Gerät.</li>
     <li><b>„Neuer Auftrag“</b> leert die Teilelisten, der Materialkatalog und die Reste bleiben erhalten.</li>
     <li><b>„Teilen“</b> gibt das Projekt weiter – als <b>Link</b> (das Projekt steckt im Link, kein Server) oder als <b>Datei</b> per WhatsApp, E-Mail usw.</li>
@@ -1410,7 +1496,7 @@ function renderResStangen(R) {
   if (!R.mats.length) { el.innerHTML = `<h2>${t("Ergebnis")}</h2><p class="hint">${t("Noch keine gültigen Teile – Länge, Anzahl und Material eintragen.")}</p>`; return; }
   const tot = R.mats.reduce((a, x) => ({ bars: a.bars + (x.barCount ?? x.bars.length), parts: a.parts + x.partsLen, mat: a.mat + x.matLen, reuse: a.reuse + x.reuseLen, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { bars: 0, parts: 0, mat: 0, reuse: 0, cost: 0, costZ: 0 });
   const bad = R.status.filter(s => s && s !== "OK" && s !== "ausgeschaltet").length;
-  let h = `<div class="print-title">${t("Verschnittoptimierung")} – ${t("Stangen")} · ${new Date().toLocaleDateString(LOC())}</div>
+  let h = `<div class="print-title">${P.name ? `<span class="print-proj">${esc(P.name)}</span>` : ""}${t("Verschnittoptimierung")} – ${t("Stangen")} · ${new Date().toLocaleDateString(LOC())}</div>
   <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Stangen")}</h2><span class="spacer"></span>${editButton("stangen")}
     <select id="printMode" class="print-mode file-only" data-set="printMode" aria-label="${t("Druckart")}" title="${t("Druckart")}">${[["kompakt","Druck kompakt (mehrere je Seite)"],["einzeln","Druck: eine Platte je Seite"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.printMode || "kompakt") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select><button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
   <div class="kpis">
@@ -1787,7 +1873,7 @@ function renderResPlatten(R) {
   const tot = R.mats.reduce((a, x) => ({ n: a.n + (x.sheetCount ?? x.sheets.length), r: a.r + x.rests.filter(q => q.parts.length).length, pa: a.pa + x.partsArea, pl: a.pl + x.plateArea, cost: a.cost + x.cost, costZ: a.costZ + x.costZ }), { n: 0, r: 0, pa: 0, pl: 0, cost: 0, costZ: 0 });
   const bad = R.status.filter(s => s && s !== "OK" && s !== "ausgeschaltet").length;
   const u0 = tot.pl ? pct(tot.pa / tot.pl) : "–";
-  let h = `<div class="print-title">${t("Verschnittoptimierung")} – ${t("Platten")} · ${new Date().toLocaleDateString(LOC())}</div>
+  let h = `<div class="print-title">${P.name ? `<span class="print-proj">${esc(P.name)}</span>` : ""}${t("Verschnittoptimierung")} – ${t("Platten")} · ${new Date().toLocaleDateString(LOC())}</div>
   <div class="toolbar no-print" style="margin:0 0 10px"><h2 style="margin:0">${t("Ergebnis Platten")}</h2><span class="spacer"></span>${editButton("platten")}
     <select id="printMode" class="print-mode file-only" data-set="printMode" aria-label="${t("Druckart")}" title="${t("Druckart")}">${[["kompakt","Druck kompakt (mehrere je Seite)"],["einzeln","Druck: eine Platte je Seite"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.printMode || "kompakt") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select><button class="btn file-only" id="btnPrint" type="button">${t("Drucken / PDF")}</button><button class="btn sec file-only dl-ok" id="btnCsv" type="button">${t("Schnittliste als CSV")}</button></div>
   <div class="kpis">
@@ -1869,6 +1955,9 @@ function scheduleCompute(delay = 450) {
 function listOf(name) { return name === "bars" ? P.bars : name === "panels" ? P.panels : name === "rests" ? P.rests : P.materials; }
 document.addEventListener("input", ev => {
   const tg = ev.target;
+  if (tg.id === "projName") { P.name = tg.value; saveProject(); syncProjName(); return; }
+  if (tg.dataset.msearch) { MATFILTER = tg.value; applyMatFilter(); return; }
+  if (tg.dataset.msortsel) { P.settings.matSort = { key: tg.value, dir: 1 }; saveProject(); render(); return; }
   if (tg.dataset.set) {
     const k = tg.dataset.set;
     if (k === "printMode") { P.settings.printMode = tg.value; saveProject(); applyPrintMode(); return; }
@@ -1900,6 +1989,12 @@ document.addEventListener("click", async ev => {
   const tg = ev.target.closest("button"); if (!tg) return;
   if (tg.dataset.tab) { setTab(tg.dataset.tab); return; }
   const sec = tg.closest("[data-list]");
+  if (tg.dataset.msortdir) { const st = P.settings.matSort || {}; P.settings.matSort = { key: st.key, dir: -(st.dir || 1) }; saveProject(); render(); return; }
+  if (tg.dataset.msort !== undefined) {
+    const k = tg.dataset.msort, st = P.settings.matSort || {};
+    P.settings.matSort = !k ? { key: "", dir: 1 } : { key: k, dir: st.key === k ? -(st.dir || 1) : 1 };
+    saveProject(); render(); return;
+  }
   if (tg.dataset.mv !== undefined && sec) {
     const list = listOf(sec.dataset.list), i = +tg.dataset.mvi, j = i + (+tg.dataset.mv);
     if (j < 0 || j >= list.length) return;
@@ -1925,7 +2020,7 @@ document.addEventListener("click", async ev => {
       else list.push({ id: uid(), art: tg.dataset.addp ? "Platte" : "Stange", werkstoff: "Holz", name: "", profil: "", length: null, width: null, basis: "", price: null, weight: null, grain: tg.dataset.addp ? "Ja" : "", zuschlag: null });
     }
     saveProject(); render();
-    const inputs = document.querySelectorAll(`[data-list="${name}"] tbody tr:last-child input`); if (inputs[0]) inputs[0].focus();
+    const inputs = name === "materials" ? document.querySelectorAll(`[data-list="materials"] tr[data-i="${list.length - 1}"] input[data-k="name"]`) : document.querySelectorAll(`[data-list="${name}"] tbody tr:last-child input`); if (inputs[0]) { inputs[0].focus(); inputs[0].scrollIntoView({ block: "center" }); }
     return;
   }
   if (tg.id === "btnCsvMat") csvMaterial();
@@ -1947,21 +2042,21 @@ const csv = rows => "﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n")
 function csvStangen(R) {
   const rows = [["Stange", "Material", "Pos", "Bezeichnung", "Länge (mm)", "Start ab Stangenanfang (mm)", "Rest (mm)"].map(h => t(h))]; let n = 0;
   for (const x of R.mats) for (const b of x.bars) { n++; b.cuts.forEach((c, i) => rows.push([n, matName(x.m), c.pos, c.name, c.len, c.start, i === b.cuts.length - 1 ? b.rest : ""])); }
-  download(t("Schnittliste_Stangen.csv"), csv(rows), "text/csv;charset=utf-8");
+  download(withName(t("Schnittliste_Stangen.csv")), csv(rows), "text/csv;charset=utf-8");
 }
 function csvPlatten(R) {
   const rows = [["Platte", "Material", "Pos", "Bezeichnung", "Form", "Länge/Ø (mm)", "Breite (mm)", "X (mm; Kreis: Mitte)", "Y (mm; Kreis: Mitte)", "Faser"].map(h => t(h))]; let n = 0, k = 0;
   const add = (lbl, x, s) => { for (const p of s.parts) rows.push([lbl, matName(x.m), p.pos, p.name, p.circle ? t("Kreis") : t("Rechteck"), p.circle ? p.dia : p.L, p.circle ? "" : p.B, Math.round(p.circle ? p.x + p.w / 2 : p.x), Math.round(p.circle ? p.y + p.h / 2 : p.y), p.circle ? "" : !x.grain ? "" : p.rot ? t("quer") : t("längs")]); };
   for (const x of R.mats) for (const s of x.rests) { k++; add(restLabel(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"'), x, s); }
   for (const x of R.mats) for (const s of x.sheets) { n++; add(n, x, s); }
-  download(t("Schnittliste_Platten.csv"), csv(rows), "text/csv;charset=utf-8");
+  download(withName(t("Schnittliste_Platten.csv")), csv(rows), "text/csv;charset=utf-8");
 }
 function csvMaterial() {
   const rows = [["Art", "Werkstoff", "Bezeichnung", "Querschnitt / Stärke", "Länge (mm)", "Breite (mm)", "Preisbasis", "Preis (€)", "Gewicht (kg/m)", "Maserung", "Zuschlag (%)", "€ je m", "€ je Stück"].map(h => t(h))];
   for (const m of P.materials) rows.push([t(m.art), t(m.werkstoff), m.name, m.profil, num(m.length) ?? "", num(m.width) ?? "", t(basisEff(m)), num(m.price) ?? "", num(m.weight) ?? "", m.art === "Platte" ? t(m.grain || "Ja") : "", m.zuschlag === null || m.zuschlag === undefined ? "" : Math.round(m.zuschlag * 100), pricePerM(m) ? Math.round(pricePerM(m) * 100) / 100 : "", Math.round(pricePiece(m) * 100) / 100]);
-  download(t("Materialkatalog.csv"), csv(rows), "text/csv;charset=utf-8");
+  download(withName(t("Materialkatalog.csv")), csv(rows), "text/csv;charset=utf-8");
 }
-$("#btnSave").onclick = () => { const d = new Date(), stamp = d.toISOString().slice(0, 10); if (FRAMED) { download(`Verschnitt-Projekt_${stamp}.json`, JSON.stringify(P, null, 1), "application/json"); return; } download(`Verschnitt-Projekt_${stamp}.vopt.json`, JSON.stringify(P, null, 1), "application/json"); toast(t("Projektdatei gespeichert (Ordner „Downloads“).")); };
+$("#btnSave").onclick = () => { const d = new Date(), stamp = d.toISOString().slice(0, 10); const nm = safeName() ? safeName() + "_" : ""; if (FRAMED) { download(`Verschnitt-Projekt_${nm}${stamp}.json`, JSON.stringify(P, null, 1), "application/json"); return; } download(`Verschnitt-Projekt_${nm}${stamp}.vopt.json`, JSON.stringify(P, null, 1), "application/json"); toast(t("Projektdatei gespeichert (Ordner „Downloads“).")); };
 /* ===================================================================== Übernehmen (fragen statt ersetzen) */
 const isEmptyRow = r => !r.name && num(r.len) === null && num(r.qty) === null && !r.mat && num(r.b1) === null;
 function projStats(p) {
@@ -1974,7 +2069,7 @@ function askImport(p, source) {
     const st = projStats(p), d = $("#dlg2");
     const opt = (k, label, n, on, dis) => `<label class="chk${dis ? " dis" : ""}"><input type="checkbox" data-imp="${k}" ${on && !dis ? "checked" : ""} ${dis ? "disabled" : ""}> ${label}${n !== null ? ` <span class="badge">${n}</span>` : ""}</label>`;
     d.innerHTML = `<h3 style="margin:0 0 6px">${t("Projekt übernehmen")}</h3>
-      <p class="hint" style="margin:0 0 12px">${esc(source)}</p>
+      <p class="hint" style="margin:0 0 12px">${esc(source)}${p.name ? " · <b>" + esc(p.name) + "</b>" : ""}</p>
       <div class="imp-box"><b>${t("Was übernehmen?")}</b>
         ${opt("parts", t("Teilelisten (Stangen und Platten)"), st.b + st.p, true, !(st.b + st.p))}
         ${opt("rests", t("Reste"), st.r, true, !st.r)}
@@ -2011,7 +2106,7 @@ function mergeProject(imp, o) {
   const byName = {}; for (const m of mats) if (!byName[matName(m)]) byName[matName(m)] = m.id;
   const remap = r => { const m = impMat(r.mat); return { ...r, mat: m ? (byName[matName(m)] || "") : "" }; };
   const keep = l => (l || []).filter(r => !isEmptyRow(r));
-  const out = { ...cur, materials: mats };
+  const out = { ...cur, materials: mats, name: (o.mode === "replace" && o.parts ? imp.name : "") || cur.name || imp.name || "" };
   if (o.parts) {
     const nb = keep(imp.bars).map(remap), np = keep(imp.panels).map(remap);
     out.bars = o.mode === "replace" ? nb : keep(cur.bars).concat(nb);
@@ -2056,8 +2151,9 @@ async function readLink(hash) {
 function shareFile() {
   const stamp = new Date().toISOString().slice(0, 10), txt = JSON.stringify(shareData(), null, 1);
   // Android teilt nur bestimmte Dateitypen – .json notfalls als Textdatei
-  const f1 = new File([txt], `Verschnitt-Projekt_${stamp}.vopt.json`, { type: "application/json" });
-  const f2 = new File([txt], `Verschnitt-Projekt_${stamp}.vopt.txt`, { type: "text/plain" });
+  const nm = safeName() ? safeName() + "_" : "";
+  const f1 = new File([txt], `Verschnitt-Projekt_${nm}${stamp}.vopt.json`, { type: "application/json" });
+  const f2 = new File([txt], `Verschnitt-Projekt_${nm}${stamp}.vopt.txt`, { type: "text/plain" });
   if (navigator.canShare && navigator.canShare({ files: [f1] })) return f1;
   if (navigator.canShare && navigator.canShare({ files: [f2] })) return f2;
   return null;
@@ -2078,7 +2174,7 @@ async function openShare() {
       <div class="toolbar">${canFile ? `<button class="btn" type="button" id="shFile">${t("Datei teilen …")}</button>` : ""}<button class="btn sec file-only dl-ok" type="button" id="shSave">${t("Datei speichern")}</button></div>
     </div>
     <div class="toolbar"><span class="spacer"></span><button class="btn sec" type="button" id="shClose">${t("Schließen")}</button></div>`;
-  const title = t("Verschnittoptimierung") + " – " + t("Projekt");
+  const title = t("Verschnittoptimierung") + " – " + (P.name || t("Projekt"));
   d.querySelector("#shClose").onclick = () => d.close();
   d.querySelector("#shLinkCopy").onclick = async () => {
     const ta = d.querySelector("#shareLink");
@@ -2108,14 +2204,14 @@ async function checkLinkOnStart() {
   try { const p = await readLink(h); if (p) await importProject(p, t("Geteilter Link")); }
   catch (e) { toast(t("Der Link konnte nicht gelesen werden:") + " " + e.message); }
 }
-$("#btnNew").onclick = async () => { if (!(await askConfirm(t("Teilelisten für Stangen und Platten leeren? Der Materialkatalog und die Reste bleiben erhalten."), t("Leeren")))) return; P.bars = []; P.panels = []; P.manual = {}; EDIT = { stangen: false, platten: false }; SEL = null; for (let i = 0; i < 10; i++) { P.bars.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" }); P.panels.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" }); } saveProject(); render(); toast(t("Neuer Auftrag angelegt.")); };
+$("#btnNew").onclick = async () => { if (!(await askConfirm(t("Teilelisten für Stangen und Platten leeren? Der Materialkatalog und die Reste bleiben erhalten."), t("Leeren")))) return; P.bars = []; P.panels = []; P.manual = {}; P.name = ""; EDIT = { stangen: false, platten: false }; SEL = null; for (let i = 0; i < 10; i++) { P.bars.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" }); P.panels.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" }); } saveProject(); render(); toast(t("Neuer Auftrag angelegt.")); };
 $("#btnExample").onclick = async () => { if (!(await askConfirm(t("Beispieldaten laden? Ihr aktueller Stand (Materialien, Teile und Reste) wird ersetzt."), t("Beispiel laden")))) return; P = exampleProject(); saveProject(); render(); toast(t("Beispiel geladen.")); };
 $("#btnExcel").onclick = () => $("#fileExcel").click();
 $("#fileExcel").onchange = async ev => {
   const f = ev.target.files[0]; if (!f) return;
   try {
     const p = await importExcel(await f.arrayBuffer());
-    p.rests = [];
+    p.rests = []; p.name = "";
     await importProject(p, t("Excel-Datei „{f}“", { f: f.name }));
   } catch (e) { toast(t("Excel-Datei konnte nicht gelesen werden:") + " " + e.message); }
   ev.target.value = "";
@@ -2195,9 +2291,17 @@ async function importExcel(buf) {
 }
 
 /* ===================================================================== Sprache umschalten */
+// Projektname: Fenstertitel (= PDF-Dateiname beim Drucken), Anzeige im Kopf, Eingabefeld
+function syncProjName() {
+  const inp = $("#projName"); if (inp && document.activeElement !== inp) inp.value = P.name || "";
+  const sh = $("#projShow"); if (sh) sh.textContent = P.name ? "· " + P.name : "";
+  document.title = (P.name ? P.name + " – " : "") + t("Verschnittoptimierung");
+}
+const safeName = () => String(P.name || "").replace(/[\\/:*?"<>|#%&{}$!'@+`=]+/g, "").trim().replace(/\s+/g, "_").slice(0, 40);
+const withName = f => safeName() ? f.replace(/(\.[^.]+(\.[^.]+)?)$/, "_" + safeName() + "$1") : f;
 function applyLang() {
   document.documentElement.lang = LANG;
-  document.title = t("Verschnittoptimierung");
+  syncProjName();
   $("#appTitle").textContent = t("Verschnittoptimierung");
   if (!/\d/.test($("#savedInfo").textContent)) $("#savedInfo").textContent = t("Stangen · Platten · Materialien");
   const set = (id, txt, title) => { const el = $(id); if (!el) return; el.textContent = t(txt); if (title) el.title = t(title); };
@@ -2209,6 +2313,8 @@ function applyLang() {
   set("#btnExample", "Beispiel laden");
   set("#tab-stangen", "Stangen"); set("#tab-platten", "Platten"); set("#tab-reste", "Reste"); set("#tab-materialien", "Materialien"); set("#tab-rechner", "Rechner"); set("#tab-hilfe", "Hilfe");
   set("#dlgNo", "Abbrechen");
+  set("#projLbl", "Projekt"); const pn = $("#projName"); if (pn) pn.placeholder = t("Projektname eingeben");
+  const bm = $("#btnMenuTxt"); if (bm) bm.textContent = t("Menü"); $("#btnMenu").title = t("Menü");
   const bl = $("#btnLang"); bl.textContent = LANG === "en" ? "Deutsch" : "English"; bl.title = t("Sprache / Language");
 }
 $("#btnLang").onclick = () => {
@@ -2234,6 +2340,7 @@ function viewHilfeEN() {
     <li><b>Price basis:</b> €/m, €/kg, €/m² or €/piece, plus the <b>price</b>. For €/kg also enter the <b>weight</b> in kg/m.</li>
     <li><b>Grain</b> (sheets only): Yes = parts follow the grain, No = parts may be rotated freely.</li>
     <li><b>Allowance:</b> own waste allowance for this material. Empty = default value from Bars or Sheets.</li>
+    <li>Bars and sheets are shown in <b>separate tables</b>. Tap a <b>column heading</b> to sort by it (tap again = reverse); <b>“as entered”</b> restores the original order. The <b>search field</b> shows only matching materials. The selection lists use the same sorting.</li>
   </ul>
   <p>Important: every name must be <b>unique</b>. If you have the same material in two sizes, add the size to the thickness, e.g. “5mm 3100×1530” and “5mm 3100×2100”. The <b>“Note”</b> column reports duplicate names and missing values.</p>
   <h3>2. Calculate bars (“Bars” tab)</h3>
@@ -2273,6 +2380,7 @@ function viewHilfeEN() {
   <h3>6. Import and back up data</h3>
   <ul>
     <li><b>“Import from Excel”:</b> choose your <i>Verschnittoptimierung.xlsx</i> file. You choose what is imported.</li>
+    <li><b>Project name:</b> enter it at the top (on a phone in the menu ☰) – it appears on printouts and in file names.</li>
     <li><b>“Save project”</b> saves a project file to the Downloads folder, <b>“Open project”</b> loads it again – also on another device.</li>
     <li><b>“New job”</b> clears the part lists; the material catalogue and the offcuts are kept.</li>
     <li><b>“Share”</b> passes the project on – as a <b>link</b> (the project is inside the link, no server) or as a <b>file</b> via WhatsApp, e-mail etc.</li>
@@ -2310,6 +2418,13 @@ function applyPrintMode() {
   st.textContent = compact ? "@page { size: A4 portrait; margin: 8mm }" : "@page { size: A4 landscape; margin: 10mm }";
 }
 window.addEventListener("beforeprint", applyPrintMode);
+/* ---- Menü ☰ (Handy): Knöpfe der Kopfzeile auf- und zuklappen ---- */
+$("#btnMenu").onclick = ev => { ev.stopPropagation(); const h = document.querySelector("header.app"), open = !h.classList.contains("menu-open"); h.classList.toggle("menu-open", open); $("#btnMenu").setAttribute("aria-expanded", open); };
+document.addEventListener("click", ev => {
+  const h = document.querySelector("header.app"); if (!h.classList.contains("menu-open")) return;
+  const inMenu = ev.target.closest("#appActions");
+  if (!inMenu || ev.target.closest("#appActions button")) { h.classList.remove("menu-open"); $("#btnMenu").setAttribute("aria-expanded", "false"); }
+});
 /* ===================================================================== Start */
 // Android/Browser bitten, den Speicher dieser App dauerhaft zu behalten (nicht automatisch löschen, wenn das Gerät voll ist)
 let STORAGE_STATE = "";
