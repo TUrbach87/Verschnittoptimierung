@@ -203,6 +203,8 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
 .area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+.save-way { display: grid; gap: 8px } .save-way button { display: grid; gap: 2px; text-align: left; padding: 11px 14px; font-size: 15px }
+.save-way small { font-size: 12px; font-weight: 400; opacity: .8 }
 .sides { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px } .side-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer }
 .side-all { padding-right: 6px; border-right: 1px solid var(--line) } .side-chk input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0 } .side-ico { flex: none }
 @media (max-width: 720px) { .field:has(.sides) { flex: 1 1 100% } .side-chk { font-size: 15px } .side-chk input { width: 20px; height: 20px } }
@@ -288,7 +290,9 @@ td.c-del { white-space: nowrap }
 .print-proj { display: block; font-size: 1.15em; margin-bottom: 1mm }
 @media (max-width: 720px), (max-height: 520px) {
   header.app .app-top { flex-wrap: nowrap; gap: 8px }
-  .brand { min-width: 0; flex: 1 1 auto } .brand .pname { display: inline }
+  .brand { min-width: 0; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 1px }
+  .brand .pname { display: block; white-space: normal; overflow: visible; overflow-wrap: anywhere; max-width: 100%; font-size: 13.5px; line-height: 1.25; color: var(--accent-head, #7DD3FC) }
+  .brand .pname:empty { display: none }
   #btnMenu { display: inline-flex; flex: none }
   header.app .actions { display: none; position: absolute; top: calc(100% - 2px); right: max(8px, env(safe-area-inset-right, 0px)); left: auto; width: min(320px, calc(100vw - 16px)); z-index: 40;
     flex-direction: column; flex-wrap: nowrap; gap: 6px; padding: 10px; background: var(--head); border: 1px solid #334155; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45); max-height: calc(100vh - 80px); overflow-y: auto }
@@ -300,7 +304,7 @@ td.c-del { white-space: nowrap }
   /* Querformat am Handy: Titel, Reiter und Menü in einer schmalen Zeile */
   header.app { display: flex; align-items: center; gap: 10px; padding-top: 2px; padding-bottom: 0 }
   header.app .app-top { display: contents }
-  .brand { order: 1; flex: 0 1 auto; max-width: 32vw } .brand h1 { font-size: 15px } #savedInfo { display: none }
+  .brand { order: 1; flex: 0 1 auto; max-width: 34vw } .brand h1 { font-size: 15px } #savedInfo { display: none } .brand .pname { font-size: 12px; line-height: 1.15 }
   nav.tabs { order: 2; flex: 1 1 auto; min-width: 0; margin-top: 0 } nav.tabs button { padding: 9px 11px 10px }
   #btnMenu { order: 3 } #btnMenu span { display: none }
   main { padding-block: 10px 30px }
@@ -439,7 +443,7 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Terrakotta": "Terracotta", "Lavendel": "Lavender", "Rosé": "Rose", "Hintergrund": "Background", "Flächen und Eingabefelder": "Surfaces and input fields", "Vorschau": "Preview", "Sand": "Sand", "Holz": "Wood", "Beton": "Concrete", "Nachtblau": "Night blue", "Mint": "Mint", "Weiß / Schwarz": "White / black",
+  "Verschnittoptimierung": "Cutting Optimizer", "Stück": "Qty", "Wo speichern?": "Where to save?", "Ordner wählen (über Teilen)": "Choose folder (via Share)", "z. B. „In Eigene Dateien speichern“, Google Drive, E-Mail": "e.g. “Save to My Files”, Google Drive, e-mail", "In „Downloads“ speichern": "Save to “Downloads”", "schnell, ohne Nachfrage": "quick, no questions", "„{f}“ gespeichert (Ordner „Downloads“).": "“{f}” saved (“Downloads” folder).", "Verschnitt-Projekt": "Cutting project", "CSV-Liste": "CSV list", "Terrakotta": "Terracotta", "Lavendel": "Lavender", "Rosé": "Rose", "Hintergrund": "Background", "Flächen und Eingabefelder": "Surfaces and input fields", "Vorschau": "Preview", "Sand": "Sand", "Holz": "Wood", "Beton": "Concrete", "Nachtblau": "Night blue", "Mint": "Mint", "Weiß / Schwarz": "White / black",
   "Standard (gelbe Eingabefelder)": "Default (yellow input fields)", "Hell & klar": "Light & clear", "Warm (Holzton)": "Warm (wood tone)", "Kühl (Blau)": "Cool (blue)", "Salbei (Grün)": "Sage (green)", "umlaufend": "all round", "Kunststoff": "Plastic", "Besäumen an": "Trim at", "oben": "top", "unten": "bottom", "links": "left", "rechts": "right", "oben/unten = Längskanten, links/rechts = Stirnkanten der Platte": "top/bottom = long edges, left/right = short edges of the sheet", "Materialart": "Material type", "Material in „{a}“ verschoben.": "Material moved to “{a}”.", "Design": "Theme", "Darstellung": "Appearance", "Akzentfarbe": "Accent colour", "Automatisch (wie Gerät)": "Automatic (like device)", "Hell": "Light", "Dunkel": "Dark", "Petrol": "Teal", "Blau": "Blue", "Grün": "Green", "Orange": "Orange", "Violett": "Violet", "Projektname eingeben": "Enter project name", "Menü": "Menu", "Richtung umkehren": "Reverse direction", "Stangen-Materialien": "Bar materials", "Platten-Materialien": "Sheet materials", "Sortieren nach": "Sort by", "Suchen": "Search", "z. B. Pappel 10": "e.g. poplar 10",
   "Sortierung": "Sorting", "nach": "by", "absteigend": "descending", "aufsteigend": "ascending", "wie eingegeben": "as entered", "wie eingegeben – zum Sortieren auf eine Spaltenüberschrift tippen": "as entered – tap a column heading to sort",
   "{v} von {n}": "{v} of {n}", "Noch keine Materialien dieser Art.": "No materials of this type yet.", "Stärke": "Thickness", "Querschnitt": "Section", "Plan bearbeiten": "Edit plan", "Bearbeiten beenden": "Finish editing", "Von Hand bearbeiteter Plan": "Manually edited plan",
@@ -520,7 +524,7 @@ const EN = {
   "Platte {n}": "Sheet {n}", "Rest {n}": "Offcut {n}", "{n} Teile": "{n} parts", "Maserung ⟷ entlang der Plattenlänge": "Grain ⟷ along the sheet length", "ohne Maserung": "no grain",
   "Breite": "Width", "Maß (mm)": "Size (mm)", "Faser": "Grain", "quer": "across", "längs": "along",
   "Streifen quer (über die Plattenbreite)": "Strips across (over the sheet width)", "Streifen längs (über die Plattenlänge)": "Strips along (over the sheet length)",
-  "X/Y = linke obere Ecke ab Plattenkante (mm), bei Kreisen der Mittelpunkt. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).": "X/Y = top left corner from the sheet edge (mm), for circles the centre. Dashed line = edge trim. Hatched corners of circles are removed when cutting round; staggered circles are cut straight from the sheet (jigsaw, router, CNC).",
+  "Gleiche Teile sind zu einer Zeile zusammengefasst (Spalte „Stück“); ihre Lage zeigt die Grafik. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).": "Identical parts are combined into one line (column “Qty”); the drawing shows where they are. Dashed line = edge trim. Hatched corners of circles are removed when cutting round; staggered circles are cut straight from the sheet (jigsaw, router, CNC).",
   "Bei Resten liegt die gerade Kante oben (Y = 0).": "On offcuts the straight edge is at the top (Y = 0).",
   // Reste
   "Reste – angeschnittene Platten": "Offcuts – partly cut sheets", "Skizze Reststück": "Offcut sketch", "Länge": "Length", "Breite 1": "Width 1", "Breite 2": "Width 2",
@@ -1569,7 +1573,7 @@ function viewHilfe() {
   <ul>
     <li><b>„Aus Excel übernehmen“:</b> Ihre Datei <i>Verschnittoptimierung.xlsx</i> wählen. Sie wählen, was übernommen wird.</li>
     <li><b>Projektname:</b> oben (am Handy im Menü ☰) eintragen – er steht auf den Ausdrucken und in den Dateinamen.</li>
-    <li><b>„Projekt speichern“</b> legt eine Projektdatei im Download-Ordner ab, <b>„Projekt öffnen“</b> lädt sie wieder – auch auf einem anderen Gerät.</li>
+    <li><b>„Projekt speichern“</b> speichert eine Projektdatei, <b>„Projekt öffnen“</b> lädt sie wieder – auch auf einem anderen Gerät. Am PC (Chrome/Edge) öffnet sich „Speichern unter“: Ordner (z. B. Desktop) und Dateinamen frei wählen. Am Handy wählen Sie „In Downloads speichern“ oder „Ordner wählen (über Teilen)“, z. B. Eigene Dateien oder Google Drive. Das gilt auch für die CSV-Listen.</li>
     <li><b>„Neuer Auftrag“</b> leert die Teilelisten, der Materialkatalog und die Reste bleiben erhalten.</li>
     <li><b>„Teilen“</b> gibt das Projekt weiter – als <b>Link</b> (das Projekt steckt im Link, kein Server) oder als <b>Datei</b> per WhatsApp, E-Mail usw.</li>
     <li>Beim Öffnen eines Projekts, Links oder einer Excel-Datei fragt die App, <b>was</b> übernommen wird (Teile, Reste, Materialien, Einstellungen) und ob es zu Ihrem Stand <b>hinzugefügt</b> wird oder ihn <b>ersetzt</b>.</li>
@@ -1951,10 +1955,21 @@ function attachEdit(kind, R) {
   }));
 }
 
+// gleiche Teile (Pos, Bezeichnung, Maß, Faserlage) zu einer Zeile zusammenfassen
+function groupParts(x, s) {
+  const m = new Map(), out = [];
+  for (const p of s.parts) {
+    const f = p.circle ? t("Kreis") : !x.grain ? "–" : p.rot ? t("quer") : t("längs");
+    const k = [p.pos, p.name, p.circle ? "c" + p.dia : p.L + "x" + p.B, f].join("|");
+    let g = m.get(k); if (!g) { g = { p, n: 0, f }; m.set(k, g); out.push(g); } g.n++;
+  }
+  return out.sort((a, b) => a.p.pos - b.p.pos);
+}
 function sheetBlock(x, s, label, idx) {
   const kerf = num(P.settings.kerf2) || 0;
-  const rows = s.parts.map(p => `<tr><td class="c"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${colorOf(p.pos)}"></i> ${p.pos}</td><td>${esc(p.name)}</td>
-      <td class="n">${p.circle ? "Ø " + fmt(p.dia) : fmt(p.L) + " × " + fmt(p.B)}</td><td class="n">${fmt(p.circle ? p.x + p.w / 2 : p.x)}</td><td class="n">${fmt(p.circle ? p.y + p.h / 2 : p.y)}</td><td class="c">${p.circle ? t("Kreis") : !x.grain ? "–" : p.rot ? t("quer") : t("längs")}</td></tr>`).join("");
+  const grp = groupParts(x, s);
+  const rows = grp.map(({ p, n, f }) => `<tr><td class="c"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${colorOf(p.pos)}"></i> ${p.pos}</td><td>${esc(p.name)}</td>
+      <td class="n">${p.circle ? "Ø " + fmt(p.dia) : fmt(p.L) + " × " + fmt(p.B)}</td><td class="n"><b>${n}</b></td><td class="c">${f}</td></tr>`).join("");
   const stripsInfo = s.strips && s.strips.length ? `<p class="hint" style="margin:8px 0 0">${s.strips[0].dir === "quer" ? t("Streifen quer (über die Plattenbreite)") : t("Streifen längs (über die Plattenlänge)")}: ${s.strips.map((st, i) => `${i + 1}) ${fmt(st.size - kerf)} mm`).join(" · ")}</p>` : "";
   const dims = s.rest ? `${fmt(s.L)} mm · ${t("Breite")} ${fmt(s.b1)} → ${fmt(s.b2)} mm` : `${fmt(x.L)} × ${fmt(x.B)} mm`;
   let freeInfo = "";
@@ -1970,8 +1985,8 @@ function sheetBlock(x, s, label, idx) {
   return `<div class="sheet">
       <div class="sheet-head"><h3>${label}</h3><span class="meta">${esc(matName(x.m))} · ${dims} · ${t("{n} Teile", { n: s.parts.length })} · ${t("Ausnutzung")} ${pct(s.util)}${x.grain ? " · " + t("Maserung ⟷ entlang der Plattenlänge") : " · " + t("ohne Maserung")}</span></div>
       <div class="sheet-body"><div>${plateSVG(x, s, idx)}${stripsInfo}${freeInfo}</div>
-      <div class="tblwrap cutlist"><table><thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Maß (mm)")}</th><th class="n">X</th><th class="n">Y</th><th class="c">${t("Faser")}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
-      <div class="pl-wrap"><div class="pl-cap">${t("Pos")} · ${t("Bezeichnung")} · ${t("Maß (mm)")} · X / Y${x.grain ? " · " + t("„quer“ = gegen die Faser gedreht") : ""}</div><ol class="pl-list">${s.parts.map(p => `<li><i style="background:${colorOf(p.pos)}"></i><b>${p.pos}</b><span class="pl-n">${esc(p.name)}</span><span class="pl-d">${p.circle ? "Ø " + fmt(p.dia) : fmt(p.L) + "×" + fmt(p.B)}</span><span class="pl-xy">${fmt(p.circle ? p.x + p.w / 2 : p.x)} / ${fmt(p.circle ? p.y + p.h / 2 : p.y)}</span>${!p.circle && x.grain && p.rot ? `<span class="pl-f">${t("quer")}</span>` : ""}</li>`).join("")}</ol></div></div>`;
+      <div class="tblwrap cutlist"><table><thead><tr><th class="c">${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Maß (mm)")}</th><th class="n">${t("Stück")}</th><th class="c">${t("Faser")}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="pl-wrap"><div class="pl-cap">${t("Pos")} · ${t("Bezeichnung")} · ${t("Maß (mm)")} · ${t("Stück")}${x.grain ? " · " + t("„quer“ = gegen die Faser gedreht") : ""}</div><ol class="pl-list">${grp.map(({ p, n }) => `<li><i style="background:${colorOf(p.pos)}"></i><b>${p.pos}</b><span class="pl-n">${esc(p.name)}</span><span class="pl-d">${p.circle ? "Ø " + fmt(p.dia) : fmt(p.L) + "×" + fmt(p.B)}</span><span class="pl-xy">${n}×</span>${!p.circle && x.grain && p.rot ? `<span class="pl-f">${t("quer")}</span>` : ""}</li>`).join("")}</ol></div></div>`;
 }
 function restLabel(s) {
   // Nummer = Zeile im Reiter „Reste“, bei mehreren Stück zusätzlich .1, .2 …
@@ -2008,7 +2023,7 @@ function renderResPlatten(R) {
   let n = 0, k = 0;
   for (const x of R.mats) for (const s of x.rests) { k++; h += sheetBlock(x, s, restLabel(s) + (s.parts.length ? "" : " (" + t("leer") + ")"), "r" + k); }
   for (const x of R.mats) for (const s of x.sheets) { n++; h += sheetBlock(x, s, t("Platte {n}", { n }) + (s.parts.length ? "" : " (" + t("leer") + ")"), n); }
-  el.innerHTML = h + `</div><p class="hint" style="margin-top:10px">${t("X/Y = linke obere Ecke ab Plattenkante (mm), bei Kreisen der Mittelpunkt. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).")}${tot.r ? " " + t("Bei Resten liegt die gerade Kante oben (Y = 0).") : ""}</p>`;
+  el.innerHTML = h + `</div><p class="hint" style="margin-top:10px">${t("Gleiche Teile sind zu einer Zeile zusammengefasst (Spalte „Stück“); ihre Lage zeigt die Grafik. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).")}${tot.r ? " " + t("Bei Resten liegt die gerade Kante oben (Y = 0).") : ""}</p>`;
   $("#btnPrint").onclick = () => window.print();
   $("#btnCsv").onclick = () => csvPlatten(R);
   attachEdit("platten", R);
@@ -2156,9 +2171,46 @@ async function download(name, text, type) {
     try { await DL.save({ filename: name, data: text }); toast(t("„{f}“ gespeichert.", { f: name })); return true; }
     catch (e) { if (e && e.code !== "declined") toast(t("Speichern nicht möglich:") + " " + (e.message || e.code)); return false; }
   }
-  const blob = new Blob([text], { type }); const a = document.createElement("a");
+  const blob = new Blob([text], { type });
+  // PC (Chrome/Edge) und Geräte mit „Speichern unter“: Ordner und Dateiname frei wählen
+  if (window.showSaveFilePicker) {
+    const ext = name.match(/(\.vopt\.json|\.[^.]+)$/)?.[1] || "", mime = type.split(";")[0];
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: ext.includes("json") ? t("Verschnitt-Projekt") : t("CSV-Liste"), accept: { [mime]: [ext.endsWith(".json") ? ".json" : ext] } }] });
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+      toast(t("„{f}“ gespeichert.", { f: h.name })); return true;
+    } catch (e) { if (e && e.name === "AbortError") return false; /* sonst normal herunterladen */ }
+  } else if (navigator.canShare && window.File) {
+    // Handy: Download-Ordner oder über „Teilen“ (Google Drive, Eigene Dateien …)
+    const file = new File([blob], name, { type: type.split(";")[0] });
+    if (navigator.canShare({ files: [file] })) {
+      const how = await askSaveWay(name);
+      if (!how) return false;
+      if (how === "share") {
+        try { await navigator.share({ files: [file], title: name }); return true; }
+        catch (e) { if (e && e.name === "AbortError") return false; }
+      }
+    }
+  }
+  const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast(t("„{f}“ gespeichert (Ordner „Downloads“).", { f: name })); return true;
+}
+function askSaveWay(name) {
+  return new Promise(res => {
+    const d = $("#dlg2");
+    d.innerHTML = `<h3 style="margin:0 0 6px">${t("Wo speichern?")}</h3><p class="hint" style="margin:0 0 12px">${esc(name)}</p>
+      <div class="save-way">
+        <button type="button" class="primary" data-way="share">📂 ${t("Ordner wählen (über Teilen)")}<small>${t("z. B. „In Eigene Dateien speichern“, Google Drive, E-Mail")}</small></button>
+        <button type="button" data-way="dl">⬇️ ${t("In „Downloads“ speichern")}<small>${t("schnell, ohne Nachfrage")}</small></button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" data-way="">${t("Abbrechen")}</button></div>`;
+    const done = v => { d.close(); res(v); };
+    d.querySelectorAll("[data-way]").forEach(b => b.onclick = () => done(b.dataset.way));
+    d.oncancel = e => { e.preventDefault(); done(""); };
+    d.showModal();
+  });
 }
 const csvCell = v => { const s = typeof v === "number" ? String(v).replace(".", ",") : String(v ?? ""); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 const csv = rows => "﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n");
@@ -2179,7 +2231,7 @@ function csvMaterial() {
   for (const m of P.materials) rows.push([t(m.art), t(m.werkstoff), m.name, m.profil, num(m.length) ?? "", num(m.width) ?? "", t(basisEff(m)), num(m.price) ?? "", num(m.weight) ?? "", m.art === "Platte" ? t(m.grain || "Ja") : "", m.zuschlag === null || m.zuschlag === undefined ? "" : Math.round(m.zuschlag * 100), pricePerM(m) ? Math.round(pricePerM(m) * 100) / 100 : "", Math.round(pricePiece(m) * 100) / 100]);
   download(withName(t("Materialkatalog.csv")), csv(rows), "text/csv;charset=utf-8");
 }
-$("#btnSave").onclick = () => { const d = new Date(), stamp = d.toISOString().slice(0, 10); const nm = safeName() ? safeName() + "_" : ""; if (FRAMED) { download(`Verschnitt-Projekt_${nm}${stamp}.json`, JSON.stringify(P, null, 1), "application/json"); return; } download(`Verschnitt-Projekt_${nm}${stamp}.vopt.json`, JSON.stringify(P, null, 1), "application/json"); toast(t("Projektdatei gespeichert (Ordner „Downloads“).")); };
+$("#btnSave").onclick = () => { const d = new Date(), stamp = d.toISOString().slice(0, 10); const nm = safeName() ? safeName() + "_" : ""; if (FRAMED) { download(`Verschnitt-Projekt_${nm}${stamp}.json`, JSON.stringify(P, null, 1), "application/json"); return; } download(`Verschnitt-Projekt_${nm}${stamp}.vopt.json`, JSON.stringify(P, null, 1), "application/json"); };
 /* ===================================================================== Übernehmen (fragen statt ersetzen) */
 const isEmptyRow = r => !r.name && num(r.len) === null && num(r.qty) === null && !r.mat && num(r.b1) === null;
 function projStats(p) {
@@ -2417,7 +2469,7 @@ async function importExcel(buf) {
 // Projektname: Fenstertitel (= PDF-Dateiname beim Drucken), Anzeige im Kopf, Eingabefeld
 function syncProjName() {
   const inp = $("#projName"); if (inp && document.activeElement !== inp) inp.value = P.name || "";
-  const sh = $("#projShow"); if (sh) sh.textContent = P.name ? "· " + P.name : "";
+  const sh = $("#projShow"); if (sh) sh.textContent = P.name || "";
   document.title = (P.name ? P.name + " – " : "") + t("Verschnittoptimierung");
 }
 const safeName = () => String(P.name || "").replace(/[\\/:*?"<>|#%&{}$!'@+`=]+/g, "").trim().replace(/\s+/g, "_").slice(0, 40);
@@ -2505,7 +2557,7 @@ function viewHilfeEN() {
   <ul>
     <li><b>“Import from Excel”:</b> choose your <i>Verschnittoptimierung.xlsx</i> file. You choose what is imported.</li>
     <li><b>Project name:</b> enter it at the top (on a phone in the menu ☰) – it appears on printouts and in file names.</li>
-    <li><b>“Save project”</b> saves a project file to the Downloads folder, <b>“Open project”</b> loads it again – also on another device.</li>
+    <li><b>“Save project”</b> saves a project file, <b>“Open project”</b> loads it again – also on another device. On a PC (Chrome/Edge) a “Save as” window opens: choose any folder (e.g. Desktop) and file name. On a phone choose “Save to Downloads” or “Choose folder (via Share)”, e.g. My Files or Google Drive. The same applies to the CSV lists.</li>
     <li><b>“New job”</b> clears the part lists; the material catalogue and the offcuts are kept.</li>
     <li><b>“Share”</b> passes the project on – as a <b>link</b> (the project is inside the link, no server) or as a <b>file</b> via WhatsApp, e-mail etc.</li>
     <li>When you open a project, link or Excel file, the app asks <b>what</b> to import (parts, offcuts, materials, settings) and whether to <b>add</b> it to your data or <b>replace</b> it.</li>
