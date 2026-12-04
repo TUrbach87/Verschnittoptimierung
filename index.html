@@ -203,6 +203,24 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
 .area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+.ek-t td { vertical-align: top } .ek-d { font-size: 12px; color: var(--muted); font-weight: 400 } .ek-rest { color: var(--ok) } .ek-pn { color: var(--muted); font-weight: 400 }
+.ek-grp td { background: var(--surface-2); font-weight: 700; color: var(--accent-ink) } .ek-tot td { border-top: 2px solid var(--line) }
+.ek-c { width: 34px } .ek-c input { width: 20px; height: 20px; accent-color: var(--accent) } .ek-q { white-space: nowrap }
+tr.ek-done td:not(.ek-c) { text-decoration: line-through; opacity: .55 } .ek-noprice .ek-p { display: none }
+.pj-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; max-height: min(60vh, 520px); overflow-y: auto }
+.pj { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface) }
+.pj-cur { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent) } .pj-main { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px } .pj-main b { overflow-wrap: anywhere }
+.pj-btn { display: flex; gap: 6px; flex-wrap: wrap } .pj-btn .btn { padding: 6px 12px } .pj-search { width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 8px 10px; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--input); color: var(--input-ink) }
+@media screen and (max-width: 720px) {
+  .ek .tblwrap { border: 0; overflow: visible } .ek-t thead { display: none } .ek-t, .ek-t tbody { display: block }
+  .ek-t tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 6px; border-bottom: 1px solid var(--line) }
+  .ek-t td { border: 0 !important; padding: 0 !important; background: transparent } .ek-t td.ek-c { grid-row: 1 / span 2; align-self: center }
+  .ek-t tr > td:nth-child(2) { grid-column: 2 / 4 } .ek-t tr > td:nth-child(3) { grid-column: 2; text-align: left } .ek-t tr > td:nth-child(4), .ek-t tr > td:nth-child(5) { display: none }
+  .ek-t tr > td:nth-child(6) { grid-column: 3; grid-row: 2 } .ek-t tr.ek-grp { display: block; padding: 6px 8px; background: var(--surface-2); border-radius: 6px; margin-top: 8px } .ek-grp td { background: transparent }
+  .ek-t tr.ek-tot { grid-template-columns: minmax(0, 1fr) auto; font-size: 16px } .ek-t tr.ek-tot > td:nth-child(2) { grid-column: 1 } .ek-t tr.ek-tot > td:nth-child(1), .ek-t tr.ek-tot > td:nth-child(3) { display: none } .ek-t tr.ek-tot > td:nth-child(6) { grid-column: 2; grid-row: 1 }
+  .ek-noprice .ek-t tr.ek-tot { display: none }
+}
+@media print { .ek .tblwrap { overflow: visible } .ek-c input { width: 3.5mm; height: 3.5mm } .ek-t td, .ek-t th { font-size: 10pt !important; padding: 1.2mm 2mm !important } }
 .save-way { display: grid; gap: 8px } .save-way button { display: grid; gap: 2px; text-align: left; padding: 11px 14px; font-size: 15px }
 .save-way small { font-size: 12px; font-weight: 400; opacity: .8 }
 .sides { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px } .side-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer }
@@ -407,11 +425,12 @@ td.c-del { white-space: nowrap }
         <label><span id="lblSurf">Flächen und Eingabefelder</span><select id="surfSel"></select></label>
         <div class="design-swatch"><i></i><span id="lblPreview">Vorschau</span></div>
       </div></details>
+      <button id="btnProjects" type="button" title="Alle Projekte auf diesem Gerät">📁 Projekte</button>
       <button id="btnSave" class="file-only dl-ok" type="button" title="Projekt als Datei speichern">Projekt speichern</button>
       <button id="btnOpen" type="button" title="Gespeichertes Projekt öffnen">Projekt öffnen</button>
       <button id="btnShare" type="button" title="Projekt als Link oder Datei weitergeben">Teilen</button>
       <button id="btnExcel" type="button" title="Materialien und Teilelisten aus der Excel-Datei übernehmen">Aus Excel übernehmen</button>
-      <button id="btnNew" type="button" title="Teilelisten leeren (Materialien bleiben)">Neuer Auftrag</button>
+      <button id="btnNew" type="button" title="Neues leeres Projekt anlegen (das aktuelle bleibt in der Projektliste)">Neues Projekt</button>
       <button id="btnExample" type="button">Beispiel laden</button>
       <button id="btnLang" type="button" title="Sprache / Language">English</button>
     </div>
@@ -420,6 +439,7 @@ td.c-del { white-space: nowrap }
     <button role="tab" id="tab-stangen" aria-selected="true" data-tab="stangen">Stangen</button>
     <button role="tab" id="tab-platten" aria-selected="false" data-tab="platten">Platten</button>
     <button role="tab" id="tab-reste" aria-selected="false" data-tab="reste">Reste</button>
+    <button role="tab" id="tab-einkauf" aria-selected="false" data-tab="einkauf">Einkauf</button>
     <button role="tab" id="tab-materialien" aria-selected="false" data-tab="materialien">Materialien</button>
     <button role="tab" id="tab-rechner" aria-selected="false" data-tab="rechner">Rechner</button>
     <button role="tab" id="tab-hilfe" aria-selected="false" data-tab="hilfe">Hilfe</button>
@@ -443,7 +463,20 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Stück": "Qty", "Wo speichern?": "Where to save?", "Ordner wählen (über Teilen)": "Choose folder (via Share)", "z. B. „In Eigene Dateien speichern“, Google Drive, E-Mail": "e.g. “Save to My Files”, Google Drive, e-mail", "In „Downloads“ speichern": "Save to “Downloads”", "schnell, ohne Nachfrage": "quick, no questions", "„{f}“ gespeichert (Ordner „Downloads“).": "“{f}” saved (“Downloads” folder).", "Verschnitt-Projekt": "Cutting project", "CSV-Liste": "CSV list", "Terrakotta": "Terracotta", "Lavendel": "Lavender", "Rosé": "Rose", "Hintergrund": "Background", "Flächen und Eingabefelder": "Surfaces and input fields", "Vorschau": "Preview", "Sand": "Sand", "Holz": "Wood", "Beton": "Concrete", "Nachtblau": "Night blue", "Mint": "Mint", "Weiß / Schwarz": "White / black",
+  "Verschnittoptimierung": "Cutting Optimizer", "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "📁 Projekte": "📁 Projects", "Projekte": "Projects", "Alle Projekte auf diesem Gerät": "All projects on this device",
+  "Neues Projekt": "New project", "Neues leeres Projekt anlegen (das aktuelle bleibt in der Projektliste)": "Create a new empty project (the current one stays in the project list)",
+  "Was für dieses Projekt gekauft werden muss – aus den Ergebnissen der Reiter „Stangen“ und „Platten“. Reste aus dem Lager sind schon abgezogen. Häkchen setzen, was schon im Wagen liegt.": "What has to be bought for this project – from the results of the “Bars” and “Sheets” tabs. Offcuts from stock are already deducted. Tick what is already in the cart.",
+  "Preise anzeigen und mitschicken": "Show and send prices", "Teilen / Kopieren": "Share / copy", "Als CSV": "As CSV", "erledigt": "done", "Menge": "Quantity", "Einzelpreis": "Unit price", "Summe": "Sum", "inkl. Zuschlag": "incl. allowance",
+  "{n} Stange": "{n} bar", "{n} Stangen": "{n} bars", "{n} Platte": "{n} sheet", "{n} Platten": "{n} sheets", "+ {n} Rest(e) aus dem Lager": "+ {n} offcut(s) from stock", "nichts – alles aus Resten": "nothing – all from offcuts", "inkl. {z} Zuschlag": "incl. {z} allowance",
+  "Noch nichts zu kaufen – in „Stangen“ oder „Platten“ Teile mit Material eintragen.": "Nothing to buy yet – enter parts with a material in “Bars” or “Sheets”.", "Noch nichts zu kaufen.": "Nothing to buy yet.",
+  "{n} Position(en) haben keine gültigen Angaben und fehlen in der Liste – siehe Spalte Status in „Stangen“ bzw. „Platten“.": "{n} item(s) have no valid data and are missing from the list – see the Status column in “Bars” or “Sheets”.",
+  "Hinweis: Ein Plan wurde von Hand bearbeitet – die Liste folgt diesem Plan.": "Note: a plan was edited by hand – the list follows that plan.", "Maße": "Dimensions", "Reste aus Lager": "Offcuts from stock", "Einkaufsliste.csv": "Shopping_list.csv",
+  "Einkaufsliste kopiert – z. B. in WhatsApp oder E-Mail einfügen.": "Shopping list copied – paste it e.g. into WhatsApp or an e-mail.", "Kopieren nicht möglich.": "Copying not possible.",
+  "Gerätespeicher voll – die Projektliste konnte nicht gesichert werden.": "Device storage full – the project list could not be saved.", "Neues Projekt angelegt – das bisherige liegt in „Projekte“. Namen oben im Menü eintragen.": "New project created – the previous one is in “Projects”. Enter a name in the menu at the top.",
+  "(ohne Namen)": "(no name)", "zuletzt {d}": "last {d}", "{b} Stangen- und {p} Platten-Positionen": "{b} bar and {p} sheet items", "geöffnet": "open", "Öffnen": "Open", "Kopie": "Copy",
+  "Alle Projekte auf diesem Gerät. Materialkatalog und Reste gelten für alle Projekte gemeinsam.": "All projects on this device. The material catalogue and offcuts are shared by all projects.", "Projekt suchen …": "Search project …", "Kein Projekt gefunden.": "No project found.",
+  "Projekt „{n}“ geöffnet.": "Project “{n}” opened.", "(Kopie)": "(copy)", "Kopie angelegt.": "Copy created.", "Projekt „{n}“ löschen? Das kann nicht rückgängig gemacht werden.": "Delete project “{n}”? This cannot be undone.", "Projekt gelöscht.": "Project deleted.",
+  "Beispieldaten laden? Materialien und Reste werden ersetzt; Ihr aktuelles Projekt bleibt in der Projektliste.": "Load example data? Materials and offcuts are replaced; your current project stays in the project list.", "Als neues Projekt geöffnet – das bisherige liegt in „Projekte“.": "Opened as a new project – the previous one is in “Projects”.", "Stück": "Qty", "Wo speichern?": "Where to save?", "Ordner wählen (über Teilen)": "Choose folder (via Share)", "z. B. „In Eigene Dateien speichern“, Google Drive, E-Mail": "e.g. “Save to My Files”, Google Drive, e-mail", "In „Downloads“ speichern": "Save to “Downloads”", "schnell, ohne Nachfrage": "quick, no questions", "„{f}“ gespeichert (Ordner „Downloads“).": "“{f}” saved (“Downloads” folder).", "Verschnitt-Projekt": "Cutting project", "CSV-Liste": "CSV list", "Terrakotta": "Terracotta", "Lavendel": "Lavender", "Rosé": "Rose", "Hintergrund": "Background", "Flächen und Eingabefelder": "Surfaces and input fields", "Vorschau": "Preview", "Sand": "Sand", "Holz": "Wood", "Beton": "Concrete", "Nachtblau": "Night blue", "Mint": "Mint", "Weiß / Schwarz": "White / black",
   "Standard (gelbe Eingabefelder)": "Default (yellow input fields)", "Hell & klar": "Light & clear", "Warm (Holzton)": "Warm (wood tone)", "Kühl (Blau)": "Cool (blue)", "Salbei (Grün)": "Sage (green)", "umlaufend": "all round", "Kunststoff": "Plastic", "Besäumen an": "Trim at", "oben": "top", "unten": "bottom", "links": "left", "rechts": "right", "oben/unten = Längskanten, links/rechts = Stirnkanten der Platte": "top/bottom = long edges, left/right = short edges of the sheet", "Materialart": "Material type", "Material in „{a}“ verschoben.": "Material moved to “{a}”.", "Design": "Theme", "Darstellung": "Appearance", "Akzentfarbe": "Accent colour", "Automatisch (wie Gerät)": "Automatic (like device)", "Hell": "Light", "Dunkel": "Dark", "Petrol": "Teal", "Blau": "Blue", "Grün": "Green", "Orange": "Orange", "Violett": "Violet", "Projektname eingeben": "Enter project name", "Menü": "Menu", "Richtung umkehren": "Reverse direction", "Stangen-Materialien": "Bar materials", "Platten-Materialien": "Sheet materials", "Sortieren nach": "Sort by", "Suchen": "Search", "z. B. Pappel 10": "e.g. poplar 10",
   "Sortierung": "Sorting", "nach": "by", "absteigend": "descending", "aufsteigend": "ascending", "wie eingegeben": "as entered", "wie eingegeben – zum Sortieren auf eine Spaltenüberschrift tippen": "as entered – tap a column heading to sort",
   "{v} von {n}": "{v} of {n}", "Noch keine Materialien dieser Art.": "No materials of this type yet.", "Stärke": "Thickness", "Querschnitt": "Section", "Plan bearbeiten": "Edit plan", "Bearbeiten beenden": "Finish editing", "Von Hand bearbeiteter Plan": "Manually edited plan",
@@ -649,6 +682,7 @@ function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; le
 const colorOf = pos => PALETTE[(pos - 1) % PALETTE.length];
 
 function saveProject() {
+  P.changed = Date.now();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(P)); $("#savedInfo").textContent = t("Automatisch gespeichert") + " " + new Date().toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" }); } catch (e) { /* Speicher nicht verfügbar */ }
 }
 function loadProject() {
@@ -1136,6 +1170,161 @@ function compute2D() {
   return { status, mats, restSt, restUse };
 }
 
+/* ===================================================================== Einkaufsliste */
+const EK_KEY = STORE_KEY + "-einkauf";
+const EK = (() => { try { return Object.assign({ prices: true }, JSON.parse(localStorage.getItem(EK_KEY) || "{}")); } catch (e) { return { prices: true }; } })();
+let EK_DATA = null;
+function shoppingData() {
+  const r1 = compute1D(), r2 = compute2D(); results.stangen = r1; results.platten = r2;
+  const rows = [];
+  for (const x of r1.mats) {
+    const n = x.barCount ?? x.bars.filter(b => b.cuts.length).length; if (!n) continue;
+    rows.push({ art: "Stange", m: x.m, n, rests: 0, dims: `${fmt(num(x.m.length))} mm`, piece: x.piece, cost: x.cost, z: x.z, costZ: x.costZ });
+  }
+  for (const x of r2.mats) {
+    const n = x.sheetCount ?? x.sheets.filter(q => q.parts.length).length, rests = x.rests.filter(q => q.parts.length).length; if (!n && !rests) continue;
+    rows.push({ art: "Platte", m: x.m, n, rests, dims: `${fmt(num(x.m.length))} × ${fmt(num(x.m.width))} mm`, piece: x.piece, cost: x.cost, z: x.z, costZ: x.costZ });
+  }
+  rows.sort((a, b) => (a.art === "Platte" ? 0 : 1) - (b.art === "Platte" ? 0 : 1));
+  const bad = [...r1.status, ...r2.status].filter(st => st && st !== "OK" && st !== "ausgeschaltet").length;
+  const tot = rows.reduce((a, r) => ({ cost: a.cost + r.cost, costZ: a.costZ + r.costZ }), { cost: 0, costZ: 0 });
+  return { rows, bad, tot, manual: !!(r1.manual || r2.manual) };
+}
+const ekQty = r => r.art === "Stange" ? t(r.n === 1 ? "{n} Stange" : "{n} Stangen", { n: r.n }) : t(r.n === 1 ? "{n} Platte" : "{n} Platten", { n: r.n });
+function viewEinkauf() {
+  return `<section class="panel ek ${EK.prices ? "" : "ek-noprice"}">
+    <div class="print-title">${P.name ? `<span class="print-proj">${esc(P.name)}</span>` : ""}${t("Einkaufsliste")} · ${new Date().toLocaleDateString(LOC())}</div>
+    <h2 class="no-print">${t("Einkaufsliste")}${P.name ? ` <span class="ek-pn">· ${esc(P.name)}</span>` : ""}</h2>
+    <p class="hint no-print">${t("Was für dieses Projekt gekauft werden muss – aus den Ergebnissen der Reiter „Stangen“ und „Platten“. Reste aus dem Lager sind schon abgezogen. Häkchen setzen, was schon im Wagen liegt.")}</p>
+    <div class="toolbar no-print">
+      <label class="chk"><input type="checkbox" id="ekPrices" ${EK.prices ? "checked" : ""}> ${t("Preise anzeigen und mitschicken")}</label>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="ekShare">${t("Teilen / Kopieren")}</button>
+      <button class="btn sec file-only" type="button" id="ekPrint">${t("Drucken / PDF")}</button>
+      <button class="btn sec file-only dl-ok" type="button" id="ekCsv">${t("Als CSV")}</button>
+    </div>
+    <div id="ek"><p class="busy">${t("Berechne …")}</p></div>
+  </section>`;
+}
+function fillEinkauf() {
+  const el = $("#ek"); if (!el || activeTab !== "einkauf") return;
+  try { EK_DATA = shoppingData(); } catch (e) { console.error(e); el.innerHTML = `<p class="warn">${t("Fehler bei der Berechnung:")} ${esc(e.message)}</p>`; return; }
+  const D = EK_DATA;
+  if (!D.rows.length) { el.innerHTML = `<p class="hint">${t("Noch nichts zu kaufen – in „Stangen“ oder „Platten“ Teile mit Material eintragen.")}</p>`; return; }
+  const sec = (art, title) => {
+    const list = D.rows.filter(r => r.art === art); if (!list.length) return "";
+    return `<tr class="ek-grp"><td colspan="6">${title}</td></tr>` + list.map((r, i) => `<tr data-ek="${art}${i}">
+      <td class="c ek-c"><input type="checkbox" aria-label="${t("erledigt")}"></td>
+      <td><b>${esc(matName(r.m))}</b><div class="ek-d">${r.dims}${r.rests ? ` · <span class="ek-rest">${t("+ {n} Rest(e) aus dem Lager", { n: r.rests })}</span>` : ""}</div></td>
+      <td class="n ek-q"><b>${r.n ? ekQty(r) : t("nichts – alles aus Resten")}</b></td>
+      <td class="n ek-p">${eur(r.piece)}</td><td class="n ek-p">${eur(r.cost)}</td><td class="n ek-p"><b>${eur(r.costZ)}</b>${r.z ? `<div class="ek-d">${t("inkl. {z} Zuschlag", { z: pct(r.z, 0) })}</div>` : ""}</td></tr>`).join("");
+  };
+  el.innerHTML = `${D.bad ? `<p class="warn no-print">${t("{n} Position(en) haben keine gültigen Angaben und fehlen in der Liste – siehe Spalte Status in „Stangen“ bzw. „Platten“.", { n: D.bad })}</p>` : ""}
+    ${D.manual ? `<p class="hint no-print">${t("Hinweis: Ein Plan wurde von Hand bearbeitet – die Liste folgt diesem Plan.")}</p>` : ""}
+    <div class="tblwrap"><table class="ek-t"><thead><tr><th class="c ek-c">✓</th><th>${t("Material")}</th><th class="n">${t("Menge")}</th><th class="n ek-p">${t("Einzelpreis")}</th><th class="n ek-p">${t("Summe")}</th><th class="n ek-p">${t("inkl. Zuschlag")}</th></tr></thead><tbody>
+    ${sec("Platte", t("Platten"))}${sec("Stange", t("Stangen"))}
+    <tr class="ek-tot ek-p"><td></td><td><b>${t("Gesamt")}</b></td><td></td><td></td><td class="n"><b>${eur(D.tot.cost)}</b></td><td class="n"><b>${eur(D.tot.costZ)}</b></td></tr>
+    </tbody></table></div>`;
+}
+function einkaufText() {
+  const D = EK_DATA; if (!D) return "";
+  const L = [t("Einkaufsliste") + (P.name ? " – " + P.name : "") + " (" + new Date().toLocaleDateString(LOC()) + ")", ""];
+  for (const r of D.rows) {
+    if (!r.n) continue;
+    L.push(`• ${ekQty(r)}  ${matName(r.m)} (${r.dims})` + (EK.prices ? `  – ${eur(r.piece)} = ${eur(r.cost)}` : ""));
+  }
+  if (EK.prices) { L.push(""); L.push(t("Summe") + ": " + eur(D.tot.cost) + (D.tot.costZ !== D.tot.cost ? " · " + t("inkl. Zuschlag") + ": " + eur(D.tot.costZ) : "")); }
+  return L.join("\n");
+}
+document.addEventListener("click", async ev => {
+  const tg = ev.target.closest("#ekShare, #ekPrint, #ekCsv"); if (!tg) return;
+  if (!EK_DATA || !EK_DATA.rows.length) { toast(t("Noch nichts zu kaufen.")); return; }
+  if (tg.id === "ekPrint") { window.print(); return; }
+  if (tg.id === "ekCsv") {
+    const rows = [[t("Art"), t("Material"), t("Maße"), t("Menge"), t("Reste aus Lager"), ...(EK.prices ? [t("Einzelpreis"), t("Summe"), t("Zuschlag"), t("inkl. Zuschlag")] : [])]];
+    for (const r of EK_DATA.rows) rows.push([t(r.art), matName(r.m), r.dims, r.n, r.rests || "", ...(EK.prices ? [Math.round(r.piece * 100) / 100, Math.round(r.cost * 100) / 100, Math.round(r.z * 100) + " %", Math.round(r.costZ * 100) / 100] : [])]);
+    download(withName(t("Einkaufsliste.csv")), csv(rows), "text/csv;charset=utf-8"); return;
+  }
+  const txt = einkaufText();
+  if (navigator.share && !FRAMED) { try { await navigator.share({ title: t("Einkaufsliste"), text: txt }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(txt); toast(t("Einkaufsliste kopiert – z. B. in WhatsApp oder E-Mail einfügen.")); }
+  catch (e) { toast(t("Kopieren nicht möglich.")); }
+});
+document.addEventListener("change", ev => {
+  if (ev.target.id === "ekPrices") { EK.prices = ev.target.checked; try { localStorage.setItem(EK_KEY, JSON.stringify(EK)); } catch (e) {} ev.target.closest(".ek").classList.toggle("ek-noprice", !EK.prices); }
+  else if (ev.target.closest(".ek-c")) ev.target.closest("tr").classList.toggle("ek-done", ev.target.checked);
+});
+
+/* ===================================================================== Projektliste */
+const PROJ_KEY = STORE_KEY + "-projekte";
+const PROJ_OWN = ["name", "bars", "panels", "settings", "manual"];   // je Projekt; Materialien und Reste gelten für alle
+const clone = v => JSON.parse(JSON.stringify(v ?? null));
+const newPid = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function projLoad() { try { const a = JSON.parse(localStorage.getItem(PROJ_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id && x.data) : []; } catch (e) { return []; } }
+function projSaveList(a) { try { localStorage.setItem(PROJ_KEY, JSON.stringify(a)); return true; } catch (e) { toast(t("Gerätespeicher voll – die Projektliste konnte nicht gesichert werden.")); return false; } }
+function projSnap() { const d = {}; for (const k of PROJ_OWN) d[k] = clone(P[k]); return d; }
+function projStore() {
+  if (!P.pid) { P.pid = newPid(); saveProject(); }
+  const a = projLoad(), e = { id: P.pid, updated: P.changed || Date.now(), data: projSnap() };
+  const i = a.findIndex(x => x.id === P.pid); if (i >= 0) a[i] = e; else a.unshift(e);
+  projSaveList(a); return a;
+}
+function projLoadInto(d, pid) {
+  for (const k of PROJ_OWN) P[k] = clone(d[k]);
+  P.pid = pid; P.changed = Date.now(); P = normalize(P);
+  EDIT = { stangen: false, platten: false }; SEL = null; saveProject(); render();
+}
+function emptyLists() {
+  const bars = [], panels = [];
+  for (let i = 0; i < 10; i++) { bars.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" }); panels.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" }); }
+  return { bars, panels };
+}
+function projNew() {
+  projStore();
+  const e = emptyLists();
+  projLoadInto({ name: "", bars: e.bars, panels: e.panels, settings: clone(P.settings), manual: {} }, newPid());
+  projStore();
+  toast(t("Neues Projekt angelegt – das bisherige liegt in „Projekte“. Namen oben im Menü eintragen."));
+}
+const projCount = d => ({ b: (d.bars || []).filter(r => r && !isEmptyRow(r)).length, p: (d.panels || []).filter(r => r && !isEmptyRow(r)).length });
+let PROJ_Q = "";
+function openProjects() {
+  const a = projStore().slice().sort((x, y) => (y.id === P.pid) - (x.id === P.pid) || y.updated - x.updated);
+  const d = $("#dlg2"); d.classList.add("dlg-wide");
+  const q = PROJ_Q.trim().toLowerCase();
+  const list = a.filter(e => !q || String(e.data.name || "").toLowerCase().includes(q));
+  const row = e => {
+    const cur = e.id === P.pid, c = projCount(e.data), dt = new Date(e.updated);
+    return `<li class="pj ${cur ? "pj-cur" : ""}">
+      <div class="pj-main"><b>${cur ? "● " : ""}${esc(e.data.name || t("(ohne Namen)"))}</b>
+      <span class="hint">${t("zuletzt {d}", { d: dt.toLocaleDateString(LOC()) + " " + dt.toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" }) })} · ${t("{b} Stangen- und {p} Platten-Positionen", c)}${cur ? " · <b>" + t("geöffnet") + "</b>" : ""}</span></div>
+      <div class="pj-btn">${cur ? "" : `<button class="btn" type="button" data-pj="open" data-id="${e.id}">${t("Öffnen")}</button>`}<button class="btn sec" type="button" data-pj="copy" data-id="${e.id}">${t("Kopie")}</button>${cur ? "" : `<button class="btn sec pj-del" type="button" data-pj="del" data-id="${e.id}" title="${t("Löschen")}" aria-label="${t("Löschen")}">🗑</button>`}</div></li>`;
+  };
+  d.innerHTML = `<h3 style="margin:0 0 4px">📁 ${t("Projekte")} <span class="badge">${a.length}</span></h3>
+    <p class="hint" style="margin:0 0 10px">${t("Alle Projekte auf diesem Gerät. Materialkatalog und Reste gelten für alle Projekte gemeinsam.")}</p>
+    ${a.length > 5 ? `<input id="pjSearch" class="pj-search" placeholder="${t("Projekt suchen …")}" value="${esc(PROJ_Q)}" autocomplete="off">` : ""}
+    <ul class="pj-list">${list.map(row).join("") || `<li class="hint">${t("Kein Projekt gefunden.")}</li>`}</ul>
+    <div class="toolbar"><button class="btn" type="button" data-pj="new">＋ ${t("Neues Projekt")}</button><span class="spacer"></span><button class="btn sec" type="button" data-pj="close">${t("Schließen")}</button></div>`;
+  const si = d.querySelector("#pjSearch"); if (si) { si.oninput = () => { PROJ_Q = si.value; const pos = si.selectionStart; openProjects(); const n = $("#pjSearch"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }; }
+  d.onclick = async ev => {
+    const b = ev.target.closest("[data-pj]"); if (!b) return;
+    const act = b.dataset.pj, id = b.dataset.id, all = projLoad(), e = all.find(x => x.id === id);
+    if (act === "close") { d.close(); return; }
+    if (act === "new") { d.close(); projNew(); return; }
+    if (act === "open" && e) { projStore(); projLoadInto(e.data, e.id); d.close(); toast(t("Projekt „{n}“ geöffnet.", { n: e.data.name || t("(ohne Namen)") })); return; }
+    if (act === "copy" && e) {
+      const c = { id: newPid(), updated: Date.now(), data: clone(e.data) }; c.data.name = (e.data.name || t("Projekt")) + " " + t("(Kopie)");
+      all.unshift(c); projSaveList(all); openProjects(); toast(t("Kopie angelegt.")); return;
+    }
+    if (act === "del" && e) {
+      if (!(await askConfirm(t("Projekt „{n}“ löschen? Das kann nicht rückgängig gemacht werden.", { n: e.data.name || t("(ohne Namen)") }), t("Löschen")))) return;
+      projSaveList(all.filter(x => x.id !== id)); openProjects(); toast(t("Projekt gelöscht."));
+    }
+  };
+  d.oncancel = ev => { ev.preventDefault(); d.close(); };
+  if (!d.open) d.showModal();
+}
+
 /* ===================================================================== Darstellung: Reiter */
 function setTab(t) {
   activeTab = t;
@@ -1151,6 +1340,7 @@ function render() {
   else if (activeTab === "platten") main.innerHTML = viewPlatten();
   else if (activeTab === "reste") main.innerHTML = viewReste();
   else if (activeTab === "rechner") { main.innerHTML = viewRechner(); initRechner(); return; }
+  else if (activeTab === "einkauf") { main.innerHTML = viewEinkauf(); setTimeout(fillEinkauf, 30); return; }
   else if (activeTab === "materialien") { main.innerHTML = viewMaterialien(); applyMatFilter(); }
   else { main.innerHTML = viewHilfe(); if (STORAGE_STATE) showStorageState(); }
   const allBox = main.querySelector('[data-side="all"]'); if (allBox) { const n = ["t", "b", "l", "r"].filter(k => (P.settings.trimSides || {})[k] !== false).length; allBox.indeterminate = n > 0 && n < 4; }
@@ -1574,9 +1764,15 @@ function viewHilfe() {
     <li><b>„Aus Excel übernehmen“:</b> Ihre Datei <i>Verschnittoptimierung.xlsx</i> wählen. Sie wählen, was übernommen wird.</li>
     <li><b>Projektname:</b> oben (am Handy im Menü ☰) eintragen – er steht auf den Ausdrucken und in den Dateinamen.</li>
     <li><b>„Projekt speichern“</b> speichert eine Projektdatei, <b>„Projekt öffnen“</b> lädt sie wieder – auch auf einem anderen Gerät. Am PC (Chrome/Edge) öffnet sich „Speichern unter“: Ordner (z. B. Desktop) und Dateinamen frei wählen. Am Handy wählen Sie „In Downloads speichern“ oder „Ordner wählen (über Teilen)“, z. B. Eigene Dateien oder Google Drive. Das gilt auch für die CSV-Listen.</li>
-    <li><b>„Neuer Auftrag“</b> leert die Teilelisten, der Materialkatalog und die Reste bleiben erhalten.</li>
+    <li><b>„📁 Projekte“</b> (am Handy im Menü ☰) zeigt alle Projekte auf diesem Gerät: <b>Öffnen</b> wechselt mit einem Tipp, <b>Kopie</b> legt ein Duplikat an (z. B. als Vorlage), 🗑 löscht. Materialkatalog und Reste gelten für alle Projekte gemeinsam.</li>
+    <li><b>„Neues Projekt“</b> legt ein leeres Projekt an – das bisherige bleibt in der Projektliste. Wird ein Projekt geöffnet und dabei „ersetzen“ gewählt, kommt es ebenfalls als neues Projekt in die Liste.</li>
     <li><b>„Teilen“</b> gibt das Projekt weiter – als <b>Link</b> (das Projekt steckt im Link, kein Server) oder als <b>Datei</b> per WhatsApp, E-Mail usw.</li>
     <li>Beim Öffnen eines Projekts, Links oder einer Excel-Datei fragt die App, <b>was</b> übernommen wird (Teile, Reste, Materialien, Einstellungen) und ob es zu Ihrem Stand <b>hinzugefügt</b> wird oder ihn <b>ersetzt</b>.</li>
+  </ul>
+  <h3>Einkaufsliste (Reiter „Einkauf“)</h3>
+  <ul>
+    <li>Zeigt, was für das Projekt gekauft werden muss: Anzahl Platten und Stangen je Material, Einzelpreis, Summe und Summe inkl. Zuschlag. Teile auf Resten aus dem Lager sind schon abgezogen.</li>
+    <li>Im Laden abhaken, was schon im Wagen liegt. <b>„Teilen / Kopieren“</b> schickt die Liste als Text (z. B. per WhatsApp an den Händler), dazu <b>Drucken</b> und <b>CSV</b>. Ohne Häkchen bei „Preise anzeigen“ entfallen die Preise.</li>
   </ul>
   <h3>7. Rechner (Reiter „Rechner“)</h3>
   <ul>
@@ -2296,7 +2492,12 @@ function mergeProject(imp, o) {
 }
 async function importProject(p, source) {
   const o = await askImport(p, source); if (!o) return false;
-  P = mergeProject(p, o); saveProject(); render();
+  const asNew = o.mode === "replace" && o.parts;
+  if (asNew) projStore();
+  P = mergeProject(p, o);
+  if (asNew) { P.pid = newPid(); P.changed = Date.now(); }
+  saveProject(); if (asNew) projStore(); render();
+  if (asNew) { toast(t("Als neues Projekt geöffnet – das bisherige liegt in „Projekte“.")); return true; }
   const st = projStats(P);
   toast(t("Übernommen – jetzt {b} Stangen-, {p} Platten-Positionen und {r} Reste.", st));
   return true;
@@ -2379,8 +2580,9 @@ async function checkLinkOnStart() {
   try { const p = await readLink(h); if (p) await importProject(p, t("Geteilter Link")); }
   catch (e) { toast(t("Der Link konnte nicht gelesen werden:") + " " + e.message); }
 }
-$("#btnNew").onclick = async () => { if (!(await askConfirm(t("Teilelisten für Stangen und Platten leeren? Der Materialkatalog und die Reste bleiben erhalten."), t("Leeren")))) return; P.bars = []; P.panels = []; P.manual = {}; P.name = ""; EDIT = { stangen: false, platten: false }; SEL = null; for (let i = 0; i < 10; i++) { P.bars.push({ name: "", len: null, qty: null, werkstoff: "", mat: "" }); P.panels.push({ name: "", form: "Rechteck", len: null, wid: null, qty: null, rot: true, mat: "" }); } saveProject(); render(); toast(t("Neuer Auftrag angelegt.")); };
-$("#btnExample").onclick = async () => { if (!(await askConfirm(t("Beispieldaten laden? Ihr aktueller Stand (Materialien, Teile und Reste) wird ersetzt."), t("Beispiel laden")))) return; P = exampleProject(); saveProject(); render(); toast(t("Beispiel geladen.")); };
+$("#btnNew").onclick = () => projNew();
+$("#btnProjects").onclick = () => { PROJ_Q = ""; openProjects(); };
+$("#btnExample").onclick = async () => { if (!(await askConfirm(t("Beispieldaten laden? Materialien und Reste werden ersetzt; Ihr aktuelles Projekt bleibt in der Projektliste."), t("Beispiel laden")))) return; projStore(); P = exampleProject(); P.pid = newPid(); saveProject(); projStore(); render(); toast(t("Beispiel geladen.")); };
 $("#btnExcel").onclick = () => $("#fileExcel").click();
 $("#fileExcel").onchange = async ev => {
   const f = ev.target.files[0]; if (!f) return;
@@ -2484,7 +2686,8 @@ function applyLang() {
   set("#btnOpen", "Projekt öffnen", "Gespeichertes Projekt öffnen");
   set("#btnShare", "Teilen", "Projekt als Link oder Datei weitergeben");
   set("#btnExcel", "Aus Excel übernehmen", "Materialien und Teilelisten aus der Excel-Datei übernehmen");
-  set("#btnNew", "Neuer Auftrag", "Teilelisten leeren (Materialien bleiben)");
+  set("#btnNew", "Neues Projekt", "Neues leeres Projekt anlegen (das aktuelle bleibt in der Projektliste)");
+  set("#btnProjects", "📁 Projekte", "Alle Projekte auf diesem Gerät"); set("#tab-einkauf", "Einkauf");
   set("#btnExample", "Beispiel laden");
   set("#tab-stangen", "Stangen"); set("#tab-platten", "Platten"); set("#tab-reste", "Reste"); set("#tab-materialien", "Materialien"); set("#tab-rechner", "Rechner"); set("#tab-hilfe", "Hilfe");
   set("#dlgNo", "Abbrechen");
@@ -2558,9 +2761,15 @@ function viewHilfeEN() {
     <li><b>“Import from Excel”:</b> choose your <i>Verschnittoptimierung.xlsx</i> file. You choose what is imported.</li>
     <li><b>Project name:</b> enter it at the top (on a phone in the menu ☰) – it appears on printouts and in file names.</li>
     <li><b>“Save project”</b> saves a project file, <b>“Open project”</b> loads it again – also on another device. On a PC (Chrome/Edge) a “Save as” window opens: choose any folder (e.g. Desktop) and file name. On a phone choose “Save to Downloads” or “Choose folder (via Share)”, e.g. My Files or Google Drive. The same applies to the CSV lists.</li>
-    <li><b>“New job”</b> clears the part lists; the material catalogue and the offcuts are kept.</li>
+    <li><b>“📁 Projects”</b> (on a phone in the menu ☰) lists all projects on this device: <b>Open</b> switches with one tap, <b>Copy</b> makes a duplicate (e.g. as a template), 🗑 deletes. The material catalogue and offcuts are shared by all projects.</li>
+    <li><b>“New project”</b> creates an empty project – the previous one stays in the project list. When you open a project and choose “replace”, it is also added to the list as a new project.</li>
     <li><b>“Share”</b> passes the project on – as a <b>link</b> (the project is inside the link, no server) or as a <b>file</b> via WhatsApp, e-mail etc.</li>
     <li>When you open a project, link or Excel file, the app asks <b>what</b> to import (parts, offcuts, materials, settings) and whether to <b>add</b> it to your data or <b>replace</b> it.</li>
+  </ul>
+  <h3>Shopping list (“Shopping” tab)</h3>
+  <ul>
+    <li>Shows what has to be bought for the project: number of sheets and bars per material, unit price, sum and sum incl. allowance. Parts on offcuts from stock are already deducted.</li>
+    <li>In the shop, tick what is already in the cart. <b>“Share / copy”</b> sends the list as text (e.g. via WhatsApp to the dealer); there is also <b>Print</b> and <b>CSV</b>. Untick “Show prices” to leave the prices out.</li>
   </ul>
   <h3>7. Calculator (“Calculator” tab)</h3>
   <ul>
