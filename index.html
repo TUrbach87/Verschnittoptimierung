@@ -203,6 +203,9 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
 .area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+.allon { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px } .allon .btn { padding: 6px 12px } .allon .btn:disabled { opacity: .45; cursor: default } .allon .hint { margin: 0 }
+.ek-tot-q { font-size: 12.5px; font-weight: 600; color: var(--accent-ink) }
+@media (max-width: 720px) { .allon .btn { flex: 1 1 0; padding: 9px 10px; font-size: 15px } .allon .hint { flex-basis: 100% } }
 .ek-t td { vertical-align: top } .ek-d { font-size: 12px; color: var(--muted); font-weight: 400 } .ek-rest { color: var(--ok) } .ek-pn { color: var(--muted); font-weight: 400 }
 .ek-grp td { background: var(--surface-2); font-weight: 700; color: var(--accent-ink) } .ek-tot td { border-top: 2px solid var(--line) }
 .ek-c { width: 34px } .ek-c input { width: 20px; height: 20px; accent-color: var(--accent) } .ek-q { white-space: nowrap }
@@ -463,7 +466,7 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "📁 Projekte": "📁 Projects", "Projekte": "Projects", "Alle Projekte auf diesem Gerät": "All projects on this device",
+  "Verschnittoptimierung": "Cutting Optimizer", "Alle ein": "All on", "Alle aus": "All off", "{n} von {m} Positionen eingeschaltet": "{n} of {m} items switched on", "Gesamt (m bzw. m²)": "Total (m or m²)", "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "📁 Projekte": "📁 Projects", "Projekte": "Projects", "Alle Projekte auf diesem Gerät": "All projects on this device",
   "Neues Projekt": "New project", "Neues leeres Projekt anlegen (das aktuelle bleibt in der Projektliste)": "Create a new empty project (the current one stays in the project list)",
   "Was für dieses Projekt gekauft werden muss – aus den Ergebnissen der Reiter „Stangen“ und „Platten“. Reste aus dem Lager sind schon abgezogen. Häkchen setzen, was schon im Wagen liegt.": "What has to be bought for this project – from the results of the “Bars” and “Sheets” tabs. Offcuts from stock are already deducted. Tick what is already in the cart.",
   "Preise anzeigen und mitschicken": "Show and send prices", "Teilen / Kopieren": "Share / copy", "Als CSV": "As CSV", "erledigt": "done", "Menge": "Quantity", "Einzelpreis": "Unit price", "Summe": "Sum", "inkl. Zuschlag": "incl. allowance",
@@ -564,7 +567,7 @@ const EN = {
   "gerade Kante": "straight edge", "schräge Kante": "angled edge", "Breite 1 – Anfang (mm)": "Width 1 – start (mm)", "Breite 2 – Ende (mm)": "Width 2 – end (mm)", "= Breite 1": "= width 1",
   "Tragen Sie hier Reststücke ein, die schon einmal angeschnitten wurden. Eine Kante ist gerade, die gegenüberliegende darf schräg verlaufen: Breite 1 am Anfang, Breite 2 am Ende. Breite 2 leer = rechteckiger Rest. Die Länge liegt in Faserrichtung (wie bei der ganzen Platte).": "Enter offcuts here that have already been cut into. One edge is straight, the opposite edge may run at an angle: width 1 at the start, width 2 at the end. Empty width 2 = rectangular offcut. The length runs with the grain (as on the full sheet).",
   "Beim Berechnen der Platten werden passende Teile zuerst auf diese Reste gelegt – erst danach werden neue Platten angebrochen. Für Reste wird kein Besäumrand abgezogen und es entstehen keine Kosten.": "When the sheets are calculated, suitable parts are placed on these offcuts first – only then are new sheets started. No edge trim is deducted for offcuts and they cost nothing.",
-  "Reste bleiben bei „Neuer Auftrag“ erhalten. Verbrauchte Reste bitte hier löschen oder anpassen.": "Offcuts are kept on “New job”. Please delete or adjust used offcuts here.",
+  "Reste gelten für alle Projekte. Verbrauchte Reste bitte hier löschen, anpassen oder ausschalten.": "Offcuts apply to all projects. Please delete, adjust or switch off used offcuts here.",
   "OK – {n} Teile darauf": "OK – {n} parts on it", "frei – zurzeit nicht benötigt": "free – not needed at the moment", "Fläche (m²)": "Area (m²)", "Restplatten": "Offcut sheets",
   "Noch keine vollständigen Reste – Material, Länge, Breite 1 und Anzahl eintragen.": "No complete offcuts yet – enter material, length, width 1 and quantity.",
   "{b} von {n} Restplatten werden für Teile aus dem Reiter „Platten“ verwendet. Neue Platten und Kosten stehen im Reiter „Platten“.": "{b} of {n} offcut sheets are used for parts from the “Sheets” tab. New sheets and costs are shown in the “Sheets” tab.", "OK – nicht benötigt": "OK – not needed", "Verwendung der Reste": "Use of offcuts",
@@ -1038,6 +1041,7 @@ function restInfo(r) {
 function restStatus(r) {
   const L = num(r.len), b1 = num(r.b1), b2 = num(r.b2), qty = Math.floor(num(r.qty) || 0), m = matById(r.mat);
   if (!L && !b1 && !b2 && !r.name && !r.mat) return "";
+  if (r.off) return "ausgeschaltet";
   if (!m) return "Material wählen";
   if (m.art !== "Platte") return "kein Plattenmaterial";
   if (!L) return "Länge fehlt";
@@ -1179,17 +1183,18 @@ function shoppingData() {
   const rows = [];
   for (const x of r1.mats) {
     const n = x.barCount ?? x.bars.filter(b => b.cuts.length).length; if (!n) continue;
-    rows.push({ art: "Stange", m: x.m, n, rests: 0, dims: `${fmt(num(x.m.length))} mm`, piece: x.piece, cost: x.cost, z: x.z, costZ: x.costZ });
+    rows.push({ art: "Stange", m: x.m, n, rests: 0, total: n * num(x.m.length) / 1000, dims: `${fmt(num(x.m.length))} mm`, piece: x.piece, cost: x.cost, z: x.z, costZ: x.costZ });
   }
   for (const x of r2.mats) {
     const n = x.sheetCount ?? x.sheets.filter(q => q.parts.length).length, rests = x.rests.filter(q => q.parts.length).length; if (!n && !rests) continue;
-    rows.push({ art: "Platte", m: x.m, n, rests, dims: `${fmt(num(x.m.length))} × ${fmt(num(x.m.width))} mm`, piece: x.piece, cost: x.cost, z: x.z, costZ: x.costZ });
+    rows.push({ art: "Platte", m: x.m, n, rests, total: n * num(x.m.length) * num(x.m.width) / 1e6, dims: `${fmt(num(x.m.length))} × ${fmt(num(x.m.width))} mm`, piece: x.piece, cost: x.cost, z: x.z, costZ: x.costZ });
   }
   rows.sort((a, b) => (a.art === "Platte" ? 0 : 1) - (b.art === "Platte" ? 0 : 1));
   const bad = [...r1.status, ...r2.status].filter(st => st && st !== "OK" && st !== "ausgeschaltet").length;
   const tot = rows.reduce((a, r) => ({ cost: a.cost + r.cost, costZ: a.costZ + r.costZ }), { cost: 0, costZ: 0 });
   return { rows, bad, tot, manual: !!(r1.manual || r2.manual) };
 }
+const ekTotal = r => r.total ? r.total.toLocaleString(LOC(), { maximumFractionDigits: 4 }) + (r.art === "Stange" ? " m" : " m²") : "";
 const ekQty = r => r.art === "Stange" ? t(r.n === 1 ? "{n} Stange" : "{n} Stangen", { n: r.n }) : t(r.n === 1 ? "{n} Platte" : "{n} Platten", { n: r.n });
 function viewEinkauf() {
   return `<section class="panel ek ${EK.prices ? "" : "ek-noprice"}">
@@ -1216,7 +1221,7 @@ function fillEinkauf() {
     return `<tr class="ek-grp"><td colspan="6">${title}</td></tr>` + list.map((r, i) => `<tr data-ek="${art}${i}">
       <td class="c ek-c"><input type="checkbox" aria-label="${t("erledigt")}"></td>
       <td><b>${esc(matName(r.m))}</b><div class="ek-d">${r.dims}${r.rests ? ` · <span class="ek-rest">${t("+ {n} Rest(e) aus dem Lager", { n: r.rests })}</span>` : ""}</div></td>
-      <td class="n ek-q"><b>${r.n ? ekQty(r) : t("nichts – alles aus Resten")}</b></td>
+      <td class="n ek-q"><b>${r.n ? ekQty(r) : t("nichts – alles aus Resten")}</b>${r.n ? `<div class="ek-tot-q">= ${ekTotal(r)}</div>` : ""}</td>
       <td class="n ek-p">${eur(r.piece)}</td><td class="n ek-p">${eur(r.cost)}</td><td class="n ek-p"><b>${eur(r.costZ)}</b>${r.z ? `<div class="ek-d">${t("inkl. {z} Zuschlag", { z: pct(r.z, 0) })}</div>` : ""}</td></tr>`).join("");
   };
   el.innerHTML = `${D.bad ? `<p class="warn no-print">${t("{n} Position(en) haben keine gültigen Angaben und fehlen in der Liste – siehe Spalte Status in „Stangen“ bzw. „Platten“.", { n: D.bad })}</p>` : ""}
@@ -1231,7 +1236,7 @@ function einkaufText() {
   const L = [t("Einkaufsliste") + (P.name ? " – " + P.name : "") + " (" + new Date().toLocaleDateString(LOC()) + ")", ""];
   for (const r of D.rows) {
     if (!r.n) continue;
-    L.push(`• ${ekQty(r)}  ${matName(r.m)} (${r.dims})` + (EK.prices ? `  – ${eur(r.piece)} = ${eur(r.cost)}` : ""));
+    L.push(`• ${ekQty(r)} (= ${ekTotal(r)})  ${matName(r.m)} (${r.dims})` + (EK.prices ? `  – ${eur(r.piece)} = ${eur(r.cost)}` : ""));
   }
   if (EK.prices) { L.push(""); L.push(t("Summe") + ": " + eur(D.tot.cost) + (D.tot.costZ !== D.tot.cost ? " · " + t("inkl. Zuschlag") + ": " + eur(D.tot.costZ) : "")); }
   return L.join("\n");
@@ -1241,8 +1246,8 @@ document.addEventListener("click", async ev => {
   if (!EK_DATA || !EK_DATA.rows.length) { toast(t("Noch nichts zu kaufen.")); return; }
   if (tg.id === "ekPrint") { window.print(); return; }
   if (tg.id === "ekCsv") {
-    const rows = [[t("Art"), t("Material"), t("Maße"), t("Menge"), t("Reste aus Lager"), ...(EK.prices ? [t("Einzelpreis"), t("Summe"), t("Zuschlag"), t("inkl. Zuschlag")] : [])]];
-    for (const r of EK_DATA.rows) rows.push([t(r.art), matName(r.m), r.dims, r.n, r.rests || "", ...(EK.prices ? [Math.round(r.piece * 100) / 100, Math.round(r.cost * 100) / 100, Math.round(r.z * 100) + " %", Math.round(r.costZ * 100) / 100] : [])]);
+    const rows = [[t("Art"), t("Material"), t("Maße"), t("Menge"), t("Gesamt (m bzw. m²)"), t("Reste aus Lager"), ...(EK.prices ? [t("Einzelpreis"), t("Summe"), t("Zuschlag"), t("inkl. Zuschlag")] : [])]];
+    for (const r of EK_DATA.rows) rows.push([t(r.art), matName(r.m), r.dims, r.n, Math.round(r.total * 10000) / 10000, r.rests || "", ...(EK.prices ? [Math.round(r.piece * 100) / 100, Math.round(r.cost * 100) / 100, Math.round(r.z * 100) + " %", Math.round(r.costZ * 100) / 100] : [])]);
     download(withName(t("Einkaufsliste.csv")), csv(rows), "text/csv;charset=utf-8"); return;
   }
   const txt = einkaufText();
@@ -1372,7 +1377,7 @@ function viewStangen() {
   return `<section class="panel inputs" data-list="bars">
     <h2>${t("Stangen – Eingabe")}</h2>
     <div class="row">${settingField("kerf1", "Schnittbreite (mm)", "mm")}${settingField("trim1", "Besäumen Stirnseite (mm)", "mm")}${settingField("reuse1", "Rest wiederverwendbar ab (mm)", "mm")}${settingField("zus1", "Verschnittzuschlag Standard (%)", "%", true)}${effortField()}</div>
-    <div class="tblwrap" style="margin-top:12px"><table class="inp">
+    ${allOnBar("bars")}<div class="tblwrap" style="margin-top:12px"><table class="inp">
       <thead><tr><th class="c" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}">${t("Ein")} · ${t("Pos")}</th><th>${t("Bezeichnung")}</th><th class="n">${t("Länge (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Werkstoff")}</th><th>${t("Material")}</th><th>${t("Status")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="toolbar"><button class="btn sec" data-add="bars" type="button">${t("+ Zeile")}</button><button class="btn sec" data-add5="bars" type="button">${t("+ 10 Zeilen")}</button>
@@ -1402,7 +1407,7 @@ function viewPlatten() {
     <h2>${t("Platten – Eingabe")}</h2>
     <div class="row">${settingField("kerf2", "Schnittbreite (mm)", "mm")}${settingField("rand2", "Besäumrand je Seite (mm)", "mm")}<div class="field"><label>${t("Besäumen an")}</label><div class="sides" title="${t("oben/unten = Längskanten, links/rechts = Stirnkanten der Platte")}">${sideIcon()}<label class="side-chk side-all"><input type="checkbox" data-side="all" ${["t", "b", "l", "r"].every(k => (P.settings.trimSides || {})[k] !== false) ? "checked" : ""}> <b>${t("umlaufend")}</b></label>${[["t", "oben"], ["b", "unten"], ["l", "links"], ["r", "rechts"]].map(([k, tx]) => `<label class="side-chk"><input type="checkbox" data-side="${k}" ${(P.settings.trimSides || {})[k] !== false ? "checked" : ""}> ${t(tx)}</label>`).join("")}</div></div>${settingField("zus2", "Verschnittzuschlag Standard (%)", "%", true)}${settingField("circleAdd", "Zugabe Kreise rundum (mm)", "mm")}
       <div class="field"><label for="s-mode2">${t("Schnittart")}</label><select id="s-mode2" data-set="mode2"><option value="beste" ${P.settings.mode2 !== "streifen" ? "selected" : ""}>${t("beste Ausnutzung")}</option><option value="streifen" ${P.settings.mode2 === "streifen" ? "selected" : ""}>${t("nur Streifenschnitt")}</option></select></div><div class="field"><label for="s-circleMode">${t("Kreise anordnen")}</label><select id="s-circleMode" data-set="circleMode">${[["auto","automatisch"],["quadrat","als Quadrat (sägen)"],["versetzt","versetzt (CNC/Stichsäge)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.circleMode || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div><div class="field"><label for="s-restPref">${t("Reststück")}</label><select id="s-restPref" data-set="restPref">${[["auto","automatisch"],["laenge","in voller Breite (Plattenende)"],["breite","in voller Länge (Streifen)"]].map(([v, tx]) => `<option value="${v}" ${(P.settings.restPref || "auto") === v ? "selected" : ""}>${t(tx)}</option>`).join("")}</select></div>${effortField()}</div>
-    <div class="tblwrap" style="margin-top:12px"><table class="inp">
+    ${allOnBar("panels")}<div class="tblwrap" style="margin-top:12px"><table class="inp">
       <thead><tr><th class="c" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}">${t("Ein")} · ${t("Pos")}</th><th>${t("Bezeichnung")}</th><th>${t("Form")}</th><th class="n">${t("Länge / Ø (mm)")}</th><th class="n">${t("Breite (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Drehen?")}</th><th>${t("Material")}</th><th>${t("Status")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="toolbar"><button class="btn sec" data-add="panels" type="button">${t("+ Zeile")}</button><button class="btn sec" data-add5="panels" type="button">${t("+ 10 Zeilen")}</button>
@@ -1421,9 +1426,25 @@ function restSketch() {
     <text x="175" y="108" text-anchor="middle" font-size="11" fill="var(--muted)" class="svg-text" transform="rotate(-8.8 175 108)">${t("schräge Kante")}</text>
   </svg>`;
 }
+function allOnBar(lst) {
+  const list = listOf(lst).filter(r => !isEmptyRow(r)), on = list.filter(r => !r.off).length;
+  return `<div class="allon" data-allbar="${lst}"><button class="btn sec" type="button" data-allon="1" data-lst="${lst}" ${on === list.length ? "disabled" : ""}>☑ ${t("Alle ein")}</button><button class="btn sec" type="button" data-allon="0" data-lst="${lst}" ${!on ? "disabled" : ""}>☐ ${t("Alle aus")}</button>
+    <span class="hint">${t("{n} von {m} Positionen eingeschaltet", { n: on, m: list.length })}</span></div>`;
+}
+function refreshAllOn(lst) { const b = document.querySelector(`[data-allbar="${lst}"]`); if (b) b.outerHTML = allOnBar(lst); }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-allon]"); if (!b) return;
+  const lst = b.dataset.lst, on = b.dataset.allon === "1", sec = document.querySelector(`[data-list="${lst}"]`);
+  listOf(lst).forEach((r, i) => {
+    r.off = !on;
+    const tr = sec && sec.querySelector(`tr[data-i="${i}"]`); if (!tr) return;
+    tr.classList.toggle("row-off", !on); const c = tr.querySelector('[data-k="on"]'); if (c) c.checked = on;
+  });
+  refreshAllOn(lst); saveProject(); scheduleCompute();
+});
 function viewReste() {
-  const rows = P.rests.map((r, i) => `<tr data-i="${i}">
-    <td class="pos" data-label="${t("Nr.")}">${i + 1}</td>
+  const rows = P.rests.map((r, i) => `<tr data-i="${i}" class="${r.off ? "row-off" : ""}">
+    <td class="pos" data-label="${t("Nr.")}"><label class="onoff" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}"><input type="checkbox" data-k="on" ${r.off ? "" : "checked"} aria-label="${t("In die Berechnung übernehmen")} ${t("Nr.")} ${i + 1}"><span>${i + 1}</span></label></td>
     <td class="c-wide" data-label="${t("Bezeichnung")}"><input data-k="name" value="${esc(r.name)}" aria-label="${t("Bezeichnung")} ${i + 1}"></td>
     <td class="c-wide" data-label="${t("Material")}"><select data-k="mat" aria-label="${t("Material")} ${i + 1}">${matOptions("Platte", "", r.mat)}</select></td>
     <td data-label="${t("Länge (mm)")}"><input class="n" data-k="len" value="${esc(fmt(num(r.len)))}" inputmode="decimal" aria-label="${t("Länge (mm)")} ${i + 1}"></td>
@@ -1436,11 +1457,11 @@ function viewReste() {
     <h2>${t("Reste – angeschnittene Platten")}</h2>
     <div class="rest-intro"><div>${restSketch()}</div>
       <p class="hint" style="margin:0">${t("Tragen Sie hier Reststücke ein, die schon einmal angeschnitten wurden. Eine Kante ist gerade, die gegenüberliegende darf schräg verlaufen: Breite 1 am Anfang, Breite 2 am Ende. Breite 2 leer = rechteckiger Rest. Die Länge liegt in Faserrichtung (wie bei der ganzen Platte).")}<br><br>${t("Beim Berechnen der Platten werden passende Teile zuerst auf diese Reste gelegt – erst danach werden neue Platten angebrochen. Für Reste wird kein Besäumrand abgezogen und es entstehen keine Kosten.")}</p></div>
-    <div class="tblwrap" style="margin-top:12px"><table class="inp">
-      <thead><tr><th class="c">${t("Nr.")}</th><th>${t("Bezeichnung")}</th><th>${t("Material")}</th><th class="n">${t("Länge (mm)")}</th><th class="n">${t("Breite 1 – Anfang (mm)")}</th><th class="n">${t("Breite 2 – Ende (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Status")}</th><th></th></tr></thead>
+    ${allOnBar("rests")}<div class="tblwrap" style="margin-top:12px"><table class="inp">
+      <thead><tr><th class="c" title="${t("Zeile ein/aus – ausgeschaltete Zeilen werden nicht berechnet")}">${t("Ein")} · ${t("Nr.")}</th><th>${t("Bezeichnung")}</th><th>${t("Material")}</th><th class="n">${t("Länge (mm)")}</th><th class="n">${t("Breite 1 – Anfang (mm)")}</th><th class="n">${t("Breite 2 – Ende (mm)")}</th><th class="n">${t("Anzahl")}</th><th>${t("Status")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="toolbar"><button class="btn sec" data-add="rests" type="button">${t("+ Zeile")}</button>
-      <span class="hint" style="margin:0">${t("Reste bleiben bei „Neuer Auftrag“ erhalten. Verbrauchte Reste bitte hier löschen oder anpassen.")}</span></div>
+      <span class="hint" style="margin:0">${t("Reste gelten für alle Projekte. Verbrauchte Reste bitte hier löschen, anpassen oder ausschalten.")}</span></div>
   </section>
   <section class="panel" id="res"><p class="busy">${t("Berechne …")}</p></section>`;
 }
@@ -1728,7 +1749,7 @@ function viewHilfe() {
   <h3>2. Stangen berechnen (Reiter „Stangen“)</h3>
   <ol>
     <li>Oben die Einstellungen prüfen: Schnittbreite, Besäumen der Stirnseite, ab welcher Länge ein Rest wiederverwendbar ist, Standard-Verschnittzuschlag.</li>
-    <li>Je Position Bezeichnung, Länge und Anzahl eintragen. Mit <b>„+ Zeile“</b> weitere Positionen anlegen, mit <b>×</b> eine löschen, mit <b>↑ ↓</b> verschieben. Das Häkchen vor der Pos.-Nr. schaltet eine Zeile <b>ein oder aus</b> – ausgeschaltete Zeilen bleiben stehen, werden aber nicht berechnet.</li>
+    <li>Je Position Bezeichnung, Länge und Anzahl eintragen. Mit <b>„+ Zeile“</b> weitere Positionen anlegen, mit <b>×</b> eine löschen, mit <b>↑ ↓</b> verschieben. Das Häkchen vor der Pos.-Nr. schaltet eine Zeile <b>ein oder aus</b> – ausgeschaltete Zeilen bleiben stehen, werden aber nicht berechnet. <b>„Alle ein“ / „Alle aus“</b> über der Tabelle schaltet alle Zeilen auf einmal (auch bei Platten und Reste).</li>
     <li>Optional den <b>Werkstoff</b> wählen: Dann zeigt die Material-Auswahl nur passende Materialien.</li>
     <li>Das <b>Material</b> wählen. Der <b>Status</b> zeigt „OK“ oder was fehlt, z. B. „zu lang“.</li>
   </ol>
@@ -1745,7 +1766,7 @@ function viewHilfe() {
   <ul>
     <li>Schon angeschnittene Platten eintragen: <b>Länge</b>, <b>Breite 1</b> am Anfang und <b>Breite 2</b> am Ende – die Kante dazwischen darf schräg verlaufen. Breite 2 leer = rechteckiger Rest.</li>
     <li>Beim Berechnen der Platten werden passende Teile <b>zuerst</b> auf die Reste gelegt, erst der Rest kommt auf neue Platten. Reste kosten nichts.</li>
-    <li>Reste bleiben bei „Neuer Auftrag“ erhalten. Verbrauchte Reste löschen oder anpassen.</li>
+    <li>Reste gelten für alle Projekte. Verbrauchte Reste löschen, anpassen oder mit dem Häkchen vor der Nr. ausschalten.</li>
   </ul>
   <h3>5. Ergebnis und Schnittpläne</h3>
   <ul>
@@ -1902,7 +1923,7 @@ function plateSVG(x, s, idx) {
 // bis „Automatisch neu berechnen“ gewählt wird. sig = Fingerabdruck der Eingaben beim Bearbeiten (für die Warnung).
 let EDIT = { stangen: false, platten: false }, SEL = null;
 const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-const sig2D = () => hashStr(JSON.stringify([P.panels.filter(r => !r.off).map(r => [r.form, r.len, r.wid, r.qty, r.rot, r.mat]), P.rests.map(r => [r.mat, r.len, r.b1, r.b2, r.qty]),
+const sig2D = () => hashStr(JSON.stringify([P.panels.filter(r => !r.off).map(r => [r.form, r.len, r.wid, r.qty, r.rot, r.mat]), P.rests.map(r => [r.mat, r.len, r.b1, r.b2, r.qty, !!r.off]),
   P.materials.filter(m => m.art === "Platte").map(m => [m.id, m.length, m.width, m.grain]), [P.settings.kerf2, P.settings.rand2, P.settings.trimSides, P.settings.circleAdd]]));
 const sig1D = () => hashStr(JSON.stringify([P.bars.filter(r => !r.off).map(r => [r.len, r.qty, r.mat]), P.materials.filter(m => m.art === "Stange").map(m => [m.id, m.length]), [P.settings.kerf1, P.settings.trim1]]));
 const cleanPart = p => { const o = {}; for (const k of ["pos", "name", "circle", "nested", "dia", "L", "B", "x", "y", "w", "h", "rot", "area"]) if (p[k] !== undefined) o[k] = p[k]; return o; };
@@ -2229,7 +2250,7 @@ function renderResReste(R) {
   (R.restSt || []).forEach((st, i) => {
     const c = $("#st-r-" + i); if (!c) return;
     c.textContent = st === "OK" ? (R.restUse[i] ? t("OK – {n} Teile darauf", { n: R.restUse[i] }) : t("OK – nicht benötigt")) : t(st);
-    c.className = st === "OK" ? "st-ok" : st ? "st-bad" : "";
+    c.className = st === "OK" ? "st-ok" : st === "ausgeschaltet" ? "st-off" : st ? "st-bad" : "";
   });
   // Jeder gültige Rest (je Stück) als eigene Platte – belegt mit Teilen oder frei
   const sheetsOf = new Map(); for (const x of R.mats) for (const s of x.rests) sheetsOf.set(s.ri + ":" + s.k, { x, s });
@@ -2303,8 +2324,9 @@ document.addEventListener("input", ev => {
   const numeric = ["len","wid","qty","length","width","price","weight","b1","b2"];
   if (k === "zuschlag") row.zuschlag = tg.value.trim() === "" ? null : (num(tg.value) || 0) / 100;
   else if (k === "rot") row.rot = tg.value === "1";
-  else if (k === "on") { row.off = !tg.checked; tr.classList.toggle("row-off", row.off); }
+  else if (k === "on") { row.off = !tg.checked; tr.classList.toggle("row-off", row.off); refreshAllOn(sec.dataset.list); }
   else row[k] = numeric.includes(k) ? num(tg.value) : tg.value;
+  if (k !== "on" && sec.dataset.list !== "materials") refreshAllOn(sec.dataset.list);
   saveProject();
   if (sec.dataset.list === "materials") {
     const i = +tr.dataset.i, m = row, hnt = matHint(m), ppm = pricePerM(m);
@@ -2725,7 +2747,7 @@ function viewHilfeEN() {
   <h3>2. Calculate bars (“Bars” tab)</h3>
   <ol>
     <li>Check the settings at the top: kerf, end trim, from which length an offcut is reusable, default waste allowance.</li>
-    <li>Enter name, length and quantity for each item. Use <b>“+ Row”</b> to add items, <b>×</b> to delete one and <b>↑ ↓</b> to move it. The tick in front of the item number switches a row <b>on or off</b> – switched-off rows stay in the list but are not calculated.</li>
+    <li>Enter name, length and quantity for each item. Use <b>“+ Row”</b> to add items, <b>×</b> to delete one and <b>↑ ↓</b> to move it. The tick in front of the item number switches a row <b>on or off</b> – switched-off rows stay in the list but are not calculated. <b>“All on” / “All off”</b> above the table switches all rows at once (also for sheets and offcuts).</li>
     <li>Optionally choose the <b>material type</b>: the material list then only shows matching materials.</li>
     <li>Select the <b>material</b>. The <b>status</b> shows “OK” or what is missing, e.g. “too long”.</li>
   </ol>
@@ -2742,7 +2764,7 @@ function viewHilfeEN() {
   <ul>
     <li>Enter sheets that have already been cut into: <b>length</b>, <b>width 1</b> at the start and <b>width 2</b> at the end – the edge between them may be angled. Leave width 2 empty for a rectangular offcut.</li>
     <li>When the sheets are calculated, suitable parts are placed on the offcuts <b>first</b>; only the rest goes onto new sheets. Offcuts cost nothing.</li>
-    <li>Offcuts are kept on “New job”. Delete or adjust offcuts once you have used them.</li>
+    <li>Offcuts apply to all projects. Delete or adjust offcuts once you have used them, or switch them off with the tick in front of the number.</li>
   </ul>
   <h3>5. Results and cutting plans</h3>
   <ul>
