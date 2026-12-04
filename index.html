@@ -203,6 +203,9 @@ dialog::backdrop { background: rgba(15,23,42,.45) }
 .shape-btn.on { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)) ; font-weight: 600 }
 .area-tbl { width: auto; min-width: 60%; font-size: 13px } .area-tbl td { padding: 4px 10px }
 .sheet.rest-free { border-style: dashed }
+.qty-badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .85em; font-weight: 700; vertical-align: 1px }
+.barrow .qty-badge { margin-left: 4px; padding: 0 6px }
+@media print { .qty-badge { background: #0F172A !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact } }
 .allon { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px } .allon .btn { padding: 6px 12px } .allon .btn:disabled { opacity: .45; cursor: default } .allon .hint { margin: 0 }
 .ek-tot-q { font-size: 12.5px; font-weight: 600; color: var(--accent-ink) }
 @media (max-width: 720px) { .allon .btn { flex: 1 1 0; padding: 9px 10px; font-size: 15px } .allon .hint { flex-basis: 100% } }
@@ -466,7 +469,9 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "Alle ein": "All on", "Alle aus": "All off", "{n} von {m} Positionen eingeschaltet": "{n} of {m} items switched on", "Gesamt (m bzw. m²)": "Total (m or m²)", "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "📁 Projekte": "📁 Projects", "Projekte": "Projects", "Alle Projekte auf diesem Gerät": "All projects on this device",
+  "Verschnittoptimierung": "Cutting Optimizer", "{n}× gleich zuschneiden": "cut {n}× the same way",
+  "Gleich zugeschnittene Platten sind zusammengefasst und nur einmal gezeichnet – die Zahl (z. B. 3×) sagt, wie oft so geschnitten wird. Die Stückzahlen in der Liste gelten je Platte.": "Sheets with the same cutting plan are combined and drawn only once – the number (e.g. 3×) says how often to cut them this way. The quantities in the list are per sheet.",
+  "Gleich zugeschnittene Stangen sind zusammengefasst – die Zahl (z. B. 4×) sagt, wie oft so geschnitten wird.": "Bars with the same cuts are combined – the number (e.g. 4×) says how often to cut them this way.", "Alle ein": "All on", "Alle aus": "All off", "{n} von {m} Positionen eingeschaltet": "{n} of {m} items switched on", "Gesamt (m bzw. m²)": "Total (m or m²)", "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "📁 Projekte": "📁 Projects", "Projekte": "Projects", "Alle Projekte auf diesem Gerät": "All projects on this device",
   "Neues Projekt": "New project", "Neues leeres Projekt anlegen (das aktuelle bleibt in der Projektliste)": "Create a new empty project (the current one stays in the project list)",
   "Was für dieses Projekt gekauft werden muss – aus den Ergebnissen der Reiter „Stangen“ und „Platten“. Reste aus dem Lager sind schon abgezogen. Häkchen setzen, was schon im Wagen liegt.": "What has to be bought for this project – from the results of the “Bars” and “Sheets” tabs. Offcuts from stock are already deducted. Tick what is already in the cart.",
   "Preise anzeigen und mitschicken": "Show and send prices", "Teilen / Kopieren": "Share / copy", "Als CSV": "As CSV", "erledigt": "done", "Menge": "Quantity", "Einzelpreis": "Unit price", "Summe": "Sum", "inkl. Zuschlag": "incl. allowance",
@@ -1845,14 +1850,17 @@ function renderResStangen(R) {
   </tbody></table></div>
   ${editHint("stangen")}${editBar1D(R)}
   <div class="plans" style="margin-top:16px">`;
-  let n = 0;
+  let n = 0, mergedB = false;
   const maxL = Math.max(...R.mats.map(x => x.L)), edB = EDIT.stangen && R.manual;
   for (const x of R.mats) {
     h += `<div class="sheet matgroup"><h3>${esc(matName(x.m))} · ${t("Rohlänge")} ${fmt(x.L)} mm · ${t("{n} Stangen", { n: x.barCount ?? x.bars.length })}</h3>`;
-    for (const b of x.bars) {
-      n++;
+    const flatB = x.bars.map(b => ({ item: b, n: ++n }));
+    const grpB = edB ? flatB.map(f => ({ item: f.item, nums: [f.n] })) : groupSame(flatB, barSig);
+    for (const gB of grpB) {
+      const b = gB.item, cB = gB.nums.length, lblTxt = cB > 1 ? t("Stange {n}", { n: numRanges(gB.nums) }) : t("Stange {n}", { n: gB.nums[0] });
+      if (cB > 1) mergedB = true;
       const W = 1000, sc = W / maxL, trim = num(P.settings.trim1) || 0;
-      let svg = `<svg viewBox="0 0 ${W} 30" preserveAspectRatio="none" role="img" aria-label="${t("Stange {n}", { n })}" data-sc="${sc}"${edB ? ` class="edit" data-mi="${x._mi}" data-bi="${b._bi}"` : ""}>
+      let svg = `<svg viewBox="0 0 ${W} 30" preserveAspectRatio="none" role="img" aria-label="${lblTxt}" data-sc="${sc}"${edB ? ` class="edit" data-mi="${x._mi}" data-bi="${b._bi}"` : ""}>
         <rect x="0" y="2" width="${x.L * sc}" height="26" fill="var(--waste)" stroke="var(--waste-line)"/>`;
       if (trim) svg += `<rect x="0" y="2" width="${trim * sc}" height="26" fill="var(--waste-line)"/>`;
       b.cuts.forEach((c, ci) => {
@@ -1863,14 +1871,14 @@ function renderResStangen(R) {
         if (lblB) svg += `<text x="${cx + cw / 2}" y="19.5" text-anchor="middle" font-size="11" fill="#fff" font-weight="700" class="svg-text" pointer-events="none">${esc(lblB)}</text>`;
       });
       svg += `</svg>`;
-      h += `<div class="barrow${b.over ? " over" : ""}"${edB ? ` data-mi="${x._mi}" data-bi="${b._bi}"` : ""}><span class="lbl">${t("Stange {n}", { n })}${b.cuts.length ? "" : " (" + t("leer") + ")"}</span>${svg}<span class="rest">${b.over ? `<b class="st-bad">${t("zu lang um {n} mm", { n: fmt(b.over) })}</b>` : b.rest ? (b.reusable ? `<b style="color:var(--accent-ink)">${t("Rest")} ${fmt(b.rest)}</b>` : `${t("Abfall")} ${fmt(b.rest)}`) : "–"}</span></div>`;
+      h += `<div class="barrow${b.over ? " over" : ""}"${edB ? ` data-mi="${x._mi}" data-bi="${b._bi}"` : ""}><span class="lbl">${lblTxt}${qtyBadge(cB)}${b.cuts.length ? "" : " (" + t("leer") + ")"}</span>${svg}<span class="rest">${b.over ? `<b class="st-bad">${t("zu lang um {n} mm", { n: fmt(b.over) })}</b>` : b.rest ? (b.reusable ? `<b style="color:var(--accent-ink)">${t("Rest")} ${fmt(b.rest)}</b>` : `${t("Abfall")} ${fmt(b.rest)}`) : "–"}</span></div>`;
     }
     if (edB) h += `<div class="barrow newbar" data-mi="${x._mi}" data-bi="new"><span class="lbl">+</span><svg viewBox="0 0 1000 30" preserveAspectRatio="none" data-sc="${1000 / maxL}"><rect x="0" y="2" width="${x.L * 1000 / maxL}" height="26" fill="none" stroke="var(--muted)" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/><text x="${x.L * 500 / maxL}" y="19.5" text-anchor="middle" font-size="11" fill="var(--muted)" class="svg-text">${t("hierher ziehen = neue Stange")}</text></svg><span class="rest"></span></div>`;
     const pos = [...new Set(x.bars.flatMap(b => b.cuts.map(c => c.pos)))].sort((a, b) => a - b);
     // Legende: Bezeichnung und Länge aus der Eingabezeile – fehlt die Zeile (z. B. gelöscht nach Handbearbeitung), aus dem Zuschnitt selbst
     h += `<div class="legend">${pos.map(p => { const r = P.bars[p - 1], c = x.bars.flatMap(b => b.cuts).find(q => q.pos === p) || {}; const nm = r ? r.name : c.name, ln = r ? num(r.len) : c.len; return `<span><i style="background:${colorOf(p)}"></i>${t("Pos")} ${p}: ${esc(nm || "")} ${fmt(ln)} mm</span>`; }).join("")}</div></div>`;
   }
-  el.innerHTML = h + "</div>";
+  el.innerHTML = h + "</div>" + (mergedB ? `<p class="hint" style="margin-top:10px">${t("Gleich zugeschnittene Stangen sind zusammengefasst – die Zahl (z. B. 4×) sagt, wie oft so geschnitten wird.")}</p>` : "");
   $("#btnPrint").onclick = () => window.print();
   $("#btnCsv").onclick = () => csvStangen(R);
   attachEdit("stangen", R);
@@ -2182,6 +2190,21 @@ function groupParts(x, s) {
   }
   return out.sort((a, b) => a.p.pos - b.p.pos);
 }
+// Nummern kompakt: 1, 2, 3, 5 -> „1–3, 5“
+function numRanges(a) {
+  const out = []; for (let i = 0; i < a.length; i++) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > i ? a[i] + "–" + a[j] : String(a[i])); i = j; }
+  return out.join(", ");
+}
+const rnd1 = v => Math.round(v * 10) / 10;
+const sheetSig = (x, s) => x.m.id + "|" + JSON.stringify(s.parts.map(q => [q.pos, rnd1(q.x), rnd1(q.y), rnd1(q.w), rnd1(q.h), q.circle ? 1 : 0, q.rot ? 1 : 0]).sort());
+const barSig = b => JSON.stringify(b.cuts.map(c => [c.pos, c.len])) + "|" + b.over;
+// gleiche Platten bzw. Stangen zusammenfassen (nicht beim Bearbeiten – dort muss jede einzeln greifbar sein)
+function groupSame(list, sig) {
+  const m = new Map(), out = [];
+  list.forEach(({ item, n }) => { const k = sig(item); let g = m.get(k); if (!g) { g = { item, nums: [] }; m.set(k, g); out.push(g); } g.nums.push(n); });
+  return out;
+}
+const qtyBadge = c => c > 1 ? ` <span class="qty-badge" title="${t("{n}× gleich zuschneiden", { n: c })}">${c}×</span>` : "";
 function sheetBlock(x, s, label, idx) {
   const kerf = num(P.settings.kerf2) || 0;
   const grp = groupParts(x, s);
@@ -2239,8 +2262,15 @@ function renderResPlatten(R) {
   <div class="plans" style="margin-top:16px">`;
   let n = 0, k = 0;
   for (const x of R.mats) for (const s of x.rests) { k++; h += sheetBlock(x, s, restLabel(s) + (s.parts.length ? "" : " (" + t("leer") + ")"), "r" + k); }
-  for (const x of R.mats) for (const s of x.sheets) { n++; h += sheetBlock(x, s, t("Platte {n}", { n }) + (s.parts.length ? "" : " (" + t("leer") + ")"), n); }
-  el.innerHTML = h + `</div><p class="hint" style="margin-top:10px">${t("Gleiche Teile sind zu einer Zeile zusammengefasst (Spalte „Stück“); ihre Lage zeigt die Grafik. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).")}${tot.r ? " " + t("Bei Resten liegt die gerade Kante oben (Y = 0).") : ""}</p>`;
+  const flat = []; for (const x of R.mats) for (const s of x.sheets) { n++; flat.push({ item: { x, s }, n }); }
+  const grpS = EDIT.platten ? flat.map(f => ({ item: f.item, nums: [f.n] })) : groupSame(flat.filter(f => f.item.s.parts.length), it => sheetSig(it.x, it.s)).concat(flat.filter(f => !f.item.s.parts.length).map(f => ({ item: f.item, nums: [f.n] })));
+  grpS.sort((a, b) => a.nums[0] - b.nums[0]);
+  const merged = grpS.some(g => g.nums.length > 1);
+  for (const g of grpS) {
+    const { x, s } = g.item, c = g.nums.length;
+    h += sheetBlock(x, s, (c > 1 ? t("Platte {n}", { n: numRanges(g.nums) }) : t("Platte {n}", { n: g.nums[0] })) + qtyBadge(c) + (s.parts.length ? "" : " (" + t("leer") + ")"), g.nums[0]);
+  }
+  el.innerHTML = h + `</div><p class="hint" style="margin-top:10px">${merged ? t("Gleich zugeschnittene Platten sind zusammengefasst und nur einmal gezeichnet – die Zahl (z. B. 3×) sagt, wie oft so geschnitten wird. Die Stückzahlen in der Liste gelten je Platte.") + " " : ""}${t("Gleiche Teile sind zu einer Zeile zusammengefasst (Spalte „Stück“); ihre Lage zeigt die Grafik. Gestrichelte Linie = Besäumrand. Schraffierte Ecken bei Kreisen fallen beim Rundschneiden weg; versetzt angeordnete Kreise werden direkt aus der Platte geschnitten (Stichsäge, Oberfräse, CNC).")}${tot.r ? " " + t("Bei Resten liegt die gerade Kante oben (Y = 0).") : ""}</p>`;
   $("#btnPrint").onclick = () => window.print();
   $("#btnCsv").onclick = () => csvPlatten(R);
   attachEdit("platten", R);
