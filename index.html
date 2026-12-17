@@ -407,9 +407,84 @@ td.c-del { white-space: nowrap }
 .design-swatch i { width: 64px; height: 28px; border-radius: 6px; border: 1px solid #334155; background: var(--bg); position: relative }
 .design-swatch i::after { content: ""; position: absolute; inset: 6px 10px; border-radius: 4px; background: var(--surface); border-bottom: 3px solid var(--accent) }
 @media (max-width: 720px), (max-height: 520px) { .design-dd { margin: 0 0 4px } .design-dd > summary { padding: 9px 12px; font-size: 15px } .design-panel { position: static; width: auto; margin-top: 6px; box-shadow: none } .design-panel select { font-size: 15px; padding: 8px } }
+
+/* ===================== Premium: Logo, Graphit Pro, Handy-Bedienung ===================== */
+html:not(.embed) .brand::before { content: ""; flex: none; align-self: center; width: 30px; height: 30px; border-radius: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1324'/%3E%3Crect x='6.5' y='8.5' width='19' height='15' rx='1' fill='none' stroke='%23E2B93B' stroke-width='1.6'/%3E%3Cpath d='M6.5 16H19M19 8.5v15M13 16v7.5' stroke='%23E2B93B' stroke-width='1.3' fill='none'/%3E%3Crect x='19.8' y='16.8' width='4.9' height='5.9' fill='%23E2B93B' opacity='.35'/%3E%3C/svg%3E") center/cover no-repeat; box-shadow: 0 0 0 1px rgba(226,185,59,.35) }
+#res { scroll-margin-top: 84px }
+.jump-res { position: fixed; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 34; border: 1px solid var(--line); background: var(--surface); color: var(--accent-ink); font: 600 13px/1 var(--f-ui); padding: 11px 16px; border-radius: 999px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.28) }
+.jump-res[hidden] { display: none }
+@media (max-width: 720px), (max-height: 520px) {
+  html:not(.embed) .brand { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; align-items: center }
+  html:not(.embed) .brand::before { grid-row: 1 / span 2 }
+  html:not(.embed) .brand > * { grid-column: 2 }
+}
+@media print { .jump-res { display: none !important } }
+#tab-stangen { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%272%27%20y%3D%279%27%20width%3D%2720%27%20height%3D%276%27%20rx%3D%271%27%2F%3E%3Cpath%20d%3D%27M9%206.5v11M15%206.5v11%27%2F%3E%3C%2Fsvg%3E") }
+#tab-platten { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%271.5%27%2F%3E%3Cpath%20d%3D%27M3%2012h11M14%204v16%27%2F%3E%3C%2Fsvg%3E") }
+#tab-reste { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%205h18v9L3%2019z%27%2F%3E%3Cpath%20d%3D%27M8%205v12.4%27%2F%3E%3C%2Fsvg%3E") }
+#tab-einkauf { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%204h2l2.4%2010.2a1%201%200%200%200%201%20.8h8.9a1%201%200%200%200%201-.8L20%208H6.2%27%2F%3E%3Ccircle%20cx%3D%279%27%20cy%3D%2719.5%27%20r%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%2719.5%27%20r%3D%271.4%27%2F%3E%3C%2Fsvg%3E") }
+#tab-materialien { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l9%205-9%205-9-5z%27%2F%3E%3Cpath%20d%3D%27M3%2013l9%205%209-5%27%2F%3E%3C%2Fsvg%3E") }
+#tab-rechner { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275%27%20y%3D%273%27%20width%3D%2714%27%20height%3D%2718%27%20rx%3D%272%27%2F%3E%3Cpath%20d%3D%27M8%207h8M8.5%2012h.01M12%2012h.01M15.5%2012h.01M8.5%2016h.01M12%2016h.01M15.5%2016h.01%27%2F%3E%3C%2Fsvg%3E") }
+#tab-hilfe { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M9.6%209.4a2.5%202.5%200%201%201%203.4%202.4c-.6.3-1%20.9-1%201.6v.5M12%2017h.01%27%2F%3E%3C%2Fsvg%3E") }
+@media screen {
+  :root[data-style="graphit"] {
+    --bg: #0E1115; --surface: #171B21; --surface-2: #1F242C; --ink: #F1F3F5; --fg: #D9DDE3; --muted: #8C94A1;
+    --line: #2A3038; --input: #0F1317; --input-ink: #7DD3FC; --warn: #F87171; --ok: #34D399; --waste: #262C34; --waste-line: #39414C;
+    --head: #08090B; --head-fg: #ECEFF3; --head-muted: #7C8594; --grain: rgba(255,255,255,.18); --gold: #F5B841; color-scheme: dark; scrollbar-color: #39414C transparent }
+  :root[data-style="graphit"]:not([data-accent]) { --accent: #2DD4BF; --accent-ink: #5EEAD4; --accent-soft: #123F3A }
+  :root[data-style="graphit"] header.app { background: linear-gradient(180deg, #0C0E12, #08090B); border-bottom: 1px solid #1F242B }
+  :root[data-style="graphit"] .brand h1 { letter-spacing: .4px }
+  :root[data-style="graphit"] .brand .pname { color: var(--gold) }
+  :root[data-style="graphit"] .actions button, :root[data-style="graphit"] #btnMenu, :root[data-style="graphit"] .design-dd > summary { border-color: #2A3038; border-radius: 8px }
+  :root[data-style="graphit"] nav.tabs button[aria-selected="true"] { color: var(--accent-ink) }
+  :root[data-style="graphit"] nav.tabs button:hover { color: var(--head-fg) }
+  :root[data-style="graphit"] section.panel { border-radius: 14px; border-color: #252B33; box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 30px rgba(0,0,0,.28) }
+  :root[data-style="graphit"] h2 { color: var(--ink); letter-spacing: .2px }
+  :root[data-style="graphit"] .tblwrap { border-color: #2A3038; border-radius: 10px }
+  :root[data-style="graphit"] th { background: #20262E; color: #AEB6C2; border-bottom: 1px solid #2A3038 }
+  :root[data-style="graphit"] td { border-top-color: #232930 }
+  :root[data-style="graphit"] tbody tr:hover td { background-color: rgba(255,255,255,.025) }
+  :root[data-style="graphit"] td input, :root[data-style="graphit"] td select, :root[data-style="graphit"] .field input, :root[data-style="graphit"] .field select { border: 1px solid #2A3038; border-radius: 8px }
+  :root[data-style="graphit"] td input:focus, :root[data-style="graphit"] td select:focus, :root[data-style="graphit"] .field input:focus, :root[data-style="graphit"] .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: 0 }
+  :root[data-style="graphit"] .btn { color: #04201C; border-radius: 9px; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 22%, transparent) }
+  :root[data-style="graphit"] .btn.sec { background: #20262E; color: var(--fg); border: 1px solid #2F3640; box-shadow: none }
+  :root[data-style="graphit"] .kpi { background: linear-gradient(180deg, #1C2128, #171B21); border: 1px solid #2A3038; border-radius: 12px; padding: 12px 14px }
+  :root[data-style="graphit"] .kpi span { color: var(--muted); letter-spacing: .2px }
+  :root[data-style="graphit"] .kpi b { color: var(--ink) }
+  :root[data-style="graphit"] .kpis .kpi:last-child { border-color: rgba(245,184,65,.55); background: linear-gradient(180deg, #241D10, #171B21) }
+  :root[data-style="graphit"] .kpis .kpi:last-child span { color: var(--gold) }
+  :root[data-style="graphit"] .kpis .kpi:last-child b { color: #FCD34D }
+  :root[data-style="graphit"] .sheet { background: #171B21; border-color: #262C35; border-radius: 12px }
+  :root[data-style="graphit"] .qty-badge { color: #04201C }
+  :root[data-style="graphit"] .toast { background: #1F242C; border: 1px solid #2F3640 }
+  :root[data-style="graphit"] dialog { border-color: #2F3640; box-shadow: 0 20px 60px rgba(0,0,0,.5) }
+  :root[data-style="graphit"] .jump-res { background: #1F242C; border-color: #2F3640 }
+}
+/* Handy hochkant: Reiter als Leiste unten (mit dem Daumen erreichbar), große Tippflächen */
+@media screen and (max-width: 720px) and (min-height: 521px) {
+  html:not(.embed) nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; margin: 0; display: flex; gap: 2px; overflow: visible;
+    background: var(--head); border-top: 1px solid rgba(255,255,255,.08); box-shadow: 0 -10px 28px rgba(0,0,0,.3);
+    padding: 5px max(4px, env(safe-area-inset-right, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)) }
+  html:not(.embed) nav.tabs button { flex: 1 1 0; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 5px 1px 4px; border: 0; border-radius: 12px; font-size: 10.5px; line-height: 1.1; letter-spacing: -.1px; position: relative; overflow: hidden; text-overflow: ellipsis }
+  html:not(.embed) nav.tabs button::before { content: ""; flex: none; width: 23px; height: 23px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat }
+  html:not(.embed) nav.tabs button[aria-selected="true"] { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 16%, transparent); border-bottom-color: transparent }
+  html:not(.embed) nav.tabs .tab-badge { position: absolute; top: 3px; right: 6px; margin: 0 }
+  html:not(.embed) main { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) }
+  html:not(.embed) .toast { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; text-align: center }
+  html:not(.embed) .jump-res { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); padding: 13px 18px; font-size: 14px }
+  html:not(.embed) header.app { padding-bottom: 8px }
+  #res { scroll-margin-top: 70px }
+  /* große Tippflächen */
+  table.inp td input, table.inp td select, .field input, .field select { min-height: 44px }
+  .btn, .toolbar .btn, .allon .btn { min-height: 44px }
+  td .mv, td .del, table.inp td.c-del .del { min-width: 40px; min-height: 40px }
+  td .onoff input[type="checkbox"], table.inp td .onoff input[type="checkbox"] { width: 22px !important; height: 22px }
+  .ek-c input { width: 24px; height: 24px }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0F172A">
+<meta name="theme-color" content="#08090B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -469,7 +544,8 @@ const STORE_KEY = "verschnittoptimierung-projekt-v1";
 /* ---- Sprache: Texte sind deutsch geschrieben, t() liefert in Englisch die Übersetzung aus EN ---- */
 const EN = {
   // Kopfzeile, Reiter, Dialog
-  "Verschnittoptimierung": "Cutting Optimizer", "{n}× gleich zuschneiden": "cut {n}× the same way",
+  "Verschnittoptimierung": "Cutting Optimizer", "Graphit Pro (Premium)": "Graphite Pro (premium)", "Zum Ergebnis": "To the result", "Zur Eingabe": "To the input",
+  "Gilt für die Darstellungen Hell, Dunkel und Automatisch": "Applies to the light, dark and automatic designs", "{n}× gleich zuschneiden": "cut {n}× the same way",
   "Gleich zugeschnittene Platten sind zusammengefasst und nur einmal gezeichnet – die Zahl (z. B. 3×) sagt, wie oft so geschnitten wird. Die Stückzahlen in der Liste gelten je Platte.": "Sheets with the same cutting plan are combined and drawn only once – the number (e.g. 3×) says how often to cut them this way. The quantities in the list are per sheet.",
   "Gleich zugeschnittene Stangen sind zusammengefasst – die Zahl (z. B. 4×) sagt, wie oft so geschnitten wird.": "Bars with the same cuts are combined – the number (e.g. 4×) says how often to cut them this way.", "Alle ein": "All on", "Alle aus": "All off", "{n} von {m} Positionen eingeschaltet": "{n} of {m} items switched on", "Gesamt (m bzw. m²)": "Total (m or m²)", "Einkauf": "Shopping", "Einkaufsliste": "Shopping list", "📁 Projekte": "📁 Projects", "Projekte": "Projects", "Alle Projekte auf diesem Gerät": "All projects on this device",
   "Neues Projekt": "New project", "Neues leeres Projekt anlegen (das aktuelle bleibt in der Projektliste)": "Create a new empty project (the current one stays in the project list)",
@@ -1735,7 +1811,7 @@ function viewHilfe() {
   <p>Die App berechnet, wie viele Stangen und Platten Sie brauchen, wie die Teile am besten daraus geschnitten werden und was das Material kostet. Sie läuft im Browser am PC und auf dem Handy, ohne Installation.</p>
   <h3>Grundregel</h3>
   <ul>
-    <li><b>Gelbe Felder mit blauer Schrift</b> sind Ihre Eingaben. Alles andere rechnet die App selbst.</li>
+    <li><b>Felder mit blauer Schrift</b> sind Ihre Eingaben (in den Designs Hell und Dunkel gelb hinterlegt). Alles andere rechnet die App selbst.</li>
     <li>Nach jeder Änderung rechnet die App automatisch neu. Bei vielen Teilen dauert das einen Moment.</li>
     <li>Alles wird automatisch in diesem Browser gespeichert – getrennt auf jedem Gerät.</li>
   </ul>
@@ -2758,7 +2834,7 @@ function viewHilfeEN() {
   <p>The app works out how many bars and sheets you need, how to cut the parts from them with as little waste as possible, and what the material costs. It runs in the browser on a PC and on a phone, without installation.</p>
   <h3>Basic rule</h3>
   <ul>
-    <li><b>Yellow fields with blue text</b> are your inputs. The app calculates everything else.</li>
+    <li><b>Fields with blue text</b> are your inputs (with a yellow background in the light and dark designs). The app calculates everything else.</li>
     <li>The app recalculates automatically after every change. With many parts this takes a moment.</li>
     <li>Everything is saved automatically in this browser – separately on each device.</li>
   </ul>
@@ -2858,10 +2934,15 @@ function applyPrintMode() {
 window.addEventListener("beforeprint", applyPrintMode);
 /* ---- Design: hell / dunkel / automatisch und Akzentfarbe (je Gerät gespeichert) ---- */
 const THEME_KEY = STORE_KEY + "-design";
-const DESIGN = (() => { const d = { theme: "auto", accent: "petrol", bg: "standard", surf: "standard" }; try { return Object.assign(d, JSON.parse(localStorage.getItem(THEME_KEY) || "{}")); } catch (e) { return d; } })();
+const DESIGN = (() => { const d = { theme: "graphit", accent: "petrol", bg: "standard", surf: "standard", v: 2 }; let o = d; try { o = Object.assign({}, d, JSON.parse(localStorage.getItem(THEME_KEY) || "{}")); } catch (e) {}
+  if (o.v !== 2) { o.theme = "graphit"; o.v = 2; try { localStorage.setItem(THEME_KEY, JSON.stringify(o)); } catch (e) {} }   // einmalig auf das Premium-Design umstellen
+  return o; })();
 function applyDesign() {
   const r = document.documentElement;
   if (DESIGN.theme === "light" || DESIGN.theme === "dark") r.setAttribute("data-theme", DESIGN.theme); else r.removeAttribute("data-theme");
+  const graphit = DESIGN.theme === "graphit" && !r.classList.contains("embed");   // eingebettet (Kalkulation) bleibt hell
+  if (graphit) r.setAttribute("data-style", "graphit"); else r.removeAttribute("data-style");
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute("content", graphit ? "#08090B" : "#0F172A");
   if (DESIGN.accent && DESIGN.accent !== "petrol") r.setAttribute("data-accent", DESIGN.accent); else r.removeAttribute("data-accent");
   if (DESIGN.bg && DESIGN.bg !== "standard") r.setAttribute("data-bg", DESIGN.bg); else r.removeAttribute("data-bg");
   if (DESIGN.surf && DESIGN.surf !== "standard") r.setAttribute("data-surf", DESIGN.surf); else r.removeAttribute("data-surf");
@@ -2870,7 +2951,8 @@ function applyDesign() {
   bs.innerHTML = opts([["standard", "Standard"], ["sand", "Sand"], ["holz", "Holz"], ["beton", "Beton"], ["nachtblau", "Nachtblau"], ["mint", "Mint"], ["terrakotta", "Terrakotta"], ["lavendel", "Lavendel"], ["weiss", "Weiß / Schwarz"]], DESIGN.bg);
   ss.innerHTML = opts([["standard", "Standard (gelbe Eingabefelder)"], ["klar", "Hell & klar"], ["warm", "Warm (Holzton)"], ["kuehl", "Kühl (Blau)"], ["salbei", "Salbei (Grün)"], ["rose", "Rosé"], ["lavendel", "Lavendel"]], DESIGN.surf);
   for (const [id, tx] of [["#lblTheme", "Darstellung"], ["#lblAccent", "Akzentfarbe"], ["#lblBg", "Hintergrund"], ["#lblSurf", "Flächen und Eingabefelder"], ["#lblPreview", "Vorschau"]]) { const e = $(id); if (e) e.textContent = t(tx); }
-  ts.innerHTML = [["auto", "Automatisch (wie Gerät)"], ["light", "Hell"], ["dark", "Dunkel"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.theme === v ? "selected" : ""}>${t(tx)}</option>`).join("");
+  bs.disabled = ss.disabled = graphit; bs.title = ss.title = graphit ? t("Gilt für die Darstellungen Hell, Dunkel und Automatisch") : "";
+  ts.innerHTML = [["graphit", "Graphit Pro (Premium)"], ["auto", "Automatisch (wie Gerät)"], ["light", "Hell"], ["dark", "Dunkel"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.theme === v ? "selected" : ""}>${t(tx)}</option>`).join("");
   as.innerHTML = [["petrol", "Petrol"], ["blau", "Blau"], ["gruen", "Grün"], ["orange", "Orange"], ["violett", "Violett"]].map(([v, tx]) => `<option value="${v}" ${DESIGN.accent === v ? "selected" : ""}>● ${t(tx)}</option>`).join("");
   const dl = $("#designLbl"); if (dl) dl.textContent = t("Design");
 }
@@ -2881,6 +2963,22 @@ document.addEventListener("change", ev => {
   applyDesign();
 });
 applyDesign();
+/* ---- Sprung-Knopf: Eingabe ⇄ Ergebnis (vor allem am Handy) ---- */
+(() => {
+  if (document.documentElement.classList.contains("embed")) return;
+  const b = document.createElement("button"); b.type = "button"; b.id = "jumpRes"; b.className = "jump-res"; b.hidden = true; document.body.appendChild(b);
+  let down = true;
+  const upd = () => {
+    const res = document.getElementById("res");
+    const ok = !!res && ["stangen", "platten", "reste"].includes(activeTab) && document.documentElement.scrollHeight > innerHeight * 1.4;
+    b.hidden = !ok; if (!ok) return;
+    down = res.getBoundingClientRect().top > innerHeight * 0.55;
+    const tx = down ? "▼ " + t("Zum Ergebnis") : "▲ " + t("Zur Eingabe"); if (b.textContent !== tx) b.textContent = tx;
+  };
+  b.onclick = () => { const res = document.getElementById("res"); if (down && res) res.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: "smooth" }); };
+  addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
+  let raf = 0; new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(upd); }).observe(document.getElementById("main"), { childList: true, subtree: true });
+})();
 /* ---- Menü ☰ (Handy): Knöpfe der Kopfzeile auf- und zuklappen ---- */
 $("#btnMenu").onclick = ev => { ev.stopPropagation(); const h = document.querySelector("header.app"), open = !h.classList.contains("menu-open"); h.classList.toggle("menu-open", open); $("#btnMenu").setAttribute("aria-expanded", open); };
 document.addEventListener("click", ev => {
